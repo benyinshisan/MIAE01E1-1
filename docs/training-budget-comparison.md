@@ -24,6 +24,9 @@ python -m miae01_dqn.summary \
 - No budget selection means no comparison section, CSV or summary key, so the
   archived Issue #28 output and the existing summary command are unchanged by
   default.
+- The main table is pinned to the archived 10M nominal-frame budget. A real 20M
+  run added under `runs/` cannot displace it, and runs passed with
+  `--budget-run` are also excluded from main-table selection.
 
 ## Pairing rule
 
@@ -40,12 +43,20 @@ Each point is validated before it can contribute:
 - an exact `evaluations.json` round at the requested `at_frame`;
 - exactly 30 raw episode scores, all finite;
 - the recorded mean and population standard deviation match the raw scores;
+- the recorded mean/std are numeric and finite, and no mean/std computation
+  overflows into a non-finite value;
 - the run itself passes the normal complete-run validation used by the summary
   (status `complete`, configured agent-step/frame budget reached, final
   evaluation at the final frame).
 
-A point with 29 scores, a missing frame, a duplicate frame, or an unfinished run
-is reported as missing/incomplete and does not produce a paired difference.
+A point with 29 scores, a missing frame, a duplicate frame, an invalid
+mean/std, or an unfinished run is reported as missing/incomplete and does not
+produce a paired difference.
+
+If the same seed is selected more than once, **all** of that seed's runs are
+marked `duplicate_seed` and excluded from the aggregate; duplicates are never
+treated as independent pairs and never overwrite each other in
+`per_seed_paired_differences`.
 
 ## Reported values
 
@@ -53,17 +64,22 @@ is reported as missing/incomplete and does not produce a paired difference.
 
 - `requested_points`, the two nominal frames;
 - one entry per selected run: seed, capacity, frames, status, error, hardware
-  from `environment.json`, per-point games/mean/population std/raw scores, and
-  `paired_difference`;
-- `paired_seeds`, `n_pairs`, `per_seed_paired_differences`;
+  from `environment.json`, `duplicate_seed`, per-point games/mean/population
+  std/raw scores, and `paired_difference`;
+- `requested_seeds`, `paired_seeds`, `missing_paired_seeds`,
+  `duplicate_seeds`, `n_pairs`, `per_seed_paired_differences`;
 - `mean_paired_difference` and `sample_std_paired_difference` (`ddof=1` over the
   paired differences);
 - unique `hardware` records and warning messages for missing/incomplete points.
 
 `training_budget_comparison.csv` contains one row per selected run with both
-point means and the paired difference. `summary.md` gains a
-"训练预算对比" section with the per-seed table, actual hardware and the aggregate
-sample standard deviation.
+point means, the paired difference and the duplicate-seed flag. `summary.md`
+gains a "训练预算对比" section with the per-seed table, actual hardware, the
+aggregate sample standard deviation, and explicit lists of duplicate seeds and
+requested seeds that have no complete pair.
+
+A requested seed that has no complete pair is listed in `missing_paired_seeds`
+and in the warnings, even when the other seeds do pair successfully.
 
 When only one seed has a complete pair, the mean difference is still reported,
 `sample_std_paired_difference` is `null`, and both the warnings and Markdown state

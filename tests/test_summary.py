@@ -442,3 +442,135 @@ def test_budget_comparison_cli_is_opt_in(tmp_path):
     summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
     assert summary["training_budget_comparison"]["n_pairs"] == 2
     assert (output / "training_budget_comparison.csv").is_file()
+
+
+def test_duplicate_selected_seeds_are_excluded_from_aggregate(tmp_path):
+    runs_dir = tmp_path / "runs"
+    run_a = _write_budget_run(runs_dir, 1, 0.0, 2.0, name_suffix="_a")
+    run_b = _write_budget_run(runs_dir, 1, 0.0, 6.0, name_suffix="_b")
+    output = tmp_path / "report"
+
+    summary = build_summary(
+        runs_dir,
+        output,
+        seeds=(),
+        budget_runs=[run_a, run_b],
+    )
+
+    comparison = summary["training_budget_comparison"]
+    assert comparison["n_pairs"] == 0
+    assert comparison["paired_seeds"] == []
+    assert comparison["per_seed_paired_differences"] == {}
+    assert comparison["duplicate_seeds"] == [1]
+    assert all(entry["duplicate_seed"] for entry in comparison["runs"])
+    assert all(entry["paired_difference"] is None for entry in comparison["runs"])
+    warnings = "\n".join(summary["warnings"])
+    assert "种子 1 被显式选择了 2 个运行" in warnings
+    assert "已从聚合中排除" in warnings
+    with (output / "training_budget_comparison.csv").open(encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert all(row["duplicate_seed"] == "True" for row in rows)
+    assert all(row["paired_difference"] == "" for row in rows)
+    assert "重复种子（已排除）" in (output / "summary.md").read_text(encoding="utf-8")
+
+
+def test_real_20m_run_does_not_displace_the_archived_10m_main_table(tmp_path):
+    runs_dir = tmp_path / "runs"
+    archived = _write_run(runs_dir, tmp_path, 1, 2.0)
+    budget = _write_budget_run(runs_dir, 1, 1.0, 5.0)
+    output = tmp_path / "report"
+
+    default_summary = build_summary(runs_dir, output, seeds=(1,))
+
+    assert default_summary["records"][0]["frames"] == 10_000_000
+    assert default_summary["records"][0]["run_dir"] == str(archived)
+    assert "training_budget_comparison" not in default_summary
+
+    opt_in = build_summary(
+        runs_dir,
+        output,
+        seeds=(1,),
+        budget_runs=[budget],
+    )
+
+    assert opt_in["records"][0]["frames"] == 10_000_000
+    assert opt_in["records"][0]["run_dir"] == str(archived)
+    comparison = opt_in["training_budget_comparison"]
+    assert comparison["n_pairs"] == 1
+    assert comparison["runs"][0]["run_dir"] == str(budget)
+
+
+def test_requested_seeds_without_a_pair_are_reported(tmp_path):
+    runs_dir = tmp_path / "runs"
+    run = _write_budget_run(runs_dir, 1, 2.0, 6.0)
+
+    summary = build_summary(
+        runs_dir,
+        tmp_path / "report",
+        seeds=(1, 2, 3),
+        budget_runs=[run],
+    )
+
+    comparison = summary["training_budget_comparison"]
+    assert comparison["requested_seeds"] == [1, 2, 3]
+    assert comparison["paired_seeds"] == [1]
+    assert comparison["missing_paired_seeds"] == [2, 3]
+    warnings = "\n".join(summary["warnings"])
+    assert "请求种子 [2, 3] 没有完整配对结果" in warnings
+    assert "请求但缺少完整配对结果的种子：2, 3" in (
+        tmp_path / "report" / "summary.md"
+    ).read_text(encoding="utf-8")
+
+
+def test_invalid_recorded_mean_is_reported_not_raised(tmp_path):
+    runs_dir = tmp_path / "runs"
+    run = _write_budget_run(runs_dir, 1, 2.0, 6.0)
+    evaluations = json.loads((run / "evaluations.json").read_text(encoding="utf-8"))
+    evaluations[0]["mean"] = "not-a-number"
+    (run / "evaluations.json").write_text(json.dumps(evaluations), encoding="utf-8")
+
+    summary = build_summary(runs_dir, tmp_path / "report", seeds=(), budget_runs=[run])
+
+    comparison = summary["training_budget_comparison"]
+    assert comparison["n_pairs"] == 0
+    entry = comparison["runs"][0]
+    assert entry["status"] == "incomplete"
+    assert entry["paired_difference"] is None
+    assert "记录" in entry["error"] and "无效" in entry["error"]
+    assert "记录的均值/标准差无效" in "\n".join(summary["warnings"])
+
+
+def test_overflowing_score_std_is_reported_not_raised(tmp_path):
+    runs_dir = tmp_path / "runs"
+    run = _write_budget_run(runs_dir, 1, 2.0, 6.0)
+    evaluations = json.loads((run / "evaluations.json").read_text(encoding="utf-8"))
+    evaluations[0]["scores"] = [1e308, -1e308] * 15
+    evaluations[0]["mean"] = 0.0
+    evaluations[0]["std"] = 0.0
+    (run / "evaluations.json").write_text(json.dumps(evaluations), encoding="utf-8")
+
+    summary = build_summary(runs_dir, tmp_path / "report", seeds=(), budget_runs=[run])
+
+    comparison = summary["training_budget_comparison"]
+    assert comparison["n_pairs"] == 0
+    entry = comparison["runs"][0]
+    assert entry["status"] == "incomplete"
+    assert entry["paired_difference"] is None
+    assert entry["error"] is not None
+    assert "非有限" in "\n".join(summary["warnings"])
+
+
+def test_explicit_budget_run_is_excluded_from_main_table(tmp_path):
+    runs_dir = tmp_path / "runs"
+    archived = _write_run(runs_dir, tmp_path, 1, 2.0, name_suffix="_archived")
+    selected = _write_run(runs_dir, tmp_path, 1, -5.0, name_suffix="_budget10")
+
+    summary = build_summary(
+        runs_dir,
+        tmp_path / "report",
+        seeds=(1,),
+        budget_runs=[selected],
+    )
+
+    assert summary["records"][0]["run_dir"] == str(archived)
+    assert summary["training_budget_comparison"]["runs"][0]["run_dir"] == str(selected)
