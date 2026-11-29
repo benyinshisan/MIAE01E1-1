@@ -12,9 +12,8 @@ A full checkpoint is one ``torch`` archive containing:
 
 The archive is written to a temporary file in the run directory, fsynced,
 re-opened and validated, and only then atomically replaced. Loading is
-deliberately restricted to trusted local files: the payload contains the
-project's own dataclasses and the ALE's C++ state object, so
-``weights_only=False`` is required. Never resume from an untrusted checkpoint.
+restricted to trusted local files because the RNG and ALE state require
+``weights_only=False``.
 
 ``ReplayBuffer.state_dict`` is called with ``copy=False`` by the runner. The
 archive serializer views those arrays with ``torch.from_numpy`` and streams them
@@ -23,6 +22,8 @@ to disk; it never allocates a second 200k-frame array (~5.6 GB).
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 import gc
 import hashlib
 import json
@@ -61,6 +62,25 @@ _REQUIRED_TOP_LEVEL = {
 
 class CheckpointError(RuntimeError):
     """A checkpoint is missing, corrupt, incompatible or not resumable."""
+
+
+@contextmanager
+def exclusive_run_directory(path: Path) -> Iterator[None]:
+    """Hold a local OS lock for the lifetime of the run, including resume."""
+    with (path / ".training.lock").open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise CheckpointError(f"cannot lock training run {path}: {exc}") from exc
+        yield
 
 
 # --------------------------------------------------------------------------

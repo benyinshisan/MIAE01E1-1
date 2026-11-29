@@ -9,6 +9,7 @@ wandb/
 *.th
 *.pt
 *.pt.tmp-*
+.training.lock
 *.pth
 *.ckpt
 

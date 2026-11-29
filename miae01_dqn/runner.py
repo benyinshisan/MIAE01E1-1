@@ -26,6 +26,7 @@ from miae01_dqn.checkpoint import (
     config_digest,
     config_from_dict,
     config_to_dict,
+    exclusive_run_directory,
     load_checkpoint,
     resolve_resume_path,
     restore_global_rng,
@@ -319,13 +320,6 @@ def run_experiment(
     resume_from: str | Path | None = None,
     resume_overrides: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    from miae01_dqn.agent import Agent
-    from miae01_dqn.buffer import ReplayBuffer
-    from miae01_dqn.envs import EnvFactory
-    from miae01_dqn.evaluator import Evaluator
-    from miae01_dqn.network import QNetwork
-    from miae01_dqn.trainer import Trainer
-
     checkpoint: dict[str, Any] | None = None
     resume_path: Path | None = None
     start_step = 0
@@ -354,8 +348,23 @@ def run_experiment(
         raise ValueError('CUDA was requested but is unavailable')
 
     if checkpoint is None:
-        seed_everything(cfg.run.seed)
         run_dir.mkdir(parents=True, exist_ok=False)
+    with exclusive_run_directory(run_dir):
+        return _run_experiment(cfg, run_dir, checkpoint, start_step)
+
+
+def _run_experiment(
+    cfg: RunConfig, run_dir: Path, checkpoint: dict[str, Any] | None, start_step: int
+) -> dict[str, Any]:
+    from miae01_dqn.agent import Agent
+    from miae01_dqn.buffer import ReplayBuffer
+    from miae01_dqn.envs import EnvFactory
+    from miae01_dqn.evaluator import Evaluator
+    from miae01_dqn.network import QNetwork
+    from miae01_dqn.trainer import Trainer
+
+    if checkpoint is None:
+        seed_everything(cfg.run.seed)
         write_json(run_dir / 'config.json', asdict(cfg))
         write_json(run_dir / 'environment.json', _environment_metadata(cfg))
     else:

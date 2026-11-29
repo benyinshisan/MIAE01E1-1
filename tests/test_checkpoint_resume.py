@@ -402,6 +402,18 @@ def test_save_checkpoints_alone_keeps_legacy_agent_pt_only(tmp_path):
     assert {"policy", "target", "optimizer", "rng"} <= set(state)
 
 
+def test_run_directory_lock_rejects_a_second_writer_and_can_be_reopened(tmp_path):
+    from miae01_dqn.checkpoint import CheckpointError, exclusive_run_directory
+
+    with exclusive_run_directory(tmp_path):
+        with pytest.raises(CheckpointError, match="cannot lock training run"):
+            with exclusive_run_directory(tmp_path):
+                pytest.fail("a second writer acquired the same directory")
+
+    with exclusive_run_directory(tmp_path):
+        assert (tmp_path / ".training.lock").is_file()
+
+
 def test_checkpoint_validation_rejects_corruption_and_legacy_weights(tmp_path):
     cfg = _runner_config(tmp_path / "validated", "run", total_agent_steps=16)
     runner.run_experiment(cfg)

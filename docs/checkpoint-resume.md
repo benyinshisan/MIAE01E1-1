@@ -69,10 +69,9 @@ structurally validated (configuration digest, buffer shapes/dtypes, counters,
 observation shape, metrics prefix, versions), then atomically replaced.
 `checkpoint.pt` is only replaced after validation succeeds.
 
-Loading is restricted to trusted local files. The archive necessarily uses
-`torch.load(..., weights_only=False)` because it contains this project's
-dataclasses and the ALE C++ state object. Never load a checkpoint from an
-untrusted source.
+Load only checkpoints produced by this project that you trust. The archive uses
+`torch.load(..., weights_only=False)` to restore the Python RNG state and ALE
+state object.
 
 A checkpoint is saved only at a consistent step boundary: after the environment
 step, buffer push, update, counters, logging and any scheduled evaluation. An
@@ -99,19 +98,19 @@ an event file can still contain scalars written after the last checkpoint.
 
 ## 5. Concurrent writers
 
-A run directory has exactly one writer. This implementation does not create a
-lock file: do not start a second training process against the same directory,
-and do not resume while the original process is still alive. The checkpoint's
-metrics-prefix SHA-256 detects many post-checkpoint mismatches, but it is not a
-substitute for process exclusion. Copying a stopped run directory is safe; the
-copy is a separate run directory.
+The runner takes an operating-system lock on `.training.lock` for the lifetime
+of the run. A second process on the same machine cannot use that run directory
+while the lock is held. Process exit releases the lock, including a forced
+exit. Keep the active run on the VM's local disk. Copy completed artifacts to
+Drive and resume from a local copy in the new runtime.
 
 ## 6. Exact-continuity conditions
 
 Resume is bit-exact only when all of the following hold:
 
 - same torch, NumPy, gymnasium and ALE versions;
-- same device (CPU or CUDA);
+- same hardware and compute backend, including the GPU model and CUDA/cuDNN
+  runtime, for a CUDA run;
 - identical training/evaluation/optimizer hyperparameters;
 - the checkpoint and `metrics.jsonl` come from the same run.
 
