@@ -134,6 +134,10 @@ for step in range(total_agent_steps):
 - 环境步数与 buffer 写入数一一对应，预热期不得丢样本。
 - 截断时优先存储 `info["final_observation"]`。普通单环境直接返回末帧。
 - 日志里存**原始得分**（未裁剪、未归一化），归一化在报告层做。
+- `state_dict()` 在步边界保存计数器、当前观测与完整 env 状态；
+  `run(start_step=..., state=...)` 不调用 `reset`，直接从该步继续。最近 100 局
+  回报 deque 的 `maxlen=100` 必须一并恢复。未启用完整 checkpoint 时不得克隆 ALE
+  状态。
 
 ### evaluator
 
@@ -148,6 +152,11 @@ for step in range(total_agent_steps):
 - 唯一解析 CLI/YAML、唯一创建 run 目录的地方。
 - 组装顺序：config → env factory → buffer → network → agent → trainer → evaluator。
 - `run_name` 必须能从名字反推 (env_id, seed, 关键超参, 时间戳)。
+- `--save-checkpoints` 保持旧语义：只写最终 `agent.pt`。完整训练状态必须由
+  `--checkpoint-every-steps N` 显式开启，写入经校验后原子替换的
+  `checkpoint.pt`；`--resume-from`（别名 `--resume`）从 run 目录或文件续跑。
+  checkpoint 必须与同一 run 的 `metrics.jsonl` 一起复制；细节见
+  [`checkpoint-resume.md`](checkpoint-resume.md)。
 
 ## 5. 冻结顺序与开工起点
 
@@ -188,7 +197,9 @@ for step in range(total_agent_steps):
 
 ## 8. 未纳入契约的部分
 
-- **训练续跑（resume）**：单次约 2.3 小时，不做续跑；若验收流程需要再补。
+- **训练续跑（resume）** 已由 Issue #40 纳入实现：完整状态 checkpoint 与原子
+  校验、ALE/wrapper/所有 RNG 的精确接续、日志前缀恢复均已测试；仍要求相同
+  设备与相同套件版本。见 [`checkpoint-resume.md`](checkpoint-resume.md)。
 - `EvalSpec.every_frames = 1M` 是**我们的假设**——论文正文未写明主结果的评测间隔，
   需在报告 Limitations 中声明。
 - run 命名、日志 tag、seed 贯穿点；包形态、入口命令、测试位置。

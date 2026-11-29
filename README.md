@@ -122,13 +122,35 @@ Each run writes to `runs/<env_id>__seed<seed>__cap<capacity>__<timestamp>/` by d
 | Artifact | Content |
 |---|---|
 | `events.out.tfevents.*` | TensorBoard scalars: `episodic_return`, `epsilon`, `td_loss`, `q_values`, `SPS` |
-| `config.json` | full resolved configuration for that run |
-| `result.json` | final evaluation: per-episode scores, mean, std, normalized score |
+| `config.json` | full resolved configuration for that run (`config.initial.json` preserves a pre-resume total when extended) |
+| `result.json` | final evaluation: per-episode scores, mean, std, normalized score; written only for a complete run |
+| `checkpoint.pt` | optional full training state from `--checkpoint-every-steps`; local only, copy with `metrics.jsonl` |
+| `resume.json` | optional resume history; `failure.previous.json` keeps an earlier failure record |
 
 Measured throughput on the development machine (CPU-only, no CUDA device available): **≈273 agent steps/s**.
 At that rate a 2.5M-step run would take **≈2.3 h per seed**; three seeds ≈ 7 h. A 5k-step smoke run takes under a minute.
 
 Memory: the replay buffer stores one `uint8` array of shape `(capacity, 4, 84, 84)`, i.e. **≈5.6 GB at 200k**. The paper's 1M capacity would need ≈28 GB and is not feasible here.
+
+### Checkpoint and exact resume
+
+`--save-checkpoints` keeps its historical behavior: it writes only the final
+weights/optimizer/RNG `agent.pt`. Full training state is explicit:
+
+```bash
+python -m miae01_dqn.runner --seed 1 --device cpu --replay-capacity 200000 \
+  --total-agent-steps 2500000 --checkpoint-every-steps 50000 --save-checkpoints
+python -m miae01_dqn.runner --resume-from runs/<run-directory>
+```
+
+`--checkpoint-every-steps` writes an atomic, validated `checkpoint.pt` containing
+the agent, replay ring and sampling RNG, trainer counters (including the bounded
+recent-100 returns), current observation, complete ALE/wrapper state with its
+RNG, evaluator seed stream, global RNGs and the exact `metrics.jsonl` prefix.
+`--resume` is an alias for `--resume-from`. Resume requires the same runtime
+versions and device, and the checkpoint must travel with the same run's
+`metrics.jsonl`. See [docs/checkpoint-resume.md](docs/checkpoint-resume.md) for
+the format, exactness conditions, interruption rules and local verification.
 
 ### Aggregate completed runs
 

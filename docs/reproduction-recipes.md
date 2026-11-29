@@ -68,11 +68,26 @@ python -m miae01_dqn.runner --smoke --config configs/smoke-evaluation.yaml --epi
 
 ## 三、完整實驗入口
 
-依團隊種子安排調整 `--seed`。本命令使用預設 30 局評測、ε=0.05，每 1M 名義訓練幀評測一次；checkpoint 隨 `--save-checkpoints` 保存。
+依團隊種子安排調整 `--seed`。本命令使用預設 30 局評測、ε=0.05，每 1M 名義訓練幀評測一次。
 
 ```powershell
-python -m miae01_dqn.runner --seed 1 --device cuda --replay-capacity 200000 --total-agent-steps 2500000 --save-checkpoints
+python -m miae01_dqn.runner --seed 1 --device cuda --replay-capacity 200000 --total-agent-steps 2500000 --checkpoint-every-steps 50000 --save-checkpoints
 ```
+
+`--save-checkpoints` 只維持舊語義：最終寫出 `agent.pt`。若要可續跑，必須另外
+加 `--checkpoint-every-steps N`；它會週期性寫入經原子替換與結構驗證的
+`checkpoint.pt`（200k 容量約 5.6 GB，請確認磁碟空間）。中斷後從同一 run 目錄接續：
+
+```powershell
+python -m miae01_dqn.runner --resume-from runs/<實際目錄名稱>
+```
+
+`--resume` 是 `--resume-from` 的別名。`checkpoint.pt` 必須和同一個 run 的
+`metrics.jsonl` 一起保留／複製；續跑會截掉 checkpoint 之後的日誌列與評測，若前綴
+不符會拒絕。只有 `--total-agent-steps`、`--save-checkpoints` 與
+`--checkpoint-every-steps` 可在續跑時調整；延長步數時 `config.json` 會改寫為實際
+解析後的設定，原設定保留為 `config.initial.json`。細節與限制見
+[checkpoint-resume.md](checkpoint-resume.md)。
 
 CPU 執行時將裝置參數改為 `--device cpu`。本機首種子完整 GPU 紀錄為 11,688.96 秒，含定期評測；詳細數據見 [驗收紀錄](validation.md)。
 
@@ -87,7 +102,10 @@ CPU 執行時將裝置參數改為 `--device cpu`。本機首種子完整 GPU �
 | `evaluations.json` | 各輪逐局得分、均值與總體標準差 |
 | `metrics.jsonl`、`events.out.tfevents.*` | 訓練指標與 TensorBoard 事件 |
 | `curves.png`、`progress.json` | 回報／損失曲線與最近進度 |
-| `agent.pt` | 指定保存時產生的本機 checkpoint，Git 已排除 |
+| `agent.pt` | `--save-checkpoints` 產生的最終權重，Git 已排除 |
+| `checkpoint.pt` | `--checkpoint-every-steps N` 產生的完整可續跑狀態，Git 已排除；須與 `metrics.jsonl` 同存 |
+| `resume.json`、`config.initial.json` | 續跑紀錄與被改寫前的原始設定（僅續跑時產生） |
+| `failure.previous.json` | 續跑成功後保留的前次失敗紀錄 |
 
 列出本次產生的目錄後，將下一條命令中的目錄名稱替換為實際名稱：
 
