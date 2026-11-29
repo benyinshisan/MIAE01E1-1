@@ -78,6 +78,10 @@ gains a "训练预算对比" section with the per-seed table, actual hardware, t
 aggregate sample standard deviation, and explicit lists of duplicate seeds and
 requested seeds that have no complete pair.
 
+When a valid pair exists, the report also includes the later-point mean across
+paired seeds, its distances to 9.3 and 18.9, and
+`training_budget_learning_curve.png` drawn from those runs' evaluation histories.
+
 A requested seed that has no complete pair is listed in `missing_paired_seeds`
 and in the warnings, even when the other seeds do pair successfully.
 

@@ -325,6 +325,10 @@ def test_training_budget_comparison_pairs_points_within_each_run(tmp_path):
     assert comparison["per_seed_paired_differences"] == {"1": 4.0, "2": 2.0}
     assert comparison["mean_paired_difference"] == pytest.approx(3.0)
     assert comparison["sample_std_paired_difference"] == pytest.approx(math.sqrt(2.0))
+    assert comparison["later_mean"] == pytest.approx(4.0)
+    assert comparison["later_minus_human"] == pytest.approx(-5.3)
+    assert comparison["later_minus_paper_dqn"] == pytest.approx(-14.9)
+    assert (output / "training_budget_learning_curve.png").stat().st_size > 0
     assert {hardware["device_name"] for hardware in comparison["hardware"]} == {
         "GPU A",
         "GPU B",

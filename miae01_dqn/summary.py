@@ -820,12 +820,13 @@ def _training_budget_comparison(
     selections: Sequence[str | Path],
     points: Sequence[str | int | float],
     requested_seeds: Sequence[int] = (),
-) -> tuple[dict[str, Any], list[str]]:
+) -> tuple[dict[str, Any], list[str], dict[int, RunRecord]]:
     """Pair two nominal-frame evaluations inside each explicitly selected run."""
     first, second = _normalize_budget_points(points)
     warnings: list[str] = []
     runs: list[dict[str, Any]] = []
     prepared: list[tuple[dict[str, Any], _Candidate]] = []
+    completed: dict[Path, RunRecord] = {}
 
     for selection in selections:
         run_dir = _resolve_budget_run(runs_dir, selection)
@@ -886,6 +887,7 @@ def _training_budget_comparison(
             entry["status"] = "complete"
             entry["agent_steps"] = record.agent_steps
             entry["frames"] = record.frames
+            completed[run_dir] = record
 
         for frame in (first, second):
             try:
@@ -949,6 +951,13 @@ def _training_budget_comparison(
         and math.isfinite(entry["paired_difference"])
     ]
     count = len(differences)
+    paired_records = {
+        entry["seed"]: completed[Path(entry["run_dir"])] for entry in pairs
+    }
+    later_mean = (
+        math.fsum(entry["points"][str(second)]["mean"] / count for entry in pairs)
+        if pairs else None
+    )
     mean_difference: float | None = None
     if differences:
         with np.errstate(over="ignore", invalid="ignore"):
@@ -999,9 +1008,12 @@ def _training_budget_comparison(
         },
         "mean_paired_difference": mean_difference,
         "sample_std_paired_difference": sample_std,
+        "later_mean": later_mean,
+        "later_minus_human": later_mean - HUMAN_MEAN if later_mean is not None else None,
+        "later_minus_paper_dqn": later_mean - PAPER_DQN_MEAN if later_mean is not None else None,
         "hardware": hardware_records,
     }
-    return comparison, warnings
+    return comparison, warnings, paired_records
 
 
 def _budget_csv_rows(comparison: dict[str, Any]) -> list[dict[str, Any]]:
@@ -1219,6 +1231,13 @@ def _markdown(
             )
             if budget["sample_std_paired_difference"] is None:
                 lines.append("仅 1 个完整配对种子，无法计算样本标准差。")
+            lines.extend([
+                f"{second_label} 配对种子均值 **{_fmt(budget['later_mean'])}**，"
+                f"与专业人类基线差 **{_fmt(budget['later_minus_human'])}**，"
+                f"与论文 DQN 差 **{_fmt(budget['later_minus_paper_dqn'])}**。",
+                "",
+                "![训练预算实验的逐种子学习曲线](training_budget_learning_curve.png)",
+            ])
         if budget.get("duplicate_seeds"):
             lines.append(
                 "重复选中的种子已从聚合排除："
@@ -1278,6 +1297,8 @@ def _plot_learning_curve(
     aggregate_counts: Sequence[int],
     output_path: Path,
     capacity: int,
+    *,
+    title: str | None = None,
 ) -> None:
     import matplotlib
 
@@ -1328,7 +1349,7 @@ def _plot_learning_curve(
                  label=f"random ({RANDOM_MEAN})")
     axis.set_xlabel("Nominal training frames (millions)")
     axis.set_ylabel("Evaluation raw return (30 games)")
-    axis.set_title(f"Pong {capacity // 1000}k evaluation learning curve")
+    axis.set_title(title or f"Pong {capacity // 1000}k evaluation learning curve")
     axis.grid(alpha=0.25)
     axis.legend(fontsize=8)
     figure.savefig(output_path, dpi=160)
@@ -1385,8 +1406,9 @@ def build_summary(
     warnings.extend(ablation_warnings)
 
     budget_comparison: dict[str, Any] | None = None
+    budget_records: dict[int, RunRecord] = {}
     if selections:
-        budget_comparison, budget_warnings = _training_budget_comparison(
+        budget_comparison, budget_warnings, budget_records = _training_budget_comparison(
             runs_path,
             selections,
             budget_points,
@@ -1531,6 +1553,13 @@ def build_summary(
                 "missing_points",
                 "notes",
             ],
+        )
+    if budget_records:
+        frames, means, counts = _aggregate_curve(budget_records)
+        _plot_learning_curve(
+            budget_records, frames, means, counts,
+            output_path / "training_budget_learning_curve.png", capacity,
+            title="Pong training-budget comparison",
         )
     (output_path / "summary.md").write_text(
         _markdown(summary), encoding="utf-8"
