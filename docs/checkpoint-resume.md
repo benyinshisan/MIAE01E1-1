@@ -57,6 +57,10 @@ python -m miae01_dqn.runner --resume-from runs/<run-directory> `
   --total-agent-steps 3000000 --checkpoint-every-steps 50000
 ```
 
+Use `python tools/check_training_resume.py` to list the runner's options. Add an
+`agent.pt` path to inspect saved agent fields, or pass a trusted full
+`checkpoint.pt` with `--trusted-full` to validate its runtime and read the step.
+
 The effective configuration is written back to `config.json`; the pre-resume
 copy is retained once as `config.initial.json`. This keeps `summary.py` from
 rejecting a completed run whose actual steps differ from the original total.
