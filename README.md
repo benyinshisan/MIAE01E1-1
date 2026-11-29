@@ -110,6 +110,8 @@ python -c "import miae01_dqn; print(miae01_dqn.__file__)"
 ```
 
 `requirements.txt` omits PyTorch because Colab already ships a CUDA build.
+The [Colab training runbook](docs/colab-training.md) gives the GPU smoke test,
+200k replay cost probe and long-run artifact checklist.
 
 ---
 
