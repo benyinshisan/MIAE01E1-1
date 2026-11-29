@@ -55,12 +55,18 @@ the opening-level sensitivity analysis.
 
 Fix the implementation, replay capacity at 200,000, seeds 1–3 and the evaluation
 protocol. Compare the 2.5 million-decision result with a predeclared later point
-from the same training trajectory for each seed. The candidate later point is
-5 million decisions. The cost probe establishes whether this budget is practical
-before the full experiment starts. Report per-seed paired differences, actual
-hardware, and the remaining distances to 9.3 and 18.9. This extension tests the
+from the same training trajectory for each seed. The later point is 5 million
+decisions. Report per-seed paired differences, actual hardware, and the
+remaining distances to 9.3 and 18.9. This extension tests the
 effect of additional training under the project recipe. The opt-in summary
 comparison is implemented and documented in
 [training-budget-comparison.md](training-budget-comparison.md); the default
 Issue #28 report remains unchanged.
 [Issue #41](https://github.com/benyinshisan/MIAE01E1-1/issues/41)
+
+**Current coverage: one of three seeds.** On the local RTX 4070 Ti SUPER, seed 1
+rose from −14.867 to +17.933 across the two 30-game evaluations, a paired gain of
+32.800 points. The final mean was 8.633 above the paper's human baseline and
+0.967 below its DQN result. Seeds 2 and 3 remain pending. The paired three-seed
+mean and sample standard deviation are therefore unavailable.
+[Budget comparison](evidence/issue-41/summary.md)

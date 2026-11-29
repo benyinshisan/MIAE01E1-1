@@ -71,3 +71,20 @@ incorrect long-horizon value estimation. The result leaves the behavior of the
 archived 3080 policy and other seeds open.
 [Paper, Extended Data Figure 2b](https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf#page=9)
 · [Paired experiment, raw evidence and sensitivity analysis](evidence/issue-44/summary.md)
+
+## Training-budget extension
+
+In a local RTX 4070 Ti SUPER run with a 200k replay buffer, seed 1 scored
+−14.867 after 2.5 million decisions and +17.933 after 5 million decisions.
+Both values average 30 evaluation games from their corresponding checkpoints
+on the same training trajectory. The gain was 32.800 points.
+The first ten evaluation score vectors exactly matched the earlier 4070 seed 1
+retrain. The final extension score was 8.633 points above the published human
+baseline and 0.967 points below the paper's DQN score.
+
+This result shows that additional training recovered much of the score gap
+for this seed under our recipe. The result covers one of three planned seeds.
+Seed 2 and seed 3 are pending, and the verdict for the archived three-seed
+experiment at 2.5 million decisions still applies to that setting.
+[Budget comparison](evidence/issue-41/summary.md)
+· [Raw evaluations](../runs/pong-budget-5m-seed1/evaluations.json)
