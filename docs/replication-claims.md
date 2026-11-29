@@ -53,5 +53,8 @@ from the same training trajectory for each seed. The candidate later point is
 5 million decisions. The cost probe establishes whether this budget is practical
 before the full experiment starts. Report per-seed paired differences, actual
 hardware, and the remaining distances to 9.3 and 18.9. This extension tests the
-effect of additional training under the project recipe.
+effect of additional training under the project recipe. The opt-in summary
+comparison is implemented and documented in
+[training-budget-comparison.md](training-budget-comparison.md); the default
+Issue #28 report remains unchanged.
 [Issue #41](https://github.com/benyinshisan/MIAE01E1-1/issues/41)

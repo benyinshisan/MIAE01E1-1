@@ -44,7 +44,7 @@ Normalization: `100 × (ours − random) / (human − random)`.
 
 **Not reproduced:** generality across 49 games (hardware-limited; every deviation from the paper, with the reason, is listed in [`docs/deviations.md`](docs/deviations.md)).
 
-**Planned extension:** compare two fixed training budgets at 200k replay capacity. Treat the 50k / 100k / 200k capacity ablation as a separate candidate experiment. See [the claims and experiment plan](docs/replication-claims.md).
+**Planned extension:** compare two fixed training budgets at 200k replay capacity. Treat the 50k / 100k / 200k capacity ablation as a separate candidate experiment. See [the claims and experiment plan](docs/replication-claims.md) and the [opt-in budget-comparison usage](docs/training-budget-comparison.md).
 
 ---
 

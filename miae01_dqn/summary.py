@@ -38,6 +38,7 @@ import numpy as np
 
 DEFAULT_CAPACITY = 200_000
 DEFAULT_SEEDS = (1, 2, 3)
+DEFAULT_BUDGET_POINTS = (10_000_000, 20_000_000)
 DEFAULT_OUTPUT_DIR = Path("docs/evidence/issue-28")
 PAPER_DQN_MEAN = 18.9
 PAPER_DQN_STD = 1.3
@@ -577,6 +578,328 @@ def _mean_or_none(values: Sequence[int | None]) -> float | None:
     return float(np.mean(present)) if present else None
 
 
+def _frame_token_value(token: str | int | float) -> int:
+    """Parse a nominal-frame value, accepting ``10M``/``20m``/``2500000``."""
+    if isinstance(token, (int, float)):
+        value = int(round(float(token)))
+    else:
+        text = str(token).strip().replace("_", "")
+        if not text:
+            raise ValueError("empty frame point")
+        multiplier = 1
+        suffix = text[-1].lower()
+        if suffix == "m":
+            multiplier = 1_000_000
+            text = text[:-1]
+        elif suffix == "k":
+            multiplier = 1_000
+            text = text[:-1]
+        value = int(round(float(text) * multiplier))
+    if value <= 0:
+        raise ValueError(f"frame point must be positive, got {token!r}")
+    return value
+
+
+def _normalize_budget_points(points: Sequence[str | int | float]) -> tuple[int, int]:
+    parsed = sorted({_frame_token_value(point) for point in points})
+    if len(parsed) != 2:
+        raise ValueError("training-budget comparison requires exactly two distinct frame points")
+    return parsed[0], parsed[1]
+
+
+def _parse_budget_points(value: str) -> tuple[int, int]:
+    try:
+        points = tuple(
+            _frame_token_value(item) for item in value.split(",") if item.strip()
+        )
+        return _normalize_budget_points(points)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def _frame_label(frame: int | str) -> str:
+    frame = int(frame)
+    if frame % 1_000_000 == 0:
+        return f"{frame // 1_000_000}M"
+    return str(frame)
+
+
+def _resolve_budget_run(runs_dir: Path, selection: str | Path) -> Path:
+    path = Path(selection)
+    if path.is_dir():
+        return path
+    candidate = Path(runs_dir) / path
+    if candidate.is_dir():
+        return candidate
+    return path
+
+
+def _candidate_from_path(path: Path) -> _Candidate:
+    config_path = path / "config.json"
+    if not config_path.is_file():
+        raise RunValidationError(f"{path}: 缺少 config.json")
+    try:
+        config = _read_json(config_path)
+        int(config["run"]["seed"])
+        int(config["algo"]["replay_capacity"])
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise RunValidationError(f"{path.name}: config.json 无效 ({exc})") from exc
+    return _Candidate(
+        path=path,
+        config=config,
+        result=_optional_json(path / "result.json"),
+        progress=_optional_json(path / "progress.json"),
+        failure=_optional_json(path / "failure.json"),
+    )
+
+
+def _hardware_record(run_dir: Path) -> dict[str, Any]:
+    environment = _optional_json(run_dir / "environment.json") or {}
+    return {
+        "device": environment.get("device"),
+        "device_name": environment.get("device_name"),
+        "torch": environment.get("torch"),
+        "available_memory_bytes": environment.get("available_memory_bytes"),
+    }
+
+
+def _budget_point(run_dir: Path, frame: int) -> dict[str, Any]:
+    """Return one exact-frame evaluation after checking its 30 raw scores."""
+    path = run_dir / "evaluations.json"
+    if not path.is_file():
+        raise RunValidationError(
+            f"{run_dir.name}: 缺少 evaluations.json，无法读取 {_frame_label(frame)} 帧评测"
+        )
+    evaluations = _read_json(path)
+    if not isinstance(evaluations, list):
+        raise RunValidationError(f"{run_dir.name}: evaluations.json 不是列表")
+    matches: list[dict[str, Any]] = []
+    for evaluation in evaluations:
+        if not isinstance(evaluation, dict):
+            continue
+        try:
+            at_frame = int(evaluation["at_frame"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if at_frame == frame:
+            matches.append(evaluation)
+    if not matches:
+        raise RunValidationError(
+            f"{run_dir.name}: 缺少 {_frame_label(frame)} 名义帧的评测"
+        )
+    if len(matches) > 1:
+        raise RunValidationError(
+            f"{run_dir.name}: {_frame_label(frame)} 名义帧存在多个评测，无法唯一配对"
+        )
+    evaluation = matches[0]
+    try:
+        scores = [float(score) for score in evaluation["scores"]]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RunValidationError(
+            f"{run_dir.name}: {_frame_label(frame)} 名义帧评测缺少原始分数"
+        ) from exc
+    if len(scores) != REQUIRED_EVAL_GAMES:
+        raise RunValidationError(
+            f"{run_dir.name}: {_frame_label(frame)} 名义帧评测有 {len(scores)} 局，"
+            f"需要 {REQUIRED_EVAL_GAMES} 局"
+        )
+    if not all(math.isfinite(score) for score in scores):
+        raise RunValidationError(
+            f"{run_dir.name}: {_frame_label(frame)} 名义帧评测含非有限分数"
+        )
+    mean = float(np.mean(scores))
+    population_std = float(np.std(scores))
+    recorded_mean = evaluation.get("mean")
+    recorded_std = evaluation.get("std")
+    if recorded_mean is not None and not math.isclose(
+        mean, float(recorded_mean), rel_tol=0.0, abs_tol=1e-9
+    ):
+        raise RunValidationError(
+            f"{run_dir.name}: {_frame_label(frame)} 记录均值 {recorded_mean} != 重算 {mean}"
+        )
+    if recorded_std is not None and not math.isclose(
+        population_std, float(recorded_std), rel_tol=0.0, abs_tol=1e-9
+    ):
+        raise RunValidationError(
+            f"{run_dir.name}: {_frame_label(frame)} 记录标准差 {recorded_std} "
+            f"!= 重算 {population_std}"
+        )
+    return {
+        "frame": frame,
+        "games": len(scores),
+        "mean": mean,
+        "population_std": population_std,
+        "scores": scores,
+    }
+
+
+def _training_budget_comparison(
+    runs_dir: Path,
+    selections: Sequence[str | Path],
+    points: Sequence[str | int | float],
+) -> tuple[dict[str, Any], list[str]]:
+    """Pair two nominal-frame evaluations inside each explicitly selected run."""
+    first, second = _normalize_budget_points(points)
+    warnings: list[str] = []
+    runs: list[dict[str, Any]] = []
+    pairs: list[dict[str, Any]] = []
+    seen_seeds: dict[int, str] = {}
+
+    for selection in selections:
+        run_dir = _resolve_budget_run(runs_dir, selection)
+        entry: dict[str, Any] = {
+            "selected": str(selection),
+            "run_dir": str(run_dir),
+            "seed": None,
+            "capacity": None,
+            "status": "invalid",
+            "agent_steps": None,
+            "frames": None,
+            "hardware": None,
+            "points": {},
+            "point_errors": {},
+            "paired_difference": None,
+            "missing_points": [],
+            "error": None,
+        }
+        runs.append(entry)
+        try:
+            candidate = _candidate_from_path(run_dir)
+        except (RunValidationError, OSError, json.JSONDecodeError) as exc:
+            entry["error"] = str(exc)
+            warnings.append(f"训练预算对比: {exc}")
+            continue
+
+        entry["seed"] = candidate.seed
+        entry["capacity"] = candidate.capacity
+        try:
+            entry["hardware"] = _hardware_record(run_dir)
+        except (RunValidationError, OSError, json.JSONDecodeError) as exc:
+            warnings.append(f"训练预算对比: {run_dir.name}: environment.json 无效 ({exc})")
+        hardware = entry["hardware"] or {}
+        if hardware.get("device_name") is None and hardware.get("device") is None:
+            warnings.append(
+                f"训练预算对比: {run_dir.name} 未记录硬件"
+                "（environment.json 缺失或不含 device/device_name）"
+            )
+
+        try:
+            record = _load_record(candidate)
+        except RunValidationError as exc:
+            entry["status"] = "incomplete"
+            entry["error"] = str(exc)
+            warnings.append(f"训练预算对比: {exc}")
+        else:
+            entry["status"] = "complete"
+            entry["agent_steps"] = record.agent_steps
+            entry["frames"] = record.frames
+
+        for frame in (first, second):
+            try:
+                entry["points"][str(frame)] = _budget_point(run_dir, frame)
+            except (RunValidationError, OSError, json.JSONDecodeError) as exc:
+                entry["point_errors"][str(frame)] = str(exc)
+                warnings.append(f"训练预算对比: {exc}")
+
+        missing = [
+            frame for frame in (first, second) if str(frame) not in entry["points"]
+        ]
+        entry["missing_points"] = missing
+        if entry["status"] == "complete" and not missing:
+            entry["paired_difference"] = (
+                entry["points"][str(second)]["mean"]
+                - entry["points"][str(first)]["mean"]
+            )
+            pairs.append(entry)
+            previous = seen_seeds.get(candidate.seed)
+            if previous is not None:
+                warnings.append(
+                    f"训练预算对比: 种子 {candidate.seed} 显式选择了多个完整运行"
+                    f"（{previous} 与 {run_dir.name}），聚合将它们视为独立配对"
+                )
+            seen_seeds[candidate.seed] = run_dir.name
+        elif entry["status"] == "complete" and missing:
+            warnings.append(
+                f"训练预算对比: {run_dir.name}（seed {candidate.seed}）缺少 "
+                f"{', '.join(_frame_label(frame) for frame in missing)} 名义帧评测，无法配对"
+            )
+
+    differences = [entry["paired_difference"] for entry in pairs]
+    count = len(differences)
+    mean_difference = float(np.mean(differences)) if differences else None
+    sample_std = _sample_std(differences)
+    if count == 0:
+        warnings.append(
+            "训练预算对比: 没有同时具备两个名义帧 30 局评测的完整运行，无法产生配对差值"
+        )
+    elif count == 1:
+        warnings.append(
+            "训练预算对比: 只有 1 个完整配对种子，无法计算样本标准差（ddof=1）"
+        )
+
+    hardware_records: list[dict[str, Any]] = []
+    for entry in runs:
+        hardware = entry["hardware"]
+        if not hardware:
+            continue
+        if hardware.get("device_name") is None and hardware.get("device") is None:
+            continue
+        if hardware not in hardware_records:
+            hardware_records.append(hardware)
+
+    comparison = {
+        "requested_points": [first, second],
+        "runs": runs,
+        "paired_seeds": [entry["seed"] for entry in pairs],
+        "n_pairs": count,
+        "per_seed_paired_differences": {
+            str(entry["seed"]): entry["paired_difference"] for entry in pairs
+        },
+        "mean_paired_difference": mean_difference,
+        "sample_std_paired_difference": sample_std,
+        "hardware": hardware_records,
+    }
+    return comparison, warnings
+
+
+def _budget_csv_rows(comparison: dict[str, Any]) -> list[dict[str, Any]]:
+    first, second = comparison["requested_points"]
+    rows: list[dict[str, Any]] = []
+    for entry in comparison["runs"]:
+        hardware = entry["hardware"] or {}
+        first_point = entry["points"].get(str(first), {})
+        second_point = entry["points"].get(str(second), {})
+        notes = entry["error"] or ""
+        if entry["point_errors"]:
+            joined = "; ".join(
+                f"{_frame_label(frame)}: {message}"
+                for frame, message in entry["point_errors"].items()
+            )
+            notes = f"{notes}; {joined}".strip("; ")
+        rows.append(
+            {
+                "seed": entry["seed"],
+                "run_dir": entry["run_dir"],
+                "capacity": entry["capacity"],
+                "status": entry["status"],
+                "device": hardware.get("device"),
+                "device_name": hardware.get("device_name"),
+                "first_frame": first,
+                "first_games": first_point.get("games"),
+                "first_mean": first_point.get("mean"),
+                "first_population_std": first_point.get("population_std"),
+                "second_frame": second,
+                "second_games": second_point.get("games"),
+                "second_mean": second_point.get("mean"),
+                "second_population_std": second_point.get("population_std"),
+                "paired_difference": entry["paired_difference"],
+                "missing_points": ";".join(str(point) for point in entry["missing_points"]),
+                "notes": notes,
+            }
+        )
+    return rows
+
+
 def _fmt(value: Any, digits: int = 3) -> str:
     if value is None:
         return "—"
@@ -684,6 +1007,83 @@ def _markdown(
             "未接入：没有 50k/100k 的完整配对运行；该部分依赖 Issue #27。"
         )
 
+    budget = summary.get("training_budget_comparison")
+    if budget is not None:
+        first, second = budget["requested_points"]
+        first_label = _frame_label(first)
+        second_label = _frame_label(second)
+        lines.extend(
+            [
+                "",
+                f"## 训练预算对比（{first_label} vs {second_label} 名义帧）",
+                "",
+                "仅比较显式选择的运行；同一运行的两个名义帧评测必须各有 "
+                f"{REQUIRED_EVAL_GAMES} 局原始分数。配对差值为 "
+                f"{second_label} 均值减去 {first_label} 均值。",
+                "",
+                f"| Seed | 运行目录 | 实际硬件 | {first_label} 均值（局数） "
+                f"| {second_label} 均值（局数） | 配对差值 | 状态 |",
+                "|---:|---|---|---:|---:|---:|---|",
+            ]
+        )
+        for entry in budget["runs"]:
+            first_point = entry["points"].get(str(first), {})
+            second_point = entry["points"].get(str(second), {})
+            hardware = entry["hardware"] or {}
+            hardware_text = (
+                hardware.get("device_name")
+                or hardware.get("device")
+                or "未记录"
+            )
+            if entry["status"] == "invalid":
+                status = "无效"
+            elif entry["status"] == "incomplete":
+                status = "未完成"
+            elif entry["missing_points"]:
+                status = "缺少 " + ", ".join(
+                    _frame_label(frame) for frame in entry["missing_points"]
+                )
+            elif entry["paired_difference"] is None:
+                status = "未配对"
+            else:
+                status = "完整"
+            seed = entry["seed"] if entry["seed"] is not None else "—"
+            first_text = (
+                f"{_fmt(first_point.get('mean'))}（{first_point.get('games')}）"
+                if first_point
+                else "—"
+            )
+            second_text = (
+                f"{_fmt(second_point.get('mean'))}（{second_point.get('games')}）"
+                if second_point
+                else "—"
+            )
+            lines.append(
+                f"| {seed} | `{entry['run_dir']}` | {hardware_text} "
+                f"| {first_text} | {second_text} "
+                f"| {_fmt(entry['paired_difference'])} | {status} |"
+            )
+        lines.append("")
+        if budget["n_pairs"] == 0:
+            lines.append("没有可用的完整配对结果。")
+        else:
+            lines.append(
+                f"配对差值：均值 **{_fmt(budget['mean_paired_difference'])}**，"
+                f"样本标准差 **{_fmt(budget['sample_std_paired_difference'])}**"
+                f"（ddof=1，n={budget['n_pairs']}）。"
+            )
+            if budget["sample_std_paired_difference"] is None:
+                lines.append("仅 1 个完整配对种子，无法计算样本标准差。")
+        if budget["hardware"]:
+            hardware_texts = []
+            for hardware in budget["hardware"]:
+                text = hardware.get("device_name") or hardware.get("device")
+                if text:
+                    hardware_texts.append(str(text))
+            if hardware_texts:
+                lines.append("")
+                lines.append("实际硬件：" + "；".join(hardware_texts) + "。")
+
     lines.extend(["", "## 失败搜索", ""])
     lines.append(
         f"未接入：{summary['failure_search']['reason']}"
@@ -698,9 +1098,11 @@ def _markdown(
             "- `learning_curve_per_seed.csv`：每种子逐轮评测",
             "- `learning_curve_aggregate.csv`：共同评测帧上的跨种子均值与样本标准差",
             "- `learning_curve.png`：学习曲线图",
-            "",
         ]
     )
+    if summary.get("training_budget_comparison") is not None:
+        lines.append("- `training_budget_comparison.csv`：显式选择的训练预算配对明细")
+    lines.append("")
     return "\n".join(lines)
 
 
@@ -782,8 +1184,15 @@ def build_summary(
     *,
     capacity: int = DEFAULT_CAPACITY,
     seeds: Sequence[int] = DEFAULT_SEEDS,
+    budget_runs: Sequence[str | Path] = (),
+    budget_points: Sequence[str | int | float] = DEFAULT_BUDGET_POINTS,
 ) -> dict[str, Any]:
     """Read completed runs and write the Issue #28 artifacts.
+
+    Passing ``budget_runs`` enables the opt-in Issue #41 training-budget
+    comparison.  Each explicitly selected run is paired at ``budget_points``
+    within that same run; the default summary is unchanged when no run is
+    selected.
 
     Returns the same dictionary that is written to ``summary.json``.
     """
@@ -801,6 +1210,18 @@ def build_summary(
         candidates, capacity, reference_steps
     )
     warnings.extend(ablation_warnings)
+
+    budget_comparison: dict[str, Any] | None = None
+    if budget_runs:
+        selections = (
+            (budget_runs,)
+            if isinstance(budget_runs, (str, Path))
+            else budget_runs
+        )
+        budget_comparison, budget_warnings = _training_budget_comparison(
+            runs_path, selections, budget_points
+        )
+        warnings.extend(budget_warnings)
 
     missing = [seed for seed in seeds if seed not in records]
     if missing:
@@ -833,6 +1254,8 @@ def build_summary(
         },
         "warnings": warnings,
     }
+    if budget_comparison is not None:
+        summary["training_budget_comparison"] = budget_comparison
 
     # Machine-readable summary first, then the human-readable artifacts.
     (output_path / "summary.json").write_text(
@@ -913,6 +1336,30 @@ def build_summary(
         output_path / "learning_curve.png",
         capacity,
     )
+    if budget_comparison is not None:
+        _write_csv(
+            output_path / "training_budget_comparison.csv",
+            _budget_csv_rows(budget_comparison),
+            [
+                "seed",
+                "run_dir",
+                "capacity",
+                "status",
+                "device",
+                "device_name",
+                "first_frame",
+                "first_games",
+                "first_mean",
+                "first_population_std",
+                "second_frame",
+                "second_games",
+                "second_mean",
+                "second_population_std",
+                "paired_difference",
+                "missing_points",
+                "notes",
+            ],
+        )
     (output_path / "summary.md").write_text(
         _markdown(summary), encoding="utf-8"
     )
@@ -938,6 +1385,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--capacity", type=int, default=DEFAULT_CAPACITY)
     parser.add_argument("--seeds", type=_parse_seeds, default=DEFAULT_SEEDS)
     parser.add_argument(
+        "--budget-run",
+        action="append",
+        default=[],
+        metavar="RUN",
+        help=(
+            "explicit run directory (or name under --runs-dir) for the opt-in "
+            "Issue #41 training-budget comparison; repeat for each run"
+        ),
+    )
+    parser.add_argument(
+        "--budget-points",
+        type=_parse_budget_points,
+        default=DEFAULT_BUDGET_POINTS,
+        metavar="FRAMES",
+        help="two nominal frame points, e.g. 10M,20M (default: 10M,20M)",
+    )
+    parser.add_argument(
         "--strict",
         action="store_true",
         help="exit non-zero on missing seeds, unfinished runs or config mismatches",
@@ -948,6 +1412,8 @@ def main(argv: list[str] | None = None) -> int:
         args.output_dir,
         capacity=args.capacity,
         seeds=args.seeds,
+        budget_runs=args.budget_run,
+        budget_points=args.budget_points,
     )
     for warning in summary["warnings"]:
         print(f"WARNING: {warning}", flush=True)
