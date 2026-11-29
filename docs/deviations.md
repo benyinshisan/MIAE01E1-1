@@ -21,7 +21,7 @@ the end so the table is verifiably complete.
 | A1 | Games | 49 Atari 2600 games, one network per game | **1 game (Pong)** | Project compute/time budget; the current comparison covers Pong. |
 | A2 | Training length | Paper reports 50M frames; released driver requests 50M interaction-loop iterations with repeat 4 | **10M nominal raw frames** (2.5M agent decisions) | Reduced budget; the two sources use different counting conventions. See the audit before quoting a budget ratio. Actual wall times are in `validation.md`. |
 | A3 | Replay capacity | 1,000,000 stored recent observations | **200,000** | One million full (4, 84, 84) uint8 stacks would need about 28 GB before runtime overhead. Reduced capacity changes replay diversity. |
-| A4 | Compute | GPU | **RTX 3080 Laptop GPU** for the full integration run; CPU for clean-environment checks | Supersedes the original developer machine's CPU-only description. Per-run metadata records the actual hardware. |
+| A4 | Compute | GPU | **RTX 3080 Laptop GPU** for archived seed 1, **RTX 4070 Ti SUPER** for seeds 2 and 3, and CPU for clean-environment checks | The three-seed comparison uses the archived training environments. The same-seed 4070 rerun is recorded separately in [#38](https://github.com/benyinshisan/MIAE01E1-1/issues/38). |
 | A5 | Parallelism | — (one agent per game) | 1 environment, sequential runs | The trainer assumes a single env; parallel envs would change the replay layout. |
 
 ## B. Points where the paper is silent (our assumptions)
@@ -30,7 +30,7 @@ the end so the table is verifiably complete.
 |---|---|---|---|---|
 | B1 | Evaluation interval during training | Main-result interval unspecified; ablation captions give 250,000 training frames | **Every 1,000,000 project frames** | Project evaluation cadence, recorded in each run configuration. |
 | B2 | Which checkpoint is reported | Main-result selection unspecified; ablations report the highest evaluation mean | **Final model** | The reported score corresponds to the final scheduled evaluation. |
-| B3 | Random seeds | Not stated | **Seed 1 in this delivery; seeds 1, 2, 3 planned** | Current standard deviations describe 30 games within one seed; the planned comparison also measures variation across seeds. |
+| B3 | Random seeds | Training seeds not stated | **Seeds 1, 2 and 3 completed** | For the main comparison, average the final 30 games within each seed and report the mean and sample standard deviation across seed means. The paper reports standard deviations across evaluation episodes. |
 | B4 | Human baseline | Measured by a professional tester (~20 episodes after ~2 h practice) | **Paper's reported value (9.3 for Pong)** | We do not re-measure a human. The normalized score therefore inherits the paper's human baseline. |
 
 ## C. Implementation provenance
@@ -65,9 +65,9 @@ released-code comparison for D5/D7/D8 is detailed in `paper-code-audit.md`.
 ## How to use this table
 
 - The report's **Setup** section should reference this file rather than restate it.
-- Anything in group **A** or **B** that plausibly explains a score gap must be revisited in the
-  report's **Analysis of Discrepancies**; the replay-capacity ablation (group A3) is the planned
-  controlled experiment for that purpose.
+- Discuss plausible contributors to the score gap in the report's **Analysis of Discrepancies**.
+  The planned training-budget comparison addresses A2. A separate replay-capacity ablation
+  would address A3.
 - When the implementation lands, replace "expected effect" remarks with measured values.
 
 

@@ -23,9 +23,9 @@ We test the paper's central claim on a **reduced scale**: one game, 2.5M agent d
 
 ## 1. What we reproduce
 
-**Claim tested (one claim):**
+**Main replication question:**
 
-> A single architecture, with the same hyperparameters and only raw pixels as input, reaches above-human performance on Pong.
+> Does a DQN using Atari frames as observations and game rewards for learning exceed the published professional human baseline on Pong under our reduced setting (2.5M decisions and 200k replay capacity)?
 
 **Reference numbers** (paper, Extended Data Table 2, p. 11):
 
@@ -38,11 +38,13 @@ We test the paper's central claim on a **reduced scale**: one game, 2.5M agent d
 
 Normalization: `100 × (ours − random) / (human − random)`.
 
-**Verdict rule we pre-registered:** above 9.3 → *supported*; positive but below 9.3 → *partially supported*; fails to learn → *not supported*.
+**Verdict:** The archived three-seed mean is −6.722 ± 13.165 (sample standard deviation), below the published professional human baseline of 9.3. The above-human claim is *not supported under our reduced-scale setting*. All three seed means exceed the published random-policy baseline.
+
+**Second claim under evaluation:** Following Extended Data Figure 2b, we test whether the trained Pong agent assigns a higher Q-value to the action that wins the next point in paired comparisons from the same state. This is an action-level test under the fixed continuation policy and recorded checkpoints.
 
 **Not reproduced:** generality across 49 games (hardware-limited; every deviation from the paper, with the reason, is listed in [`docs/deviations.md`](docs/deviations.md)).
 
-**Extension (one factor):** replay capacity ablation at 50k / 100k / 200k, used as evidence when explaining the gap to the paper.
+**Planned extension:** compare two fixed training budgets at 200k replay capacity. Treat the 50k / 100k / 200k capacity ablation as a separate candidate experiment. See [the claims and experiment plan](docs/replication-claims.md).
 
 ---
 
@@ -209,8 +211,9 @@ Full license texts and per-file provenance: **`THIRD_PARTY_NOTICES.md`**.
 
 | Our file | Derived from | What we changed |
 |---|---|---|
-| `miae01_dqn/envs.py` | cleanrl `atari_wrappers.py` (adapted from SB3) | wrapped into an `EnvFactory`; evaluation env disables life-loss truncation; `frameskip=1` |
+| `miae01_dqn/envs.py` | cleanrl `atari_wrappers.py` (adapted from SB3) | wrapped into an `EnvFactory`; evaluation env disables life-loss termination; `frameskip=1` |
 | `miae01_dqn/buffer.py` | cleanrl `buffers.py` (adapted from SB3) | reduced to a single `uint8` ring array; removed `n_envs` and timeout branches |
 | `miae01_dqn/agent.py` | paper, Methods | written for this replication: RMSProp, TD-error clipping, target sync counted in updates |
 | `miae01_dqn/trainer.py` | paper, Algorithm 1 | written for this replication: step-driven loop, truncation handling |
-| `miae01_dqn/{config,network,evaluator,runner}.py` | paper | written for this replication |
+| `miae01_dqn/network.py` | Nature DQN architecture and SB3 `NatureCNN` | implements the paper's convolutional Q-network, with SB3 `NatureCNN` as an architectural reference |
+| `miae01_dqn/{config,evaluator,runner}.py` | paper | written for this replication |
