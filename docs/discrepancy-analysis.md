@@ -49,3 +49,25 @@ rerun for the archived seed 1 changes the mean from −6.722 to −14.500, leavi
 the above-human verdict unchanged. This alternative aggregation describes the
 available 4070 records. [Cross-GPU investigation #38](https://github.com/benyinshisan/MIAE01E1-1/issues/38)
 · [Archived per-seed rows](evidence/issue-28/per_seed.csv)
+
+## Action-value claim from Extended Data Figure 2b
+
+**Verdict: not supported on the tested checkpoint.** The test replayed 256
+unique Pong fork observations over 64 opening seeds using the 4070 Ti SUPER
+seed 1 retrain. Both branches used the same greedy continuation policy after
+their first action. In 226 cases the branches had the same next-point outcome.
+The 30 one-win, one-loss comparisons yielded nine higher Q-values for the
+winning action, 21 lower values, and zero ties. Those pairs came from 28
+distinct openings. The opening-level bootstrap interval for the fraction of
+winning actions ranked higher was 14.29% to 46.67% in a post-hoc sensitivity
+analysis.
+
+The result applies to the checkpoint with SHA-256 prefix `df0cf1ff`, which
+scored −14.867 in its final 30-game evaluation, and to the specified sampling
+procedure. It compares next-point outcomes under a fixed continuation policy.
+The DQN Q-value estimates discounted return, which can involve later points.
+A next-point ranking mismatch therefore has a narrower interpretation than
+incorrect long-horizon value estimation. The result leaves the behavior of the
+archived 3080 policy and other seeds open.
+[Paper, Extended Data Figure 2b](https://storage.googleapis.com/deepmind-media/dqn/DQNNaturePaper.pdf#page=9)
+· [Paired experiment, raw evidence and sensitivity analysis](evidence/issue-44/summary.md)

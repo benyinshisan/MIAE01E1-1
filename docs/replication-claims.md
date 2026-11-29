@@ -45,6 +45,12 @@ of eligible and excluded cases, ties, and the exact weights used. Any verdict ap
 to the checked checkpoints and the predeclared sampling procedure.
 [Issue #44](https://github.com/benyinshisan/MIAE01E1-1/issues/44)
 
+**Verdict on the 4070 seed 1 retrain: not supported.** In 30 one-win,
+one-loss cases, nine winning actions had higher Q-values and 21 had lower
+values. The 30 cases came from 28 openings. The [Q-value evidence](evidence/issue-44/summary.md)
+contains the frozen protocol, 256 verified forks, the raw branch traces and
+the opening-level sensitivity analysis.
+
 ## Extension. Effect of training duration
 
 Fix the implementation, replay capacity at 200,000, seeds 1–3 and the evaluation

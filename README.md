@@ -40,7 +40,7 @@ Normalization: `100 × (ours − random) / (human − random)`.
 
 **Verdict:** The archived three-seed mean is −6.722 ± 13.165 (sample standard deviation), below the published professional human baseline of 9.3. The above-human claim is *not supported under our reduced-scale setting*. All three seed means exceed the published random-policy baseline.
 
-**Second claim under evaluation:** Following Extended Data Figure 2b, we test whether the trained Pong agent assigns a higher Q-value to the action that wins the next point in paired comparisons from the same state. This is an action-level test under the fixed continuation policy and recorded checkpoints.
+**Second claim:** Following Extended Data Figure 2b, we tested whether the trained Pong agent gives the action that wins the next point a higher Q-value in paired comparisons from the same state. Nine of 30 eligible pairs supported the action ranking. The claim is *not supported on the tested 4070 seed 1 checkpoint* under the fixed greedy continuation policy. [Experiment and raw evidence](docs/evidence/issue-44/summary.md)
 
 **Not reproduced:** generality across 49 games (hardware-limited; every deviation from the paper, with the reason, is listed in [`docs/deviations.md`](docs/deviations.md)).
 
