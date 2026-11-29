@@ -54,6 +54,14 @@ Save the runtime's observed quota and the probe's `config.json`,
 `environment.json`, `metrics.jsonl`, `result.json` and `evaluations.json`.
 The probe run uses an abbreviated budget. Its score is a runtime check.
 
+The matching local RTX 4070 Ti SUPER probe completed 250,000 decisions,
+59,375 updates and 30 evaluation games in 317.3 seconds. The largest sampled
+RSS was about 6.26 GiB after the replay ring filled. Steady-state training was
+roughly 700–900 decisions/s in that run, or about 1.5–2.0 hours per 5M decisions
+before additional evaluation and checkpoint costs. Use the same measurement on
+the hosted GPU to estimate Colab quota and session length.
+[Local probe evidence](evidence/issue-42/local-4070-probe.json)
+
 ## Run the budget experiment
 
 Freeze the budget, seeds and GPU model before starting. The example uses five
