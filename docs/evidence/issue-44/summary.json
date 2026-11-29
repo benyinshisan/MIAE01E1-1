@@ -1,0 +1,540 @@
+{
+  "action_semantics_probe": {
+    "down": 190,
+    "up": 34
+  },
+  "branch_outcome_counts": {
+    "loss": 448,
+    "win": 64
+  },
+  "checkpoint_run_config": {
+    "algo": {
+      "action_repeat": 4,
+      "batch_size": 32,
+      "eps_decay_frames": 1000000,
+      "eps_end": 0.1,
+      "eps_start": 1.0,
+      "gamma": 0.99,
+      "learn_every_steps": 4,
+      "replay_capacity": 200000,
+      "replay_start_frames": 50000,
+      "target_update_every_updates": 10000,
+      "total_agent_steps": 2500000
+    },
+    "env": {
+      "action_repeat": 4,
+      "clip_reward": true,
+      "env_id": "ALE/Pong-v5",
+      "episodic_life": true,
+      "frame_size": 84,
+      "frame_stack": 4,
+      "frameskip": 1,
+      "grayscale": true,
+      "max_and_skip": true,
+      "noop_max": 30,
+      "repeat_action_probability": 0.0
+    },
+    "eval": {
+      "episodes": 30,
+      "epsilon": 0.05,
+      "every_frames": 1000000,
+      "max_episode_frames": 18000
+    },
+    "optim": {
+      "alpha": 0.95,
+      "eps": 0.01,
+      "grad_clip_norm": null,
+      "kind": "rmsprop",
+      "lr": 0.00025,
+      "momentum": 0.95,
+      "td_error_clip": 1.0
+    },
+    "run": {
+      "device": "cuda",
+      "log_dir": "runs",
+      "run_name": "seed1_cap200k_retrain",
+      "save_checkpoints": true,
+      "seed": 1
+    }
+  },
+  "checkpoint_scope": {
+    "config_path": "../MIAE01E1-1/runs/seed1_cap200k_retrain/config.json",
+    "config_sha256": "0f219934369cc5155df64f0e3091170ed64a8df317c004b1fb032cb49041f33a",
+    "eval_episodes": 30,
+    "eval_mean": -14.866666666666667,
+    "path": "../MIAE01E1-1/runs/seed1_cap200k_retrain/agent.pt",
+    "replay_capacity": 200000,
+    "result_path": "../MIAE01E1-1/runs/seed1_cap200k_retrain/result.json",
+    "result_sha256": "7adf8d79622da23db79b4390feedb51924ea6f87feb6d98f79ae2f41ec6a8f5b",
+    "run_seed": 1,
+    "sha256": "df0cf1ffb1ffe19671c3df10e739821c8262e59129c9f45d379a59d45aab9ec2",
+    "total_agent_steps": 2500000,
+    "total_frames": 10000000
+  },
+  "cluster_bootstrap": {
+    "confidence": 0.95,
+    "contributing_openings": 28,
+    "interval": [
+      0.14285714285714285,
+      0.4666666666666667
+    ],
+    "method": "cluster bootstrap over contributing openings, resampled with replacement",
+    "note": "Post-hoc sensitivity; not used for the frozen verdict.",
+    "replicates": 10000,
+    "seed": 20261129
+  },
+  "counterexamples": [
+    {
+      "candidate_id": "seed46004_t179",
+      "decision_index": 179,
+      "fork_ball": {
+        "x": 101,
+        "y": 87
+      },
+      "loser_q": -0.084051,
+      "opening_seed": 46004,
+      "q_advantage": "lower",
+      "q_down": -0.084051,
+      "q_up": -0.090632,
+      "winner": "up",
+      "winner_q": -0.090632
+    },
+    {
+      "candidate_id": "seed46004_t241",
+      "decision_index": 241,
+      "fork_ball": {
+        "x": 103,
+        "y": 96
+      },
+      "loser_q": -0.087384,
+      "opening_seed": 46004,
+      "q_advantage": "lower",
+      "q_down": -0.108653,
+      "q_up": -0.087384,
+      "winner": "down",
+      "winner_q": -0.108653
+    },
+    {
+      "candidate_id": "seed46010_t45",
+      "decision_index": 45,
+      "fork_ball": {
+        "x": 101,
+        "y": 51
+      },
+      "loser_q": 0.068074,
+      "opening_seed": 46010,
+      "q_advantage": "lower",
+      "q_down": 0.00786,
+      "q_up": 0.068074,
+      "winner": "down",
+      "winner_q": 0.00786
+    },
+    {
+      "candidate_id": "seed46012_t561",
+      "decision_index": 561,
+      "fork_ball": {
+        "x": 100,
+        "y": 86
+      },
+      "loser_q": -0.048811,
+      "opening_seed": 46012,
+      "q_advantage": "lower",
+      "q_down": -0.063475,
+      "q_up": -0.048811,
+      "winner": "down",
+      "winner_q": -0.063475
+    },
+    {
+      "candidate_id": "seed46016_t468",
+      "decision_index": 468,
+      "fork_ball": {
+        "x": 101,
+        "y": 89
+      },
+      "loser_q": -0.032786,
+      "opening_seed": 46016,
+      "q_advantage": "lower",
+      "q_down": -0.055196,
+      "q_up": -0.032786,
+      "winner": "down",
+      "winner_q": -0.055196
+    },
+    {
+      "candidate_id": "seed46017_t594",
+      "decision_index": 594,
+      "fork_ball": {
+        "x": 100,
+        "y": 89
+      },
+      "loser_q": -0.061522,
+      "opening_seed": 46017,
+      "q_advantage": "lower",
+      "q_down": -0.061522,
+      "q_up": -0.073992,
+      "winner": "up",
+      "winner_q": -0.073992
+    },
+    {
+      "candidate_id": "seed46023_t102",
+      "decision_index": 102,
+      "fork_ball": {
+        "x": 100,
+        "y": 87
+      },
+      "loser_q": -0.080317,
+      "opening_seed": 46023,
+      "q_advantage": "lower",
+      "q_down": -0.121954,
+      "q_up": -0.080317,
+      "winner": "down",
+      "winner_q": -0.121954
+    },
+    {
+      "candidate_id": "seed46025_t985",
+      "decision_index": 985,
+      "fork_ball": {
+        "x": 102,
+        "y": 181
+      },
+      "loser_q": 0.022478,
+      "opening_seed": 46025,
+      "q_advantage": "lower",
+      "q_down": 0.022478,
+      "q_up": -0.006697,
+      "winner": "up",
+      "winner_q": -0.006697
+    },
+    {
+      "candidate_id": "seed46026_t1198",
+      "decision_index": 1198,
+      "fork_ball": {
+        "x": 102,
+        "y": 90
+      },
+      "loser_q": -0.108349,
+      "opening_seed": 46026,
+      "q_advantage": "lower",
+      "q_down": -0.110263,
+      "q_up": -0.108349,
+      "winner": "down",
+      "winner_q": -0.110263
+    },
+    {
+      "candidate_id": "seed46028_t331",
+      "decision_index": 331,
+      "fork_ball": {
+        "x": 102,
+        "y": 97
+      },
+      "loser_q": 0.059095,
+      "opening_seed": 46028,
+      "q_advantage": "lower",
+      "q_down": 0.059095,
+      "q_up": -0.000792,
+      "winner": "up",
+      "winner_q": -0.000792
+    },
+    {
+      "candidate_id": "seed46035_t1530",
+      "decision_index": 1530,
+      "fork_ball": {
+        "x": 102,
+        "y": 104
+      },
+      "loser_q": -0.0043,
+      "opening_seed": 46035,
+      "q_advantage": "lower",
+      "q_down": -0.039301,
+      "q_up": -0.0043,
+      "winner": "down",
+      "winner_q": -0.039301
+    },
+    {
+      "candidate_id": "seed46039_t974",
+      "decision_index": 974,
+      "fork_ball": {
+        "x": 103,
+        "y": 89
+      },
+      "loser_q": -0.054929,
+      "opening_seed": 46039,
+      "q_advantage": "lower",
+      "q_down": -0.091079,
+      "q_up": -0.054929,
+      "winner": "down",
+      "winner_q": -0.091079
+    },
+    {
+      "candidate_id": "seed46041_t545",
+      "decision_index": 545,
+      "fork_ball": {
+        "x": 101,
+        "y": 87
+      },
+      "loser_q": -0.300948,
+      "opening_seed": 46041,
+      "q_advantage": "lower",
+      "q_down": -0.300948,
+      "q_up": -0.355602,
+      "winner": "up",
+      "winner_q": -0.355602
+    },
+    {
+      "candidate_id": "seed46042_t1306",
+      "decision_index": 1306,
+      "fork_ball": {
+        "x": 102,
+        "y": 47
+      },
+      "loser_q": -0.472044,
+      "opening_seed": 46042,
+      "q_advantage": "lower",
+      "q_down": -0.472044,
+      "q_up": -0.563376,
+      "winner": "up",
+      "winner_q": -0.563376
+    },
+    {
+      "candidate_id": "seed46044_t720",
+      "decision_index": 720,
+      "fork_ball": {
+        "x": 100,
+        "y": 89
+      },
+      "loser_q": -0.075049,
+      "opening_seed": 46044,
+      "q_advantage": "lower",
+      "q_down": -0.075049,
+      "q_up": -0.086391,
+      "winner": "up",
+      "winner_q": -0.086391
+    },
+    {
+      "candidate_id": "seed46045_t1456",
+      "decision_index": 1456,
+      "fork_ball": {
+        "x": 103,
+        "y": 89
+      },
+      "loser_q": -0.058109,
+      "opening_seed": 46045,
+      "q_advantage": "lower",
+      "q_down": -0.07558,
+      "q_up": -0.058109,
+      "winner": "down",
+      "winner_q": -0.07558
+    },
+    {
+      "candidate_id": "seed46046_t905",
+      "decision_index": 905,
+      "fork_ball": {
+        "x": 100,
+        "y": 137
+      },
+      "loser_q": 0.056098,
+      "opening_seed": 46046,
+      "q_advantage": "lower",
+      "q_down": 0.021808,
+      "q_up": 0.056098,
+      "winner": "down",
+      "winner_q": 0.021808
+    },
+    {
+      "candidate_id": "seed46049_t1084",
+      "decision_index": 1084,
+      "fork_ball": {
+        "x": 109,
+        "y": 77
+      },
+      "loser_q": -0.56538,
+      "opening_seed": 46049,
+      "q_advantage": "lower",
+      "q_down": -0.598048,
+      "q_up": -0.56538,
+      "winner": "down",
+      "winner_q": -0.598048
+    },
+    {
+      "candidate_id": "seed46050_t798",
+      "decision_index": 798,
+      "fork_ball": {
+        "x": 100,
+        "y": 135
+      },
+      "loser_q": 0.211182,
+      "opening_seed": 46050,
+      "q_advantage": "lower",
+      "q_down": 0.195703,
+      "q_up": 0.211182,
+      "winner": "down",
+      "winner_q": 0.195703
+    },
+    {
+      "candidate_id": "seed46057_t1526",
+      "decision_index": 1526,
+      "fork_ball": {
+        "x": 100,
+        "y": 135
+      },
+      "loser_q": 0.223613,
+      "opening_seed": 46057,
+      "q_advantage": "lower",
+      "q_down": 0.208774,
+      "q_up": 0.223613,
+      "winner": "down",
+      "winner_q": 0.208774
+    },
+    {
+      "candidate_id": "seed46062_t2235",
+      "decision_index": 2235,
+      "fork_ball": {
+        "x": 103,
+        "y": 89
+      },
+      "loser_q": -0.071266,
+      "opening_seed": 46062,
+      "q_advantage": "lower",
+      "q_down": -0.103213,
+      "q_up": -0.071266,
+      "winner": "down",
+      "winner_q": -0.103213
+    }
+  ],
+  "distinct_openings_with_valid_pairs": 28,
+  "duplicate_fork_skips": 958,
+  "frozen_protocol_sha256": "388852b0b57f21d142470cfbd73b4372ebda2d3c2896a7dd8b9c1441d3f4a606",
+  "independence_note": "Wilson interval treats valid pairs as independent and is descriptive. Pairs from one opening share a trajectory; use the cluster bootstrap as the dependence-aware sensitivity.",
+  "max_valid_pairs_in_one_opening": 2,
+  "minimum_valid_pairs": 20,
+  "opening_prefix_failures": 0,
+  "opening_seeds": [
+    46000,
+    46001,
+    46002,
+    46003,
+    46004,
+    46005,
+    46006,
+    46007,
+    46008,
+    46009,
+    46010,
+    46011,
+    46012,
+    46013,
+    46014,
+    46015,
+    46016,
+    46017,
+    46018,
+    46019,
+    46020,
+    46021,
+    46022,
+    46023,
+    46024,
+    46025,
+    46026,
+    46027,
+    46028,
+    46029,
+    46030,
+    46031,
+    46032,
+    46033,
+    46034,
+    46035,
+    46036,
+    46037,
+    46038,
+    46039,
+    46040,
+    46041,
+    46042,
+    46043,
+    46044,
+    46045,
+    46046,
+    46047,
+    46048,
+    46049,
+    46050,
+    46051,
+    46052,
+    46053,
+    46054,
+    46055,
+    46056,
+    46057,
+    46058,
+    46059,
+    46060,
+    46061,
+    46062,
+    46063
+  ],
+  "pair_status_counts": {
+    "same_outcome": 226,
+    "valid": 30
+  },
+  "pairs_per_opening_histogram": {
+    "1": 26,
+    "2": 2
+  },
+  "proportion_higher": 0.3,
+  "q_higher_for_winning_action": 9,
+  "q_lower_for_winning_action": 21,
+  "q_tie_for_winning_action": 0,
+  "q_tie_tolerance": 1e-06,
+  "q_ties_at_all_forks": 0,
+  "report_category": "Not supported on tested checkpoint",
+  "runtime": {
+    "device": "cpu",
+    "numpy": "2.5.5",
+    "opencv": "5.0.0",
+    "python": "3.12.16",
+    "threads": 1,
+    "torch": "2.4.1+cu121"
+  },
+  "sample_total": 256,
+  "scope_note": "No inference beyond the frozen checkpoint or about the original paper's reported phenomenon.",
+  "total_scan_decisions": 258744,
+  "valid_pairs": 30,
+  "valid_pairs_per_opening": {
+    "46000": 1,
+    "46004": 2,
+    "46010": 1,
+    "46011": 1,
+    "46012": 1,
+    "46015": 1,
+    "46016": 1,
+    "46017": 1,
+    "46021": 1,
+    "46023": 1,
+    "46025": 1,
+    "46026": 2,
+    "46028": 1,
+    "46033": 1,
+    "46035": 1,
+    "46037": 1,
+    "46039": 1,
+    "46041": 1,
+    "46042": 1,
+    "46044": 1,
+    "46045": 1,
+    "46046": 1,
+    "46049": 1,
+    "46050": 1,
+    "46054": 1,
+    "46057": 1,
+    "46061": 1,
+    "46062": 1
+  },
+  "verdict": "contradicted",
+  "verdict_reason": "Wilson upper bound is below 0.5",
+  "wilson_confidence": 0.95,
+  "wilson_interval": [
+    0.16664748268243793,
+    0.47875787458714947
+  ]
+}

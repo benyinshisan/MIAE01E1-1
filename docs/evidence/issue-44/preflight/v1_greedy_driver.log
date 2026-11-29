@@ -1,0 +1,77 @@
+$ PYTHONPATH=. ../MIAE01E1-1/.venv/bin/python -m miae01_dqn.q_compare --protocol docs/evidence/issue-44/protocol.json --output docs/evidence/issue-44
+A.L.E: Arcade Learning Environment (version 0.10.1+unknown)
+[Powered by Stella]
+action semantics probe (right paddle top row): {'up': 34, 'down': 190}
+[1/64] seed=45000 decisions=3188 candidates=4 return=-20.0
+  seed45000_t46: status=same_outcome up=loss/14 down=loss/72 q_up=-0.069282 q_down=-0.035625
+  seed45000_t81: status=same_outcome up=loss/37 down=loss/37 q_up=-0.316285 q_down=-0.389436
+  seed45000_t111: status=same_outcome up=loss/7 down=loss/26 q_up=-0.396384 q_down=-0.463461
+  seed45000_t139: status=same_outcome up=loss/32 down=loss/32 q_up=0.082748 q_down=-0.026565
+[2/64] seed=45001 decisions=3745 candidates=4 return=-20.0
+  seed45001_t41: status=valid up=loss/284 down=win/88 q_up=0.068074 q_down=0.007860
+  seed45001_t101: status=same_outcome up=loss/76 down=loss/224 q_up=-0.077325 q_down=-0.073617
+  seed45001_t163: status=same_outcome up=loss/162 down=loss/33 q_up=-0.047142 q_down=-0.079437
+  seed45001_t223: status=same_outcome up=loss/102 down=loss/102 q_up=-0.095868 q_down=-0.130022
+[3/64] seed=45002 decisions=4383 candidates=4 return=-19.0
+  seed45002_t41: status=valid up=loss/43 down=win/45 q_up=-0.024469 q_down=-0.006037
+  seed45002_t137: status=same_outcome up=loss/93 down=loss/93 q_up=0.058532 q_down=0.083576
+  seed45002_t197: status=same_outcome up=loss/33 down=loss/377 q_up=-0.029119 q_down=-0.043023
+  seed45002_t225: status=same_outcome up=loss/5 down=loss/5 q_up=-0.801419 q_down=-0.897373
+[4/64] seed=45003 decisions=4500 candidates=4 return=-13.0
+  seed45003_t47: status=same_outcome up=loss/163 down=loss/75 q_up=-0.009977 q_down=0.009241
+  seed45003_t107: status=valid up=loss/15 down=win/89 q_up=-0.080317 q_down=-0.121954
+  seed45003_t142: status=same_outcome up=loss/440 down=loss/440 q_up=0.192757 q_down=0.124782
+  seed45003_t203: status=same_outcome up=loss/379 down=loss/379 q_up=-0.016169 q_down=-0.004183
+[5/64] seed=45004 decisions=4387 candidates=4 return=-19.0
+  seed45004_t45: status=valid up=loss/43 down=win/45 q_up=-0.024469 q_down=-0.006037
+  seed45004_t141: status=same_outcome up=loss/93 down=loss/93 q_up=0.058532 q_down=0.083576
+  seed45004_t201: status=same_outcome up=loss/33 down=loss/377 q_up=-0.029119 q_down=-0.043023
+  seed45004_t229: status=same_outcome up=loss/5 down=loss/5 q_up=-0.801419 q_down=-0.897373
+[6/64] seed=45005 decisions=4389 candidates=4 return=-19.0
+  seed45005_t47: status=valid up=loss/43 down=win/45 q_up=-0.024469 q_down=-0.006037
+  seed45005_t143: status=same_outcome up=loss/93 down=loss/93 q_up=0.058532 q_down=0.083576
+  seed45005_t203: status=same_outcome up=loss/33 down=loss/377 q_up=-0.029119 q_down=-0.043023
+  seed45005_t231: status=same_outcome up=loss/5 down=loss/5 q_up=-0.801419 q_down=-0.897373
+[7/64] seed=45006 decisions=4115 candidates=4 return=-17.0
+  seed45006_t41: status=same_outcome up=win/44 down=win/88 q_up=-0.007625 q_down=-0.115738
+  seed45006_t135: status=valid up=win/82 down=loss/334 q_up=0.086833 q_down=0.086378
+  seed45006_t196: status=same_outcome up=loss/273 down=loss/102 q_up=0.000907 q_down=-0.044512
+  seed45006_t256: status=same_outcome up=loss/213 down=loss/213 q_up=-0.065025 q_down=-0.072419
+[8/64] seed=45007 decisions=4389 candidates=4 return=-19.0
+  seed45007_t47: status=valid up=loss/43 down=win/45 q_up=-0.024469 q_down=-0.006037
+  seed45007_t143: status=same_outcome up=loss/93 down=loss/93 q_up=0.058532 q_down=0.083576
+  seed45007_t203: status=same_outcome up=loss/33 down=loss/377 q_up=-0.029119 q_down=-0.043023
+  seed45007_t231: status=same_outcome up=loss/5 down=loss/5 q_up=-0.801419 q_down=-0.897373
+[9/64] seed=45008 decisions=4119 candidates=4 return=-17.0
+  seed45008_t45: status=same_outcome up=win/44 down=win/88 q_up=-0.007625 q_down=-0.115738
+  seed45008_t139: status=valid up=win/82 down=loss/334 q_up=0.086833 q_down=0.086378
+  seed45008_t200: status=same_outcome up=loss/273 down=loss/102 q_up=0.000907 q_down=-0.044512
+  seed45008_t260: status=same_outcome up=loss/213 down=loss/213 q_up=-0.065025 q_down=-0.072419
+[10/64] seed=45009 decisions=3186 candidates=4 return=-20.0
+  seed45009_t44: status=same_outcome up=loss/14 down=loss/72 q_up=-0.069282 q_down=-0.035625
+  seed45009_t79: status=same_outcome up=loss/37 down=loss/37 q_up=-0.316285 q_down=-0.389436
+  seed45009_t109: status=same_outcome up=loss/7 down=loss/26 q_up=-0.396384 q_down=-0.463461
+  seed45009_t137: status=same_outcome up=loss/32 down=loss/32 q_up=0.082748 q_down=-0.026565
+[11/64] seed=45010 decisions=4500 candidates=4 return=-13.0
+  seed45010_t43: status=same_outcome up=loss/163 down=loss/76 q_up=-0.024201 q_down=-0.050736
+  seed45010_t103: status=valid up=loss/15 down=win/89 q_up=-0.080317 q_down=-0.121954
+  seed45010_t138: status=same_outcome up=loss/440 down=loss/440 q_up=0.192757 q_down=0.124782
+  seed45010_t199: status=same_outcome up=loss/379 down=loss/379 q_up=-0.016169 q_down=-0.004183
+[12/64] seed=45011 decisions=4384 candidates=4 return=-19.0
+  seed45011_t42: status=valid up=loss/43 down=win/45 q_up=-0.024469 q_down=-0.006037
+  seed45011_t138: status=same_outcome up=loss/93 down=loss/93 q_up=0.058532 q_down=0.083576
+  seed45011_t198: status=same_outcome up=loss/33 down=loss/377 q_up=-0.029119 q_down=-0.043023
+  seed45011_t226: status=same_outcome up=loss/5 down=loss/5 q_up=-0.801419 q_down=-0.897373
+[13/64] seed=45012 decisions=3188 candidates=4 return=-20.0
+  seed45012_t46: status=same_outcome up=loss/14 down=loss/72 q_up=-0.069282 q_down=-0.035625
+  seed45012_t81: status=same_outcome up=loss/37 down=loss/37 q_up=-0.316285 q_down=-0.389436
+  seed45012_t111: status=same_outcome up=loss/7 down=loss/26 q_up=-0.396384 q_down=-0.463461
+  seed45012_t139: status=same_outcome up=loss/32 down=loss/32 q_up=0.082748 q_down=-0.026565
+[14/64] seed=45013 decisions=3745 candidates=4 return=-20.0
+  seed45013_t41: status=valid up=loss/284 down=win/88 q_up=0.068074 q_down=0.007860
+  seed45013_t101: status=same_outcome up=loss/76 down=loss/224 q_up=-0.077325 q_down=-0.073617
+  seed45013_t163: status=same_outcome up=loss/162 down=loss/33 q_up=-0.047142 q_down=-0.079437
+  seed45013_t223: status=same_outcome up=loss/102 down=loss/102 q_up=-0.095868 q_down=-0.130022
+[15/64] seed=45014 decisions=4116 candidates=4 return=-17.0
+  seed45014_t42: status=same_outcome up=win/44 down=win/88 q_up=-0.007625 q_down=-0.115738
+  seed45014_t136: status=valid up=win/82 down=loss/334 q_up=0.086833 q_down=0.086378

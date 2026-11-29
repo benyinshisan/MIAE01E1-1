@@ -1,0 +1,124 @@
+{
+  "action_semantics_probe": {
+    "down": 190,
+    "up": 34
+  },
+  "branch_outcome_counts": {
+    "loss": 2,
+    "win": 2
+  },
+  "checkpoint_run_config": {
+    "algo": {
+      "action_repeat": 4,
+      "batch_size": 32,
+      "eps_decay_frames": 1000000,
+      "eps_end": 0.1,
+      "eps_start": 1.0,
+      "gamma": 0.99,
+      "learn_every_steps": 4,
+      "replay_capacity": 200000,
+      "replay_start_frames": 50000,
+      "target_update_every_updates": 10000,
+      "total_agent_steps": 2500000
+    },
+    "env": {
+      "action_repeat": 4,
+      "clip_reward": true,
+      "env_id": "ALE/Pong-v5",
+      "episodic_life": true,
+      "frame_size": 84,
+      "frame_stack": 4,
+      "frameskip": 1,
+      "grayscale": true,
+      "max_and_skip": true,
+      "noop_max": 30,
+      "repeat_action_probability": 0.0
+    },
+    "eval": {
+      "episodes": 30,
+      "epsilon": 0.05,
+      "every_frames": 1000000,
+      "max_episode_frames": 18000
+    },
+    "optim": {
+      "alpha": 0.95,
+      "eps": 0.01,
+      "grad_clip_norm": null,
+      "kind": "rmsprop",
+      "lr": 0.00025,
+      "momentum": 0.95,
+      "td_error_clip": 1.0
+    },
+    "run": {
+      "device": "cuda",
+      "log_dir": "runs",
+      "run_name": "seed1_cap200k_retrain",
+      "save_checkpoints": true,
+      "seed": 1
+    }
+  },
+  "checkpoint_scope": {
+    "config_path": "../MIAE01E1-1/runs/seed1_cap200k_retrain/config.json",
+    "config_sha256": "0f219934369cc5155df64f0e3091170ed64a8df317c004b1fb032cb49041f33a",
+    "eval_episodes": 30,
+    "eval_mean": -14.866666666666667,
+    "path": "../MIAE01E1-1/runs/seed1_cap200k_retrain/agent.pt",
+    "replay_capacity": 200000,
+    "result_path": "../MIAE01E1-1/runs/seed1_cap200k_retrain/result.json",
+    "result_sha256": "7adf8d79622da23db79b4390feedb51924ea6f87feb6d98f79ae2f41ec6a8f5b",
+    "run_seed": 1,
+    "sha256": "df0cf1ffb1ffe19671c3df10e739821c8262e59129c9f45d379a59d45aab9ec2",
+    "total_agent_steps": 2500000,
+    "total_frames": 10000000
+  },
+  "counterexamples": [
+    {
+      "candidate_id": "seed44000_t43",
+      "decision_index": 43,
+      "fork_ball": {
+        "x": 101,
+        "y": 51
+      },
+      "loser_q": 0.068074,
+      "opening_seed": 44000,
+      "q_advantage": "lower",
+      "q_down": 0.00786,
+      "q_up": 0.068074,
+      "winner": "down",
+      "winner_q": 0.00786
+    }
+  ],
+  "frozen_protocol_sha256": "860d065eda8d99001070e59acb26a50cee8bc2ee6846b6b9ba54b0c8ffd40c0a",
+  "minimum_valid_pairs": 20,
+  "opening_seeds": [
+    44000,
+    44001
+  ],
+  "pair_status_counts": {
+    "valid": 2
+  },
+  "proportion_higher": 0.5,
+  "q_higher_for_winning_action": 1,
+  "q_lower_for_winning_action": 1,
+  "q_tie_for_winning_action": 0,
+  "q_tie_tolerance": 1e-06,
+  "q_ties_at_all_forks": 0,
+  "runtime": {
+    "device": "cpu",
+    "numpy": "2.5.5",
+    "opencv": "5.0.0",
+    "python": "3.12.16",
+    "threads": 1,
+    "torch": "2.4.1+cu121"
+  },
+  "sample_total": 2,
+  "total_scan_decisions": 8136,
+  "valid_pairs": 2,
+  "verdict": "inconclusive",
+  "verdict_reason": "valid pairs 2 < frozen minimum 20",
+  "wilson_confidence": 0.95,
+  "wilson_interval": [
+    0.09453120573423074,
+    0.9054687942657693
+  ]
+}
