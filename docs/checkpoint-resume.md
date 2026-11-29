@@ -114,6 +114,9 @@ Resume is bit-exact only when all of the following hold:
 - identical training/evaluation/optimizer hyperparameters;
 - the checkpoint and `metrics.jsonl` come from the same run.
 
+New CUDA checkpoints record the GPU model, CUDA and cuDNN versions. The loader
+refuses a mismatch before starting training.
+
 The implementation captures the ALE system state with
 `cloneState(include_rng=True)`, all wrapper state (`FrameStack` frames,
 `EpisodicLife` life/game flags, seed-on-first-reset flag, order/checker flags),
@@ -156,6 +159,18 @@ even when more than 100 episodes have already completed.
 - The checkpoint is local evidence only and is ignored by Git (`*.pt`).
 
 ## 9. Local verification
+
+A separate process test sent `SIGKILL` after the 2,000-step checkpoint, copied
+the stopped run directory, and resumed in a fresh process. On CPU and on the
+local RTX 4070 Ti SUPER, each resumed run reached 5,000 decisions and 1,187
+updates. Its five evaluation vectors, training metrics other than SPS, agent
+weights, optimizer state and agent RNG matched the uninterrupted control on the
+same backend. The test used the 5k smoke profile and a 400-frame evaluation cap.
+
+A local 200k-capacity I/O probe wrote and validated a 5,674,506,211-byte
+checkpoint. The 256-decision process with periodic and final writes took 18.51
+seconds wall time. The buffer was mostly empty, so that run measures file size
+and local I/O. It does not estimate memory for a full buffer or Drive sync time.
 
 Commands run in this worktree with the original interpreter and `PYTHONPATH` set
 to the worktree:

@@ -414,6 +414,16 @@ def test_run_directory_lock_rejects_a_second_writer_and_can_be_reopened(tmp_path
         assert (tmp_path / ".training.lock").is_file()
 
 
+def test_resume_rejects_a_different_cuda_runtime(monkeypatch):
+    from miae01_dqn import checkpoint
+
+    base = checkpoint.runtime_versions()
+    stored = {**base, "gpu": "GPU A", "cuda": "12.1", "cudnn": "90100"}
+    monkeypatch.setattr(checkpoint, "runtime_versions", lambda device: {**stored, "gpu": "GPU B"})
+    with pytest.raises(checkpoint.CheckpointError, match="GPU A -> GPU B"):
+        checkpoint._check_versions(stored, "cuda")
+
+
 def test_checkpoint_validation_rejects_corruption_and_legacy_weights(tmp_path):
     cfg = _runner_config(tmp_path / "validated", "run", total_agent_steps=16)
     runner.run_experiment(cfg)

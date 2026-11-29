@@ -151,25 +151,36 @@ def restore_global_rng(state: Mapping[str, Any]) -> None:
         torch.cuda.set_rng_state_all(cuda)
 
 
-def runtime_versions() -> dict[str, str]:
+def runtime_versions(device: str = "cpu") -> dict[str, str]:
     import ale_py
+    import cv2
     import gymnasium
 
-    return {
+    versions = {
         "python": sys.version.split()[0],
         "torch": torch.__version__,
         "numpy": np.__version__,
         "gymnasium": gymnasium.__version__,
         "ale": ale_py.__version__,
+        "opencv": cv2.__version__,
     }
+    if device.startswith("cuda"):
+        if not torch.cuda.is_available():
+            raise CheckpointError("checkpoint needs CUDA, which is unavailable")
+        versions.update(
+            gpu=torch.cuda.get_device_name(device),
+            cuda=str(torch.version.cuda),
+            cudnn=str(torch.backends.cudnn.version()),
+        )
+    return versions
 
 
-def _check_versions(stored: Mapping[str, Any]) -> None:
-    current = runtime_versions()
-    keys = ("torch", "numpy", "gymnasium", "ale")
+def _check_versions(stored: Mapping[str, Any], device: str) -> None:
+    current = runtime_versions(device)
+    keys = set(("torch", "numpy", "gymnasium", "ale")) | (stored.keys() & current.keys())
     mismatched = {
         key: (stored.get(key), current[key])
-        for key in keys
+        for key in sorted(keys)
         if str(stored.get(key)) != current[key]
     }
     if mismatched:
@@ -292,7 +303,9 @@ def validate_payload(
         raise CheckpointError("checkpoint config must be a mapping")
     if payload["config_sha256"] != config_digest(config):
         raise CheckpointError("checkpoint config digest does not match its contents")
-    _check_versions(payload["versions"])
+    if payload["device"] != config.get("run", {}).get("device"):
+        raise CheckpointError("checkpoint device does not match config")
+    _check_versions(payload["versions"], payload["device"])
 
     algo = config.get("algo", {})
     capacity = int(algo.get("replay_capacity", -1))

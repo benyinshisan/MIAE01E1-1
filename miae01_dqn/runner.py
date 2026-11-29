@@ -294,22 +294,17 @@ def _prepare_resume(
         'from_step': int(start_step),
         'checkpoint_step': int(checkpoint['step']),
         'resumed_at_utc': datetime.now(timezone.utc).isoformat(),
-        'versions': runtime_versions(),
+        'versions': runtime_versions(checkpoint['device']),
     })
     write_json(resume_log, records)
 
 
 def _environment_metadata(cfg: RunConfig) -> dict[str, Any]:
-    import ale_py
-    import gymnasium
     import psutil
     return {
-        'torch': torch.__version__,
-        'numpy': np.__version__,
-        'gymnasium': gymnasium.__version__,
-        'ale': ale_py.__version__,
+        **runtime_versions(cfg.run.device),
         'device': cfg.run.device,
-        'device_name': torch.cuda.get_device_name() if cfg.run.device.startswith('cuda') else 'cpu',
+        'device_name': torch.cuda.get_device_name(cfg.run.device) if cfg.run.device.startswith('cuda') else 'cpu',
         'available_memory_bytes': psutil.virtual_memory().available,
     }
 
@@ -444,7 +439,7 @@ def _run_experiment(
                     'step': int(step),
                     'config': config_to_dict(cfg),
                     'config_sha256': config_digest(config_to_dict(cfg)),
-                    'versions': runtime_versions(),
+                    'versions': runtime_versions(cfg.run.device),
                     'device': cfg.run.device,
                     'rng': capture_global_rng(),
                     'agent': agent.state_dict(),

@@ -81,6 +81,25 @@ sessions only after the exact commit's training-resume workflow has passed an
 interrupted-versus-uninterrupted check and a recovery test from Drive. The final
 `agent.pt` is a model artifact. Keep it outside Git with its SHA-256 and run ID.
 
+## Resume across notebook sessions
+
+Add `--checkpoint-every-steps N` to enable complete training checkpoints. Choose
+`N` after measuring checkpoint I/O. Keep the active run on the VM's local disk.
+Before ending a planned session, stop the training process and copy the complete
+run directory to a new Drive folder. Confirm `checkpoint.pt` and `metrics.jsonl`
+are both present. Keep the previous complete copy until the new one is verified.
+
+In the new runtime, reinstall the same package versions, check the GPU model,
+copy the run directory from Drive back to VM-local storage, and resume:
+
+```bash
+python -m miae01_dqn.runner --resume /content/runs/pong-budget-seed1
+```
+
+The runner checks that the log prefix matches the checkpoint. The
+[resume guide](checkpoint-resume.md) documents how a stopped run behaves and
+which artifacts to keep.
+
 Before scheduling all three seeds, record the GPU hours, compute units and
 minimum deliverable for each of the three repositories sharing the account.
 Keep the local short-run evidence and the hosted Colab measurements identified by
