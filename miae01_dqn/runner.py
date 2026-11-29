@@ -92,8 +92,7 @@ def build_config(cli_or_yaml: Mapping[str, Any]) -> RunConfig:
     cfg = RunConfig().with_overrides(**flat)
     if cfg.algo.replay_capacity < 2:
         raise ValueError('replay capacity must be >= 2')
-    if cfg.env.frameskip != 1 or not cfg.env.max_and_skip:
-        raise ValueError('runner requires ALE frameskip=1 and MaxAndSkip enabled')
+    _validate_runner_env(cfg)
     if not cfg.run.run_name:
         name = re.sub(r'[^A-Za-z0-9_.-]', '-', cfg.env.env_id)
         ts = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
@@ -101,6 +100,11 @@ def build_config(cli_or_yaml: Mapping[str, Any]) -> RunConfig:
     if cfg.run.run_name in ('.', '..'):
         raise ValueError('run_name must identify a child directory')
     return cfg
+
+
+def _validate_runner_env(cfg: RunConfig) -> None:
+    if cfg.env.frameskip != 1 or not cfg.env.max_and_skip:
+        raise ValueError('runner requires ALE frameskip=1 and MaxAndSkip enabled')
 
 
 def seed_everything(seed: int) -> None:
@@ -122,6 +126,7 @@ def run_experiment(cfg: RunConfig) -> dict[str, Any]:
     from miae01_dqn.network import QNetwork
     from miae01_dqn.trainer import Trainer
 
+    _validate_runner_env(cfg)
     if cfg.run.device.startswith('cuda') and not torch.cuda.is_available():
         raise ValueError('CUDA was requested but is unavailable')
     seed_everything(cfg.run.seed)

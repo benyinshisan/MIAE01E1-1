@@ -105,7 +105,10 @@ class Evaluator:
                             int(frame_counter()) if frame_counter
                             else frames + self._action_repeat
                         )
-                        if not 0 < next_frames - frames <= self._action_repeat:
+                        advanced = next_frames - frames
+                        if not 0 < advanced <= self._action_repeat or (
+                            not (terminated or truncated) and advanced != self._action_repeat
+                        ):
                             raise ValueError("ALE frame advance does not match action_repeat")
                         frames = next_frames
                         if terminated or truncated:
