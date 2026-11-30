@@ -4,18 +4,25 @@ The previous local search compared uniform and top-K proposals against a
 teacher opponent.  This tool keeps the same formal search arm implementation
 but can condition the left paddle on a frozen pixel-geometry student.  The
 opponent adapter reads only the arena's latest decision stack, so the student
-never sees RAM, RGB, the target policy or the teacher.
+never sees RAM, RGB, the target policy or the teacher.  Development labels are
+collected with the *same* chosen opponent, so the classifier is conditioned on
+that opponent rather than on the ball tracker.
 
 Read-only until enabled: without ``--execute`` this tool prints a plan and
 touches no arena, manifest or outcome file.  ``--execute`` additionally
-requires a ``formal-gate.json`` whose ``passed`` field is true.  It never posts,
-pushes, installs or selects a GPU.
+requires a ``formal-gate.json`` whose ``passed`` field is true.  Saved
+collection files are reused only when their identity matches the current
+target SHA, student SHA, opponent and frame budget.  It never posts, pushes,
+installs or selects a GPU.
 
 Budget: 64 real validations per arm (uniform, top_k).  Every validation is
 capped at the same ``MAX_FRAMES_PER_VALIDATION`` real emulator frames, and the
 prefix replay is charged inside that cap because trial frames begin at the
 executed prefix length.  Candidate families are unlabeled at collection time;
-their labels are produced only by the counted validations.
+their labels are produced only by the counted validations.  Because trials stop
+at events, actual spend differs, so estimates are also reported inside a
+prespecified common 4096-frame window and inside the minimum cumulative actual
+frames across arms, counting only complete trial prefixes.
 """
 
 from __future__ import annotations
@@ -32,18 +39,18 @@ from miae01_dqn.pong_failure_search import (
     _ensure_features,
     atomic_write_json,
     build_confirmation_pool,
+    collect_manifest,
     fit_and_calibrate,
     make_manifest,
-    read_manifest,
     run_arm,
     sha256_file,
 )
 from tools.run_pong_search_blocks import (
     EPSILON,
     INTEGRITY_FAILURES,
+    ROM_SHA,
     SEED,
     TARGET_SHA,
-    collect,
     family,
 )
 
@@ -53,8 +60,10 @@ CANDIDATE_RANGE = (71100, 71163)
 VALIDATIONS_PER_ARM = 64
 VARIANTS_PER_FAMILY = 4
 MAX_FRAMES_PER_VALIDATION = 4096
+COMMON_FRAME_WINDOW = 4096
 CLASSIFIER_EPOCHS = 200
 STUDENT_ARCHITECTURE = "pixel-geometry"
+COLLECTION_SCHEMA = 1
 
 
 class GateError(ValueError):
@@ -81,6 +90,7 @@ def build_plan(*, opponent: str, enabled: bool) -> dict[str, Any]:
     return {
         "tool": "run_pong_policy_conditioned_search",
         "target_sha256": TARGET_SHA,
+        "rom_sha256": ROM_SHA,
         "target_epsilon": EPSILON,
         "protocol_seed": SEED,
         "opponent": opponent,
@@ -96,6 +106,7 @@ def build_plan(*, opponent: str, enabled: bool) -> dict[str, Any]:
         "max_frames_per_validation": MAX_FRAMES_PER_VALIDATION,
         "frame_budget_per_arm": frame_budget,
         "total_real_frame_budget": len(development) * MAX_FRAMES_PER_VALIDATION + len(ARMS) * frame_budget,
+        "common_spend_window": COMMON_FRAME_WINDOW,
         "prefix_replay": "included in each validation's frame cap; trial frames start at the executed prefix length",
         "metric": "unique confirmed first ordinary point target concession per arm, start-hash deduplicated and history-excluded",
         "enabled": bool(enabled),
@@ -136,6 +147,40 @@ def student_opponent(policy: Callable[[np.ndarray], int]) -> Callable[[Any], int
         return int(policy(stack()))
 
     return opponent
+
+
+def collection_identity(
+    *,
+    stage: str,
+    opponent: str,
+    student_sha: str | None,
+    families: Sequence[Any],
+    variants: int,
+    label_splits: Sequence[str],
+    max_frames: int,
+) -> dict[str, Any]:
+    """Identity that must match before a saved collection can be reused."""
+
+    if opponent == "student" and not student_sha:
+        raise ValueError("student collection identity requires a student SHA-256")
+    if opponent == "ball" and student_sha:
+        raise ValueError("ball collection identity must not carry a student SHA-256")
+    return {
+        "schema": COLLECTION_SCHEMA,
+        "stage": str(stage),
+        "target_sha256": TARGET_SHA,
+        "rom_sha256": ROM_SHA,
+        "opponent": opponent,
+        "student_sha256": student_sha,
+        "student_architecture": STUDENT_ARCHITECTURE if student_sha else None,
+        "protocol_seed": SEED,
+        "family_seeds": [int(entry.seed) for entry in families],
+        "variants_per_family": int(variants),
+        "label_splits": list(label_splits),
+        "prefix_max_steps": 4,
+        "max_attempts_per_variant": 8,
+        "max_frames": int(max_frames),
+    }
 
 
 def _history_hashes(out: Path) -> set[str]:
@@ -223,6 +268,46 @@ def equal_size_failure_pools(
     }, size
 
 
+def matched_spend_window(
+    trials: Iterable[Mapping[str, Any]],
+    *,
+    frame_window: int,
+    history_hashes: set[str],
+) -> dict[str, Any]:
+    """Count unique failures in a complete-trial prefix within a frame window.
+
+    Only whole trials fit; the prefix stops before the first trial whose actual
+    frames would cross the common window.  This matches realized emulator spend
+    rather than the nominal per-trial cap.
+    """
+
+    if frame_window < 0:
+        raise ValueError("frame_window must be nonnegative")
+    ordered = sorted(trials, key=lambda row: int(row.get("ordinal", 0)))
+    included: list[Mapping[str, Any]] = []
+    spent = 0
+    for row in ordered:
+        frames = int(row.get("frames", 0))
+        if frames < 0:
+            raise ValueError("trial frames must be nonnegative")
+        if spent + frames > int(frame_window):
+            break
+        spent += frames
+        included.append(row)
+    pool, report = build_failure_pool(included, history_hashes=history_hashes)
+    return {
+        "frame_window": int(frame_window),
+        "frames_counted": spent,
+        "trials_available": len(ordered),
+        "trials_included": len(included),
+        "trials_excluded": len(ordered) - len(included),
+        "complete_trials_only": True,
+        "unique_first_failures": len(pool),
+        "failure_start_sha256": [entry["start_sha256"] for entry in pool],
+        "deduplication": report,
+    }
+
+
 def _attach_features(cases: Sequence[Mapping[str, Any]], arena_factory: Any) -> list[dict[str, Any]]:
     return [
         _ensure_features(dict(case), arena_factory, MAX_FRAMES_PER_VALIDATION)
@@ -230,48 +315,109 @@ def _attach_features(cases: Sequence[Mapping[str, Any]], arena_factory: Any) -> 
     ]
 
 
-def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any]:
-    gate = load_formal_gate(args.formal_gate)
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    import torch
+def _collect_dataset(
+    out: Path,
+    *,
+    policy: Callable[[np.ndarray], int],
+    opponent: Callable[[Any], int],
+    families: Sequence[Any],
+    variants: int,
+    name: str,
+    student_sha: str | None,
+    label_splits: Sequence[str],
+    arena_factory: Any,
+) -> dict[str, Any]:
+    """Collect labels/cases with the chosen opponent, reusing only exact identity."""
 
-    torch.set_num_threads(1)
-    from miae01_dqn.pong_arena import PongArena, ball_tracker, load_pong_policy
-    from tools.pong_imitation_native import load_imitation_policy
-
-    target = load_pong_policy(args.target, TARGET_SHA, epsilon=EPSILON, seed=SEED)
-    student_sha = None
-    if args.opponent == "student":
-        student = load_imitation_policy(
-            args.student,
-            args.student_sha,
-            architecture=STUDENT_ARCHITECTURE,
-            device="cpu",
-            epsilon=0.0,
-            seed=SEED,
-        )
-        opponent = student_opponent(student)
-        student_sha = student.sha256
+    identity = collection_identity(
+        stage=name,
+        opponent="student" if student_sha else "ball",
+        student_sha=student_sha,
+        families=families,
+        variants=variants,
+        label_splits=label_splits,
+        max_frames=MAX_FRAMES_PER_VALIDATION,
+    )
+    report_file = Path(out) / f"{name}-collection.json"
+    if report_file.exists():
+        saved = json.loads(report_file.read_text())
+        if saved.get("identity") != identity:
+            raise RuntimeError(
+                f"{name}: saved collection identity differs (target/student SHA, "
+                f"opponent or budget); refusing recovery: {report_file}"
+            )
+        if not isinstance(saved.get("manifest"), Mapping) or not isinstance(saved.get("report"), Mapping):
+            raise RuntimeError(f"{name}: saved collection is incomplete; refusing recovery: {report_file}")
+        manifest, report = saved["manifest"], saved["report"]
     else:
-        opponent = ball_tracker
+        manifest, report = collect_manifest(
+            arena_factory,
+            TARGET_SHA,
+            policy,
+            opponent,
+            families=families,
+            variants_per_family=variants,
+            prefix_max_steps=4,
+            max_attempts_per_variant=8,
+            max_frames=MAX_FRAMES_PER_VALIDATION,
+            seed=SEED,
+            label_splits=label_splits,
+            protocol_seed=SEED,
+            protocol=identity,
+        )
+        atomic_write_json(report_file, {"identity": identity, "manifest": manifest, "report": report})
+    if manifest.get("target_sha256") != TARGET_SHA:
+        raise ValueError(f"{name}: saved collection target differs")
+    if report.get("families") != len(families) or report.get("variants_per_family") != variants:
+        raise ValueError(f"{name}: saved collection does not match its families")
+    family_ids = {entry.family_id for entry in families}
+    if {case["id"].split(":", 1)[0] for case in manifest["cases"]} - family_ids:
+        raise ValueError(f"{name}: saved collection contains foreign families")
+    if INTEGRITY_FAILURES.intersection(report.get("outcomes", {})):
+        raise RuntimeError(f"{name}: simulator integrity failure, see {report_file}")
+    return manifest
 
+
+def _run_search(
+    *,
+    target: Callable[[np.ndarray], int],
+    opponent: Callable[[Any], int],
+    student_sha: str | None,
+    gate: Mapping[str, Any],
+    plan: Mapping[str, Any],
+    out: Path,
+    arena_factory: Any,
+) -> dict[str, Any]:
     development = _validate_range("development range", DEVELOPMENT_RANGE)
     candidate = _validate_range("candidate range", CANDIDATE_RANGE)
     development_families = [family(seed, "development") for seed in development]
     candidate_families = [family(seed, "search") for seed in candidate]
 
-    development_manifest = collect(
-        out, target, development_families, 1, "development"
+    development_manifest = _collect_dataset(
+        out,
+        policy=target,
+        opponent=opponent,
+        families=development_families,
+        variants=1,
+        name="development",
+        student_sha=student_sha,
+        label_splits=("development",),
+        arena_factory=arena_factory,
     )
-    candidate_manifest = collect(
-        out, target, candidate_families, VARIANTS_PER_FAMILY, "candidate"
+    candidate_manifest = _collect_dataset(
+        out,
+        policy=target,
+        opponent=opponent,
+        families=candidate_families,
+        variants=VARIANTS_PER_FAMILY,
+        name="candidate",
+        student_sha=student_sha,
+        label_splits=(),
+        arena_factory=arena_factory,
     )
     development_cases = development_manifest["cases"]
     if len(development_cases) != len(development):
-        raise RuntimeError(
-            f"development labels {len(development_cases)}/{len(development)}"
-        )
+        raise RuntimeError(f"development labels {len(development_cases)}/{len(development)}")
     candidate_cases = candidate_manifest["cases"]
     if len(candidate_cases) != plan["candidate_pool_target"]:
         raise RuntimeError(
@@ -279,8 +425,8 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
         )
 
     pool, pool_report = build_confirmation_pool(candidate_cases)
-    development_cases = _attach_features(development_cases, PongArena)
-    pool = _attach_features(pool, PongArena)
+    development_cases = _attach_features(development_cases, arena_factory)
+    pool = _attach_features(pool, arena_factory)
     features = np.stack([np.asarray(case["features"], dtype=np.float64) for case in development_cases])
     labels = np.asarray([1 if bool(case["failure"]) else 0 for case in development_cases], dtype=np.int64)
     model, calibration = fit_and_calibrate(features, labels, epochs=CLASSIFIER_EPOCHS)
@@ -292,7 +438,7 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
             pool,
             model=model,
             k=VALIDATIONS_PER_ARM,
-            arena_factory=PongArena,
+            arena_factory=arena_factory,
             policy=target,
             opponent=opponent,
             seed=SEED + index,
@@ -320,17 +466,44 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
         )
     training_pools, pool_size = equal_size_failure_pools(pools)
 
+    actual_totals = {
+        arm: int(arm_reports[arm]["cost"]["rollout_frames"]) for arm in ARMS
+    }
+    minimum_actual_window = min(actual_totals.values())
+    matched_spend = {
+        "prespecified_common_window": {
+            arm: matched_spend_window(
+                arm_reports[arm]["trial_rows"],
+                frame_window=COMMON_FRAME_WINDOW,
+                history_hashes=set(history),
+            )
+            for arm in ARMS
+        },
+        "minimum_cumulative_actual_window": {
+            "frame_window": minimum_actual_window,
+            "arms": {
+                arm: matched_spend_window(
+                    arm_reports[arm]["trial_rows"],
+                    frame_window=minimum_actual_window,
+                    history_hashes=set(history),
+                )
+                for arm in ARMS
+            },
+        },
+    }
+
     protocol = {
         "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "target_sha256": TARGET_SHA,
         "target_epsilon": EPSILON,
         "protocol_seed": SEED,
-        "opponent": args.opponent,
+        "opponent": plan["opponent"],
         "student_sha256": student_sha,
         "student_architecture": STUDENT_ARCHITECTURE if student_sha else None,
-        "formal_gate": gate,
+        "formal_gate": dict(gate),
         "plan": dict(plan),
         "classifier_epochs": CLASSIFIER_EPOCHS,
+        "development_opponent": "student" if student_sha else "ball",
     }
     scenarios = make_manifest(TARGET_SHA, development_cases + candidate_cases)
     result = {
@@ -346,12 +519,14 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
         "arms": arm_reports,
         "frames": {
             arm: {
-                "rollout_frames_including_prefix": arm_reports[arm]["cost"]["rollout_frames"],
+                "rollout_frames_including_prefix": actual_totals[arm],
                 "prefix_frames": arm_reports[arm]["cost"]["actual_prefix_frames"],
                 "budget_cap": plan["frame_budget_per_arm"],
+                "realized_window": minimum_actual_window,
             }
             for arm in ARMS
         },
+        "matched_spend": matched_spend,
         "failure_pools": {
             "deduplication": deduplication,
             "history_hashes": len(history),
@@ -368,6 +543,42 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
     atomic_write_json(out / "failure-pools.json", result["failure_pools"])
     atomic_write_json(out / "plan.json", dict(plan))
     return result
+
+
+def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any]:
+    gate = load_formal_gate(args.formal_gate)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    import torch
+
+    torch.set_num_threads(1)
+    from miae01_dqn.pong_arena import PongArena, ball_tracker, load_pong_policy
+    from tools.pong_imitation_native import load_imitation_policy
+
+    target = load_pong_policy(args.target, TARGET_SHA, epsilon=EPSILON, seed=SEED)
+    student_sha = None
+    if args.opponent == "student":
+        student = load_imitation_policy(
+            args.student,
+            args.student_sha,
+            architecture=STUDENT_ARCHITECTURE,
+            device="cpu",
+            epsilon=0.0,
+            seed=SEED,
+        )
+        opponent = student_opponent(student)
+        student_sha = student.sha256
+    else:
+        opponent = ball_tracker
+    return _run_search(
+        target=target,
+        opponent=opponent,
+        student_sha=student_sha,
+        gate=gate,
+        plan=plan,
+        out=out,
+        arena_factory=PongArena,
+    )
 
 
 def main() -> None:
@@ -404,6 +615,10 @@ def main() -> None:
                 "failure_pools": str(args.out / "failure-pools.json"),
                 "equal_size_training_pool": result["failure_pools"]["equal_size_training_pool"]["size"],
                 "validations_per_arm": VALIDATIONS_PER_ARM,
+                "prespecified_common_window": {
+                    arm: matched["unique_first_failures"]
+                    for arm, matched in result["matched_spend"]["prespecified_common_window"].items()
+                },
             },
             indent=2,
         ),
