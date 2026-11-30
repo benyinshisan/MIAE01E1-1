@@ -32,6 +32,7 @@ FAMILIES_PER_BLOCK = 32
 VARIANTS_PER_FAMILY = 4
 BLOCKS = 8
 TRIALS = 24
+FRAME_BUDGET = 4096
 PROPOSALS = FAMILIES_PER_BLOCK * VARIANTS_PER_FAMILY
 INTEGRITY_FAILURES = {
     "arena_integrity", "arena_error", "replay_mismatch", "scoreboard_integrity",
@@ -83,9 +84,10 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
         "development_family_range": [development_range.start, development_range.stop - 1],
         "search_family_range": [search_range.start, search_range.stop - 1],
         "trials_per_arm_block": trials, "pool_per_block": proposals,
+        "matched_frame_budget_per_block": None if smoke else FRAME_BUDGET,
         "holdout_reserved": [64000, 64099],
         "primary_metric": "distinct target next-point losses per scheduled continuation trial",
-        "budget_basis": "same continuation count and per-trial cap, measured frames reported",
+        "budget_basis": "matched trial count; secondary distinct hits within a matched frame cap and the same trial limit",
     }
     protocol_file = output / "protocol.json"
     if protocol_file.exists() and json.loads(protocol_file.read_text()) != protocol:
@@ -144,6 +146,10 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
 
     scores = {arm: [report["arms"][arm]["distinct_failure_observations"] for report in reports]
               for arm in reports[0]["arms"]}
+    frame_scores = {
+        arm: [hits_at_frame_budget(row["arms"][arm]["trial_rows"]) for row in reports]
+        for arm in scores
+    } if not smoke else None
     rng = np.random.default_rng(SEED)
     bootstrap = rng.integers(block_count, size=(20_000, block_count))
     effects = {}
@@ -156,6 +162,15 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
                 if block_count > 1 else None
             ),
         }
+        if frame_scores is not None:
+            frame_differences = np.asarray([
+                found["distinct_failures"] - baseline["distinct_failures"]
+                for found, baseline in zip(frame_scores[arm], frame_scores["uniform"], strict=True)
+            ])
+            effects[arm]["mean_paired_distinct_hits_at_matched_frame_budget"] = float(frame_differences.mean())
+            effects[arm]["frame_budget_block_bootstrap_95_percent_interval"] = np.quantile(
+                frame_differences[bootstrap].mean(axis=1), [0.025, 0.975]
+            ).tolist()
     atomic_write_json(output / "summary.json", {
         "protocol": protocol,
         "development": {"cases": len(development), "failures": positives},
@@ -164,9 +179,22 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
             arm: sum(row["arms"][arm]["cost"]["rollout_frames"] for row in reports)
             for arm in scores
         },
+        "frame_budget_distinct_hits": frame_scores,
         "manifest_sha256": manifest_digest,
         "wall_seconds_this_invocation": time.monotonic() - started,
     })
+
+
+def hits_at_frame_budget(trials):
+    frames = 0
+    hits = set()
+    for trial in trials:
+        frames += trial["frames"]
+        if frames > FRAME_BUDGET:
+            break
+        if trial["label"] is True:
+            hits.add(trial["actual_obs_sha256"])
+    return {"distinct_failures": len(hits), "frame_cap_reached": frames >= FRAME_BUDGET}
 
 
 def main() -> None:
