@@ -36,6 +36,7 @@ collect() {
     if [[ ! -e "$out/$split-data.done" ]]; then
         "$cpu_python" tools/pong_imitation_data.py --openings "$out/openings/$split-openings.json" \
             --target "$target" --out "$out/$split.npz" --decisions "$decisions" --seed 29102 \
+            --audit-steps 500 \
             > "$out/$split-collection.log" 2>&1
         touch "$out/$split-data.done"
     fi
@@ -69,12 +70,18 @@ if (( status )); then
     exit 1
 fi
 
-"$cpu_python" tools/probe_pong_imitation_data.py --train "$out/train.npz" \
-    --validation "$out/validation.npz" --out "$out/phase-probe.json"
+if [[ ! -s "$out/phase-probe.json" ]]; then
+    "$cpu_python" tools/probe_pong_imitation_data.py --train "$out/train.npz" \
+        --validation "$out/validation.npz" --out "$out/phase-probe.json"
+fi
+if [[ ! -s "$out/data-gate.json" ]]; then
+    "$cpu_python" tools/verify_pong_imitation_data.py "$out"
+fi
 printf 'Development references and phase probe written to %s\n' "$out"
 
 # The coordinator reviews the observed coverage before enabling GPU training.
 if [[ -f "$out/data-reviewed" ]]; then
+    "$cpu_python" -c 'import json, sys; sys.exit(0 if json.load(open(sys.argv[1]))["passed"] else 1)' "$out/data-gate.json"
     if [[ ! -e "$out/fit.done" ]]; then
         resume=()
         if [[ -e "$out/student/last.pt" ]]; then
