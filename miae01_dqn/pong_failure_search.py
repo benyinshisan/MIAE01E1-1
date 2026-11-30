@@ -683,6 +683,30 @@ def _close(arena: Any) -> None:
         close()
 
 
+def _charged_frames(arena: Any, fallback: int) -> int:
+    """Prefer the arena's actual frame counter; keep the nominal cost otherwise."""
+
+    if arena is None:
+        return int(fallback)
+    value = getattr(arena, "frames", None)
+    if isinstance(value, (int, np.integer)) and not isinstance(value, bool):
+        return int(value)
+    return int(fallback)
+
+
+def _is_prefix_rejection(exc: BaseException) -> bool:
+    """Distinguish a real prefix rejection from an unrelated backend failure."""
+
+    if isinstance(exc, PrefixError):
+        return True
+    if not isinstance(exc, ValueError):
+        return False
+    message = str(exc).lower()
+    return "prefix" in message and (
+        "scoreboard" in message or "ended" in message or "truncated" in message or "0:0" in message
+    )
+
+
 def replay_prefix(
     arena_factory: Callable[..., Any],
     seed: int,
@@ -743,6 +767,7 @@ class TrialResult:
     prefix_steps: int
     frames: int
     score: tuple[int, int]
+    actual_prefix_frames: int = 0
     continuation_seed: int = 0
     actual_obs_sha256: str = ""
     executed_prefix: tuple[tuple[int, int], ...] = ()
@@ -764,6 +789,7 @@ class TrialResult:
             "prefix_steps": self.prefix_steps,
             "frames": self.frames,
             "actual_frames": self.frames,
+            "actual_prefix_frames": self.actual_prefix_frames,
             "score": list(self.score),
             "continuation_seed": self.continuation_seed,
             "actual_obs_sha256": self.actual_obs_sha256,
@@ -816,19 +842,23 @@ def _run_trial_body(
     opponent = opponent or ball_tracker
     prefix_steps = len(prefix)
     # The reset stages the prefix internally, so begin with its nominal cost.
-    frames = prefix_steps * FRAME_REPEAT
+    prefix_frames = prefix_steps * FRAME_REPEAT
+    frames = prefix_frames
     actual_obs = [""]
 
     def _finish(*args: Any, **kwargs: Any) -> TrialResult:
         result = _trial(*args, **kwargs)
         result.actual_obs_sha256 = actual_obs[0]
         result.executed_prefix = tuple(prefix)
+        result.actual_prefix_frames = int(prefix_frames)
         return result
 
     arena: Any = None
     try:
         arena = _open_arena(arena_factory, max_frames)
         obs = np.asarray(arena.reset(int(raw["seed"]), prefix=tuple(prefix)))
+        prefix_frames = _charged_frames(arena, prefix_frames)
+        frames = prefix_frames
         actual_obs[0] = obs_sha256(obs)
         expected = raw.get("obs_sha256")
         if isinstance(expected, str) and len(expected) == 64:
@@ -938,19 +968,40 @@ def _run_trial_body(
             score=previous,
         )
     except PrefixError as exc:
+        prefix_frames = _charged_frames(arena, prefix_frames)
+        frames = max(frames, prefix_frames)
         return _finish(
             raw, "invalid_prefix", None,
             steps=0, prefix_steps=prefix_steps, frames=frames, error=str(exc),
         )
     except ArenaIntegrityError as exc:
+        prefix_frames = _charged_frames(arena, prefix_frames)
+        frames = max(frames, prefix_frames)
         return _finish(
             raw, "arena_integrity", None,
             steps=0, prefix_steps=prefix_steps, frames=frames, error=str(exc),
         )
-    except Exception as exc:  # arena failures are recorded, never counted as labels
+    except ValueError as exc:
+        prefix_frames = _charged_frames(arena, prefix_frames)
+        frames = max(frames, prefix_frames)
+        if _is_prefix_rejection(exc):
+            return _finish(
+                raw, "invalid_prefix", None,
+                steps=0, prefix_steps=prefix_steps, frames=frames,
+                error=f"{type(exc).__name__}: {exc}",
+            )
         return _finish(
             raw, "arena_error", None,
-            steps=0, prefix_steps=prefix_steps, frames=frames, error=f"{type(exc).__name__}: {exc}",
+            steps=0, prefix_steps=prefix_steps, frames=frames,
+            error=f"{type(exc).__name__}: {exc}",
+        )
+    except Exception as exc:  # arena failures are recorded, never counted as labels
+        prefix_frames = _charged_frames(arena, prefix_frames)
+        frames = max(frames, prefix_frames)
+        return _finish(
+            raw, "arena_error", None,
+            steps=0, prefix_steps=prefix_steps, frames=frames,
+            error=f"{type(exc).__name__}: {exc}",
         )
     finally:
         _close(arena)
@@ -1590,8 +1641,11 @@ def _mutate_prefix(
     max_steps: int = 8,
 ) -> tuple[tuple[int, int], ...]:
     pairs = [tuple(int(value) for value in pair) for pair in prefix]
+    # Keep the historic 8-step floor for short parents, but never reject a
+    # valid long parent: allow one more decision than its current length.
+    limit = max(int(max_steps), len(pairs) + 1)
     operations = []
-    if len(pairs) < max_steps:
+    if len(pairs) < limit:
         operations.append("append")
     if pairs:
         operations.extend(["replace", "truncate"])
@@ -1605,7 +1659,7 @@ def _mutate_prefix(
         pairs[index] = (int(rng.integers(N_ACTIONS)), int(rng.integers(N_ACTIONS)))
     else:
         pairs.pop()
-    return validate_prefix(pairs, max_steps=max_steps)
+    return validate_prefix(pairs, max_steps=limit)
 
 
 def _propose_mutations_with_attempts(
@@ -1869,6 +1923,7 @@ def run_arm(
         "prefix_frames": sum(
             len(validate_prefix(case.get("prefix", ()))) * FRAME_REPEAT for case in all_cases
         ),
+        "actual_prefix_frames": sum(trial.actual_prefix_frames for trial in trials),
         "rollout_steps": sum(trial.steps for trial in trials),
         "rollout_frames": sum(trial.frames for trial in trials),
         "max_frames_per_trial": int(max_frames),

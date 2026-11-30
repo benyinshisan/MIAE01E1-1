@@ -81,6 +81,28 @@ def factory_for(event_plan=None, max_frames=18_000):
     return factory
 
 
+class _PrefixRejectingArena(FakeArena):
+    def reset(self, seed: int, prefix=()):
+        obs = super().reset(seed, prefix)
+        if tuple(prefix):
+            raise ValueError(
+                f"prefix left a nonzero scoreboard (1, 0); prefixes must be 0:0"
+            )
+        return obs
+
+
+class _BackendFailingArena(FakeArena):
+    def reset(self, seed: int, prefix=()):
+        raise RuntimeError("backend exploded")
+
+
+def factory_for_class(cls, max_frames=18_000):
+    def factory(max_frames: int = max_frames):
+        return cls(max_frames=max_frames)
+
+    return factory
+
+
 def _case(case_id, seed, prefix=(), failure=False, split="search", features=None):
     return {
         "id": case_id,
@@ -351,6 +373,44 @@ def test_trial_rejects_replay_mismatch():
     )
     assert result.outcome == "replay_mismatch"
     assert result.label is None
+
+
+def test_mutation_permits_sixteen_decision_parents():
+    parent = tuple((i % search.N_ACTIONS, (i + 1) % search.N_ACTIONS) for i in range(16))
+    for seed in range(12):
+        child = search._mutate_prefix(parent, np.random.default_rng(seed))
+        assert 15 <= len(child) <= 17
+        assert search.validate_prefix(child, max_steps=17) == child
+    # The historic short-parent behaviour still rejects an append past 8 unless
+    # the parent itself is longer.
+    short = tuple((0, 0) for _ in range(8))
+    child = search._mutate_prefix(short, np.random.default_rng(0))
+    assert len(child) <= 8
+
+
+def test_invalid_prefix_and_backend_failure_are_diagnosed_separately():
+    case = _case("famL:0", 60, prefix=((0, 0),) * 16)
+    rejected = search.run_trial(
+        factory_for_class(_PrefixRejectingArena),
+        case,
+        policy=lambda obs: 0,
+        opponent=lambda arena: 0,
+        max_frames=100,
+    )
+    assert rejected.outcome == "invalid_prefix"
+    assert rejected.frames == 64
+    assert rejected.actual_prefix_frames == 64
+    assert len(rejected.executed_prefix) == 16
+
+    backend = search.run_trial(
+        factory_for_class(_BackendFailingArena),
+        case,
+        policy=lambda obs: 0,
+        opponent=lambda arena: 0,
+        max_frames=100,
+    )
+    assert backend.outcome == "arena_error"
+    assert "backend exploded" in (backend.error or "")
 
 
 def test_prefix_replay_checks_zero_zero_and_reset_equivalence():
