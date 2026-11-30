@@ -118,10 +118,24 @@ def _json_digest(value: Any) -> str:
 
 
 def stack_sha256(stack: np.ndarray) -> str:
-    """Digest one ``(4, 84, 84)`` uint8 observation stack."""
+    """Digest one ``(4, 84, 84)`` uint8 observation stack.
+
+    If the arena exposes its canonical ``observation_sha256`` helper, use it so
+    manifest/evaluation hashes cannot drift from the simulator's definition.
+    Otherwise use the local contiguous-byte SHA-256; fake-arena tests and the
+    pre-arena worktree exercise that fallback.
+    """
     array = np.ascontiguousarray(np.asarray(stack, dtype=np.uint8))
     if array.shape != OBS_SHAPE:
         raise ValueError(f"observation stack must be {OBS_SHAPE}, got {array.shape}")
+    try:
+        from miae01_dqn.pong_arena import observation_sha256 as arena_hash
+    except (ImportError, AttributeError):
+        arena_hash = None
+    if callable(arena_hash):
+        digest = str(arena_hash(array))
+        if _is_hash(digest):
+            return digest
     return _sha256_bytes(array.tobytes())
 
 
@@ -575,6 +589,7 @@ class EpisodeRecord:
     prefix: tuple[tuple[int, int], ...]
     decisions: int
     updates: int
+    target_syncs: int
     score: tuple[int, int]
     status: str
     terminated: bool
@@ -597,6 +612,7 @@ class EpisodeRecord:
             "prefix": [[right, left] for right, left in self.prefix],
             "decisions": self.decisions,
             "updates": self.updates,
+            "target_syncs": self.target_syncs,
             "score": {"right": self.score[0], "left": self.score[1]},
             "challenger_score": self.score[1],
             "target_score": self.score[0],
@@ -657,6 +673,7 @@ class _Arm:
     records: list[EpisodeRecord] = field(default_factory=list)
     decisions: int = 0
     updates: int = 0
+    target_syncs: int = 0
     next_case: ManifestCase | None = None
     global_rng_state: dict[str, Any] | None = None
 
@@ -690,11 +707,13 @@ class _Arm:
             cfg=cfg,
             algo=algo,
             start_decisions=self.decisions,
+            start_updates=self.updates,
             hard_cap_decisions=hard_cap_decisions,
         )
         self.records.append(record)
         self.decisions += record.decisions
         self.updates += record.updates
+        self.target_syncs += record.target_syncs
         self.next_case = self.sampler.next_case()
         self.global_rng_state = capture_global_rng()
         return record
@@ -711,6 +730,7 @@ def _run_training_episode_global(
     cfg: ChallengerConfig,
     algo: AlgoSpec,
     start_decisions: int,
+    start_updates: int = 0,
     hard_cap_decisions: int | None = None,
 ) -> EpisodeRecord:
     arena = _make_arena(arena_factory, cfg.max_episode_frames)
@@ -718,7 +738,7 @@ def _run_training_episode_global(
     score = (0, 0)
     frames = 0
     terminated = truncated = False
-    decisions = updates = 0
+    decisions = updates = target_syncs = 0
     capped = False
     losses: list[float] = []
     try:
@@ -767,8 +787,11 @@ def _run_training_episode_global(
                 if loss is not None:
                     updates += 1
                     losses.append(loss)
-                    if updates % algo.target_update_every_updates == 0:
+                    if (
+                        start_updates + updates
+                    ) % algo.target_update_every_updates == 0:
                         agent.sync_target()
+                        target_syncs += 1
             if done or capped:
                 break
         if capped:
@@ -786,6 +809,7 @@ def _run_training_episode_global(
             prefix=case.prefix,
             decisions=decisions,
             updates=updates,
+            target_syncs=target_syncs,
             score=score,
             status=status,
             terminated=bool(terminated),
@@ -908,6 +932,7 @@ def _checkpoint_payload(
         "next_case_id": state.next_case.id if state.next_case else None,
         "decisions": state.decisions,
         "updates": state.updates,
+        "target_syncs": state.target_syncs,
         "episodes": state.episodes,
         "records": [record.as_dict() for record in state.records],
         "complete": state.decisions >= cfg.total_decisions,
@@ -947,7 +972,7 @@ def _validate_checkpoint_payload(
         "rng",
     }.issubset(agent):
         raise ChallengerError("checkpoint agent state is incomplete")
-    for name in ("decisions", "updates", "episodes"):
+    for name in ("decisions", "updates", "target_syncs", "episodes"):
         value = payload.get(name)
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise ChallengerError(f"checkpoint {name} is invalid: {value!r}")
@@ -999,6 +1024,7 @@ def _record_from_dict(raw: Mapping[str, Any]) -> EpisodeRecord:
         prefix=prefix,
         decisions=int(raw["decisions"]),
         updates=int(raw["updates"]),
+        target_syncs=int(raw.get("target_syncs", 0)),
         score=score,
         status=status,
         terminated=bool(raw["terminated"]),
@@ -1088,6 +1114,7 @@ class ArmResult:
     records: tuple[EpisodeRecord, ...]
     decisions: int
     updates: int
+    target_syncs: int
     checkpoint_path: Path
     agent_path: Path
 
@@ -1096,6 +1123,7 @@ class ArmResult:
             "arm": self.arm,
             "decisions": self.decisions,
             "updates": self.updates,
+            "target_syncs": self.target_syncs,
             "episodes": len(self.records),
             "checkpoint_path": str(self.checkpoint_path),
             "agent_path": str(self.agent_path),
@@ -1191,6 +1219,7 @@ def _arm_from_checkpoint(
         records=records,
         decisions=int(payload["decisions"]),
         updates=int(payload["updates"]),
+        target_syncs=int(payload["target_syncs"]),
         next_case=next_case,
         global_rng_state=dict(payload["global_rng"]),
     )
@@ -1325,6 +1354,7 @@ def train_paired(
         and (
             arms["uniform"].decisions != arms["guided"].decisions
             or arms["uniform"].updates != arms["guided"].updates
+            or arms["uniform"].target_syncs != arms["guided"].target_syncs
         )
     ):
         raise ChallengerError(
@@ -1349,6 +1379,7 @@ def train_paired(
             records=tuple(arm.records),
             decisions=arm.decisions,
             updates=arm.updates,
+            target_syncs=arm.target_syncs,
             checkpoint_path=checkpoint_path,
             agent_path=agent_path,
         )

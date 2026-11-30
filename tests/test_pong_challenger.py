@@ -7,6 +7,7 @@ right and can end by termination or truncation.  That makes a paddle swap or a
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import types
@@ -714,3 +715,65 @@ def test_hard_cap_equalizes_partial_final_episode_and_updates(tmp_path):
         assert not dones[5] and not dones[6]  # capped episode is nonterminal
         # Nonterminal bootstrap data survives for the final transition.
         assert len(buffer["truncated_next_obs"]) == 1
+
+
+def test_target_sync_cadence_spans_episodes_and_resumes_exactly(tmp_path):
+    target, sha = _target_file(tmp_path / "target.pt")
+    arena_kwargs = {"terminal_at": 6, "outcome": (0, 1)}
+    cases = [
+        _case("dev-1", 81, arena_kwargs=arena_kwargs),
+        _case("dev-fail", 82, failure=True, arena_kwargs=arena_kwargs),
+    ]
+    manifest = load_manifest(
+        _write_manifest(tmp_path / "manifest.json", target_sha=sha, cases=cases)
+    )
+    config = _training_config(
+        total_decisions=12, target_update_every_updates=3
+    )
+
+    def run(directory, **kwargs):
+        return pc.train_paired(
+            manifest=manifest,
+            config=config,
+            checkpoint_dir=directory,
+            arena_factory=FakeFactory(**arena_kwargs),
+            target_policy_factory=lambda: ConstantPolicy(5, seed=config.seed),
+            **kwargs,
+        )
+
+    full = run(tmp_path / "full")
+    # Learning starts at decision 2, so two 6-decision episodes yield 11
+    # updates; the cumulative cadence fires at updates 3, 6 and 9, i.e. once in
+    # episode 1 and twice in episode 2.
+    assert full.uniform.updates == full.guided.updates == 11
+    assert full.uniform.target_syncs == full.guided.target_syncs == 3
+    assert [record.target_syncs for record in full.uniform.records] == [1, 2]
+
+    partial = run(tmp_path / "partial", stop_at_decisions=6)
+    assert partial.uniform.target_syncs == 1
+    resumed = run(tmp_path / "partial", resume=True)
+    assert resumed.uniform.target_syncs == 3
+    assert [record.as_dict() for record in resumed.uniform.records] == [
+        record.as_dict() for record in full.uniform.records
+    ]
+    for name in ("uniform", "guided"):
+        expected = _checkpoint(getattr(full, name).checkpoint_path)
+        actual = _checkpoint(getattr(resumed, name).checkpoint_path)
+        assert expected["target_syncs"] == actual["target_syncs"] == 3
+        for key, value in expected["agent"]["target"].items():
+            assert torch.equal(
+                value, actual["agent"]["target"][key]
+            ), f"{name} target parameter {key} diverged after resume"
+
+
+def test_stack_sha256_uses_arena_canonical_helper(monkeypatch):
+    module = types.ModuleType("miae01_dqn.pong_arena")
+    module.observation_sha256 = lambda stack: "b" * 64
+    monkeypatch.setitem(sys.modules, "miae01_dqn.pong_arena", module)
+    assert pc.stack_sha256(np.zeros(pc.OBS_SHAPE, np.uint8)) == "b" * 64
+
+    module.observation_sha256 = lambda stack: "not-a-hash"
+    # A malformed helper falls back rather than poisoning every manifest hash.
+    assert pc.stack_sha256(np.zeros(pc.OBS_SHAPE, np.uint8)) == hashlib.sha256(
+        np.zeros(pc.OBS_SHAPE, np.uint8).tobytes()
+    ).hexdigest()
