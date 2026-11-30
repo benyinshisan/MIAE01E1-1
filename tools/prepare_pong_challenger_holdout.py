@@ -14,6 +14,7 @@ from miae01_dqn.pong_failure_search import atomic_write_json, make_manifest, rea
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenarios", type=Path, required=True)
+    parser.add_argument("--search-results", type=Path, required=True)
     parser.add_argument("--target", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -21,8 +22,19 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     study = read_manifest(args.scenarios)
     manifest_hash = sha256_file(args.scenarios)
+    search_summary = json.loads((args.search_results / "summary.json").read_text())
+    if search_summary["manifest_sha256"] != manifest_hash:
+        raise ValueError("search results refer to different scenarios")
+    search_hashes = set()
+    for index in range(1, search_summary["protocol"]["blocks"] + 1):
+        block = json.loads((args.search_results / f"block-{index:02}.json").read_text())
+        if block["protocol"]["manifest_sha256"] != manifest_hash:
+            raise ValueError(f"search block {index} refers to different scenarios")
+        search_hashes.update(row["actual_obs_sha256"] for arm in block["arms"].values()
+                             for row in arm["trial_rows"] if row["actual_obs_sha256"])
     protocol = {
         "source_scenarios_sha256": manifest_hash,
+        "search_summary_sha256": sha256_file(args.search_results / "summary.json"),
         "target_sha256": study["target_sha256"],
         "normal_seed_range": [64000, 64099],
         "hard_candidate_seed_range": [67000, 67095],
@@ -39,7 +51,7 @@ def main():
     cases = study["cases"]
     if any(case["split"] == "holdout" for case in cases):
         raise ValueError("source must contain only development and search cases")
-    seen = {case["obs_sha256"] for case in cases}
+    seen = search_hashes | {case["obs_sha256"] for case in cases}
     normal = generate_normal_holdout(range(64000, 64100), excluded_observations=seen).as_dict()
     for case in normal["cases"]:
         if case["obs_sha256"] in seen:

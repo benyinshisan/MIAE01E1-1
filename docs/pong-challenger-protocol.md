@@ -185,7 +185,7 @@ cost of each trial. A separate experiment is needed to measure yield at the
 same realized frame count or end-to-end compute cost.
 
 After choosing the training budget, use `tools/prepare_pong_challenger_holdout.py`
-with `--scenarios`, `--target` and `--out`. It saves 100 outcome-blind normal
+with `--scenarios`, `--search-results`, `--target` and `--out`. It saves 100 outcome-blind normal
 openings and 24 difficult openings from a disjoint set of families. Its
 `training-manifest.json` carries the difficult openings for later diagnostics.
 Training samples the development split exclusively. Pass `normal-holdout.json`
