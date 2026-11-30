@@ -61,6 +61,8 @@ VALIDATIONS_PER_ARM = 64
 VARIANTS_PER_FAMILY = 4
 MAX_FRAMES_PER_VALIDATION = 4096
 COMMON_FRAME_WINDOW = 4096
+MIN_DEVELOPMENT_LABELS = 48
+MIN_ELIGIBLE_CANDIDATES = 128
 CLASSIFIER_EPOCHS = 200
 STUDENT_ARCHITECTURE = "pixel-geometry"
 COLLECTION_SCHEMA = 1
@@ -103,6 +105,8 @@ def build_plan(*, opponent: str, enabled: bool) -> dict[str, Any]:
         "variants_per_candidate_family": VARIANTS_PER_FAMILY,
         "candidate_pool_target": len(candidate) * VARIANTS_PER_FAMILY,
         "validations_per_arm": VALIDATIONS_PER_ARM,
+        "minimum_development_labels": MIN_DEVELOPMENT_LABELS,
+        "minimum_eligible_candidates": MIN_ELIGIBLE_CANDIDATES,
         "max_frames_per_validation": MAX_FRAMES_PER_VALIDATION,
         "frame_budget_per_arm": frame_budget,
         "total_real_frame_budget": len(development) * MAX_FRAMES_PER_VALIDATION + len(ARMS) * frame_budget,
@@ -315,6 +319,64 @@ def _attach_features(cases: Sequence[Mapping[str, Any]], arena_factory: Any) -> 
     ]
 
 
+def _collection_stats(report: Mapping[str, Any]) -> dict[str, Any]:
+    """Actual label attempts and prefix setup from a collection report."""
+
+    trials = list(report.get("trial_rows", ()) or ())
+    protocol = report.get("protocol") or {}
+    return {
+        "attempts": report.get("attempts"),
+        "invalid_prefixes": report.get("invalid_prefixes"),
+        "duplicate_observations": report.get("duplicate_observations"),
+        "unlabeled": report.get("unlabeled"),
+        "included": report.get("included"),
+        "labeled_cases": report.get("labeled_cases"),
+        "unlabeled_search_cases": report.get("unlabeled_search_cases"),
+        "outcomes": dict(report.get("outcomes", {})),
+        "label_trial_attempts": len(trials),
+        "prefix_setup": {
+            "max_steps": protocol.get("prefix_max_steps"),
+            "generation_attempts": report.get("attempts"),
+            "invalid_prefixes": report.get("invalid_prefixes"),
+            "duplicate_observations": report.get("duplicate_observations"),
+            "label_trial_actual_prefix_frames": sum(
+                int(row.get("actual_prefix_frames", 0) or 0) for row in trials
+            ),
+        },
+    }
+
+
+def eligible_candidate_pool(
+    candidate_cases: Sequence[Mapping[str, Any]],
+    *,
+    development_hashes: set[str],
+    history_hashes: set[str],
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Exclude development/history starts, deduplicate, before any ranking."""
+
+    kept: list[dict[str, Any]] = []
+    excluded_development = 0
+    excluded_history = 0
+    for case in candidate_cases:
+        digest = str(case["obs_sha256"]).lower()
+        if digest in development_hashes:
+            excluded_development += 1
+            continue
+        if digest in history_hashes:
+            excluded_history += 1
+            continue
+        kept.append(dict(case))
+    collected = len(candidate_cases)
+    pool, report = build_confirmation_pool(kept)
+    return pool, {
+        "collected_candidates": collected,
+        "excluded_development_hashes": excluded_development,
+        "excluded_history_hashes": excluded_history,
+        "duplicate_candidates": len(kept) - len(pool),
+        "eligible_unique": len(pool),
+    }
+
+
 def _collect_dataset(
     out: Path,
     *,
@@ -326,7 +388,7 @@ def _collect_dataset(
     student_sha: str | None,
     label_splits: Sequence[str],
     arena_factory: Any,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Collect labels/cases with the chosen opponent, reusing only exact identity."""
 
     identity = collection_identity(
@@ -375,7 +437,7 @@ def _collect_dataset(
         raise ValueError(f"{name}: saved collection contains foreign families")
     if INTEGRITY_FAILURES.intersection(report.get("outcomes", {})):
         raise RuntimeError(f"{name}: simulator integrity failure, see {report_file}")
-    return manifest
+    return manifest, report
 
 
 def _run_search(
@@ -393,7 +455,7 @@ def _run_search(
     development_families = [family(seed, "development") for seed in development]
     candidate_families = [family(seed, "search") for seed in candidate]
 
-    development_manifest = _collect_dataset(
+    development_manifest, development_report = _collect_dataset(
         out,
         policy=target,
         opponent=opponent,
@@ -404,7 +466,7 @@ def _run_search(
         label_splits=("development",),
         arena_factory=arena_factory,
     )
-    candidate_manifest = _collect_dataset(
+    candidate_manifest, candidate_report = _collect_dataset(
         out,
         policy=target,
         opponent=opponent,
@@ -416,15 +478,34 @@ def _run_search(
         arena_factory=arena_factory,
     )
     development_cases = development_manifest["cases"]
-    if len(development_cases) != len(development):
-        raise RuntimeError(f"development labels {len(development_cases)}/{len(development)}")
-    candidate_cases = candidate_manifest["cases"]
-    if len(candidate_cases) != plan["candidate_pool_target"]:
+    if len(development_cases) < MIN_DEVELOPMENT_LABELS:
         raise RuntimeError(
-            f"candidate cases {len(candidate_cases)}/{plan['candidate_pool_target']}"
+            f"development labels {len(development_cases)}; need at least "
+            f"{MIN_DEVELOPMENT_LABELS} (requested {len(development)})"
         )
+    candidate_cases = candidate_manifest["cases"]
 
-    pool, pool_report = build_confirmation_pool(candidate_cases)
+    extra_history = _history_hashes(out)
+    development_hashes = {case["obs_sha256"] for case in development_cases}
+    pool, eligibility = eligible_candidate_pool(
+        candidate_cases,
+        development_hashes=development_hashes,
+        history_hashes=extra_history,
+    )
+    requested_candidates = int(plan["candidate_pool_target"])
+    eligibility["requested_target"] = requested_candidates
+    eligibility["collection_shortfall"] = requested_candidates - len(candidate_cases)
+    eligibility["eligible_shortfall"] = requested_candidates - len(pool)
+    if len(pool) < MIN_ELIGIBLE_CANDIDATES:
+        raise RuntimeError(
+            f"eligible candidates {len(pool)}; need at least {MIN_ELIGIBLE_CANDIDATES} "
+            f"after excluding development and history hashes "
+            f"(collected {len(candidate_cases)}, excluded development "
+            f"{eligibility['excluded_development_hashes']}, history "
+            f"{eligibility['excluded_history_hashes']})"
+        )
+    history = development_hashes | extra_history
+
     development_cases = _attach_features(development_cases, arena_factory)
     pool = _attach_features(pool, arena_factory)
     features = np.stack([np.asarray(case["features"], dtype=np.float64) for case in development_cases])
@@ -456,8 +537,6 @@ def _run_search(
             raise RuntimeError(f"{arm}: frame budget exceeded")
         arm_reports[arm] = summary
 
-    development_hashes = {case["obs_sha256"] for case in development_cases}
-    history = development_hashes | _history_hashes(out)
     pools: dict[str, list[dict[str, Any]]] = {}
     deduplication: dict[str, dict[str, int]] = {}
     for arm in ARMS:
@@ -481,6 +560,9 @@ def _run_search(
         },
         "minimum_cumulative_actual_window": {
             "frame_window": minimum_actual_window,
+            "model_independent": True,
+            "analysis_role": "model-independent companion to the 64-trial study",
+            "trials_scheduled_per_arm": VALIDATIONS_PER_ARM,
             "arms": {
                 arm: matched_spend_window(
                     arm_reports[arm]["trial_rows"],
@@ -504,8 +586,15 @@ def _run_search(
         "plan": dict(plan),
         "classifier_epochs": CLASSIFIER_EPOCHS,
         "development_opponent": "student" if student_sha else "ball",
+        "left_policy": {
+            "kind": "student" if student_sha else "ball_tracker",
+            "frozen": True,
+            "epsilon": 0.0 if student_sha else None,
+            "sha256": student_sha,
+            "reseeded": False,
+        },
     }
-    scenarios = make_manifest(TARGET_SHA, development_cases + candidate_cases)
+    scenarios = make_manifest(TARGET_SHA, development_cases + pool)
     result = {
         "protocol": protocol,
         "classifier": calibration,
@@ -513,8 +602,28 @@ def _run_search(
             "development_cases": len(development_cases),
             "development_failures": int(labels.sum()),
             "candidate_cases": len(candidate_cases),
-            "candidate_pool": pool_report,
+            "candidate_pool": eligibility,
             "validations_per_arm": VALIDATIONS_PER_ARM,
+            "requested": {
+                "development_labels": len(development),
+                "candidate_cases": requested_candidates,
+            },
+            "obtained": {
+                "development_labels": len(development_cases),
+                "candidate_cases": len(candidate_cases),
+                "eligible_unique_candidates": len(pool),
+            },
+            "minimums": {
+                "development_labels": MIN_DEVELOPMENT_LABELS,
+                "eligible_candidates": MIN_ELIGIBLE_CANDIDATES,
+            },
+            "shortfalls": {
+                "development_labels": len(development) - len(development_cases),
+                "candidate_collection": requested_candidates - len(candidate_cases),
+                "candidate_eligible": requested_candidates - len(pool),
+            },
+            "development_collection": _collection_stats(development_report),
+            "candidate_collection": _collection_stats(candidate_report),
         },
         "arms": arm_reports,
         "frames": {
@@ -566,6 +675,8 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
             epsilon=0.0,
             seed=SEED,
         )
+        if float(getattr(student, "epsilon", 0.0)) != 0.0:
+            raise RuntimeError("student opponent must remain frozen with epsilon 0")
         opponent = student_opponent(student)
         student_sha = student.sha256
     else:
@@ -618,6 +729,14 @@ def main() -> None:
                 "prespecified_common_window": {
                     arm: matched["unique_first_failures"]
                     for arm, matched in result["matched_spend"]["prespecified_common_window"].items()
+                },
+                "minimum_actual_window": {
+                    "frame_window": result["matched_spend"]["minimum_cumulative_actual_window"]["frame_window"],
+                    "model_independent": True,
+                    "unique_first_failures": {
+                        arm: matched["unique_first_failures"]
+                        for arm, matched in result["matched_spend"]["minimum_cumulative_actual_window"]["arms"].items()
+                    },
                 },
             },
             indent=2,

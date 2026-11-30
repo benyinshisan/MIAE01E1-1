@@ -103,6 +103,53 @@ def _trial(ordinal, start, outcome="target_conceded", label=True, frames=40):
     }
 
 
+def _case(case_id, split, digest=None, failure=False):
+    return {
+        "id": case_id,
+        "split": split,
+        "seed": 3000 + len(case_id),
+        "prefix": [[1, 1]],
+        "failure": bool(failure),
+        "obs_sha256": digest or hashlib.sha256(case_id.encode()).hexdigest(),
+    }
+
+
+def _arm_result(arm, k):
+    rows = []
+    for index in range(k):
+        concession = index < 2
+        rows.append(
+            {
+                "case_id": f"{arm}-{index}",
+                "seed": 2000 + index,
+                "outcome": "target_conceded" if concession else "target_scored",
+                "label": concession,
+                "actual_obs_sha256": hashlib.sha256(
+                    f"{arm}:{index}".encode()
+                ).hexdigest(),
+                "executed_prefix": [[1, 1]],
+                "ordinal": index,
+                "steps": 2,
+                "frames": 10,
+                "score": [0, 1],
+                "continuation_seed": index,
+            }
+        )
+    summary = {
+        "trials": k,
+        "outcomes": {"target_conceded": 2, "target_scored": k - 2},
+        "distinct_failure_observations": 2,
+        "cost": {"rollout_frames": k * 10, "actual_prefix_frames": k * 4},
+        "trial_rows": rows,
+    }
+
+    class Result:
+        def summary(self):
+            return summary
+
+    return Result()
+
+
 def test_failure_pool_deduplicates_starts_and_excludes_history():
     duplicate = "a" * 64
     unique = "b" * 64
@@ -207,11 +254,20 @@ def test_search_uses_chosen_opponent_for_development_and_exact_arm_api(
         manifest = _fake_manifest(
             families, variants_per_family, split, failures=split == "development"
         )
+        trial_rows = (
+            [{"actual_prefix_frames": 4} for _ in range(len(families) * variants_per_family)]
+            if "development" in label_splits else []
+        )
         report = {
             "families": len(families),
             "variants_per_family": variants_per_family,
+            "attempts": len(families) * variants_per_family + 2,
+            "invalid_prefixes": 1,
+            "duplicate_observations": 0,
             "outcomes": {},
             "splits": {},
+            "trial_rows": trial_rows,
+            "protocol": {"prefix_max_steps": 4},
         }
         return manifest, report
 
@@ -297,6 +353,37 @@ def test_search_uses_chosen_opponent_for_development_and_exact_arm_api(
     assert all(call["protocol_seed"] == MODULE.SEED for call in arm_calls)
     assert all(call["proposal_cap"] == 256 for call in arm_calls)
     assert result["counts"]["development_failures"] == 32
+    assert result["counts"]["requested"] == {
+        "development_labels": 64, "candidate_cases": 256
+    }
+    assert result["counts"]["obtained"] == {
+        "development_labels": 64,
+        "candidate_cases": 256,
+        "eligible_unique_candidates": 256,
+    }
+    assert result["counts"]["shortfalls"] == {
+        "development_labels": 0,
+        "candidate_collection": 0,
+        "candidate_eligible": 0,
+    }
+    development_stats = result["counts"]["development_collection"]
+    assert development_stats["label_trial_attempts"] == 64
+    assert development_stats["prefix_setup"]["generation_attempts"] == 66
+    assert development_stats["prefix_setup"]["invalid_prefixes"] == 1
+    assert development_stats["prefix_setup"]["label_trial_actual_prefix_frames"] == 256
+    assert result["protocol"]["left_policy"] == {
+        "kind": "student",
+        "frozen": True,
+        "epsilon": 0.0,
+        "sha256": student_sha,
+        "reseeded": False,
+    }
+    assert result["matched_spend"]["minimum_cumulative_actual_window"][
+        "model_independent"
+    ] is True
+    assert result["matched_spend"]["minimum_cumulative_actual_window"][
+        "trials_scheduled_per_arm"
+    ] == 64
     assert result["failure_pools"]["equal_size_training_pool"]["size"] == 2
     assert result["matched_spend"]["prespecified_common_window"]["uniform"][
         "trials_included"
@@ -347,3 +434,161 @@ def test_collection_recovery_rejects_changed_identity(tmp_path):
             label_splits=("development",),
             arena_factory=object(),
         )
+
+
+def test_eligible_candidate_pool_excludes_development_and_history_first():
+    development = "a" * 64
+    history = "b" * 64
+    shared = "d" * 64
+    cases = [
+        _case("search-0", "search", development),
+        _case("search-1", "search", history),
+        _case("search-2", "search", shared),
+        _case("search-3", "search", shared),
+        _case("search-4", "search", "e" * 64),
+    ]
+    pool, counts = MODULE.eligible_candidate_pool(
+        cases,
+        development_hashes={development},
+        history_hashes={history},
+    )
+    assert [case["id"] for case in pool] == ["search-2", "search-4"]
+    assert counts == {
+        "collected_candidates": 5,
+        "excluded_development_hashes": 1,
+        "excluded_history_hashes": 1,
+        "duplicate_candidates": 1,
+        "eligible_unique": 2,
+    }
+
+
+def test_collection_stats_report_actual_attempts_and_prefix_setup():
+    stats = MODULE._collection_stats(
+        {
+            "attempts": 70,
+            "invalid_prefixes": 3,
+            "duplicate_observations": 2,
+            "unlabeled": 1,
+            "included": 48,
+            "labeled_cases": 48,
+            "unlabeled_search_cases": 0,
+            "outcomes": {"target_conceded": 20, "target_scored": 28},
+            "trial_rows": [
+                {"actual_prefix_frames": 16},
+                {"actual_prefix_frames": 8},
+            ],
+            "protocol": {"prefix_max_steps": 4},
+        }
+    )
+    assert stats["label_trial_attempts"] == 2
+    assert stats["prefix_setup"] == {
+        "max_steps": 4,
+        "generation_attempts": 70,
+        "invalid_prefixes": 3,
+        "duplicate_observations": 2,
+        "label_trial_actual_prefix_frames": 24,
+    }
+
+
+def test_shortfalls_allowed_and_recorded(monkeypatch, tmp_path):
+    def fake_collect(out, *, policy, opponent, families, variants, name,
+                     student_sha, label_splits, arena_factory):
+        if name == "development":
+            cases = [
+                _case(f"development-{index}", "development", failure=index % 2 == 0)
+                for index in range(48)
+            ]
+        else:
+            cases = [_case(f"search-{index}", "search") for index in range(130)]
+        report = {
+            "families": len(families),
+            "variants_per_family": variants,
+            "attempts": len(cases) + 1,
+            "invalid_prefixes": 1,
+            "duplicate_observations": 0,
+            "outcomes": {},
+            "trial_rows": [{"actual_prefix_frames": 4}] if name == "development" else [],
+            "protocol": {"prefix_max_steps": 4},
+        }
+        return MODULE.make_manifest(MODULE.TARGET_SHA, cases), report
+
+    pools = []
+
+    def fake_run_arm(arm, pool, *, model, k, arena_factory, policy, opponent,
+                     seed, proposal_cap, max_frames, protocol_seed):
+        pools.append(len(pool))
+        return _arm_result(arm, k)
+
+    monkeypatch.setattr(MODULE, "_collect_dataset", fake_collect)
+    monkeypatch.setattr(MODULE, "_ensure_features",
+                        lambda case, factory, max_frames: {**case, "features": [1.0]})
+    monkeypatch.setattr(MODULE, "fit_and_calibrate",
+                        lambda features, labels, *, epochs: (object(), {}))
+    monkeypatch.setattr(MODULE, "run_arm", fake_run_arm)
+
+    result = MODULE._run_search(
+        target=lambda stack: 0,
+        opponent=lambda arena: 0,
+        student_sha=None,
+        gate={"passed": True},
+        plan=MODULE.build_plan(opponent="ball", enabled=True),
+        out=tmp_path,
+        arena_factory=object(),
+    )
+    assert result["counts"]["obtained"] == {
+        "development_labels": 48,
+        "candidate_cases": 130,
+        "eligible_unique_candidates": 130,
+    }
+    assert result["counts"]["shortfalls"] == {
+        "development_labels": 16,
+        "candidate_collection": 126,
+        "candidate_eligible": 126,
+    }
+    assert result["counts"]["candidate_pool"]["eligible_unique"] == 130
+    assert result["counts"]["development_collection"]["label_trial_attempts"] == 1
+    assert pools == [130, 130]
+
+
+def test_below_minimum_development_or_candidate_is_rejected(monkeypatch, tmp_path):
+    def install(development_count, candidate_count):
+        def fake_collect(out, *, policy, opponent, families, variants, name,
+                         student_sha, label_splits, arena_factory):
+            if name == "development":
+                cases = [
+                    _case(f"development-{index}", "development")
+                    for index in range(development_count)
+                ]
+            else:
+                cases = [
+                    _case(f"search-{index}", "search")
+                    for index in range(candidate_count)
+                ]
+            return (
+                MODULE.make_manifest(MODULE.TARGET_SHA, cases),
+                {
+                    "families": len(families),
+                    "variants_per_family": variants,
+                    "outcomes": {},
+                },
+            )
+
+        monkeypatch.setattr(MODULE, "_collect_dataset", fake_collect)
+
+    def run():
+        return MODULE._run_search(
+            target=lambda stack: 0,
+            opponent=lambda arena: 0,
+            student_sha=None,
+            gate={"passed": True},
+            plan=MODULE.build_plan(opponent="ball", enabled=True),
+            out=tmp_path,
+            arena_factory=object(),
+        )
+
+    install(47, 130)
+    with pytest.raises(RuntimeError, match="development labels 47"):
+        run()
+    install(48, 127)
+    with pytest.raises(RuntimeError, match="eligible candidates 127"):
+        run()
