@@ -29,8 +29,9 @@ from typing import Mapping
 import torch
 import torch.nn as nn
 
-from miae01_dqn.pong_arena import PongPolicy
+from miae01_dqn.pong_arena import PongPolicy, load_pong_policy
 from miae01_dqn.pong_failure_search import sha256_file
+from tools.pong_imitation_geometry import PixelGeometryNetwork
 
 ARCHITECTURE = "native-row"
 FRAME_STACK = 4
@@ -125,6 +126,16 @@ def load_native_policy(
     given the file digest is verified first; the same digest is exposed on the
     returned :class:`miae01_dqn.pong_arena.PongPolicy`'s ``sha256`` attribute.
     """
+    return load_imitation_policy(path, expected_sha, device=device, epsilon=epsilon, seed=seed,
+                                 architecture="native-row")
+
+
+def load_imitation_policy(path, expected_sha, *, architecture, device="cpu", epsilon=0.0, seed=0):
+    if architecture == "nature":
+        return load_pong_policy(path, expected_sha, device=device, epsilon=epsilon, seed=seed)
+    networks = {"native-row": NativeRowNetwork, "pixel-geometry": PixelGeometryNetwork}
+    if architecture not in networks:
+        raise ValueError(f"unknown imitation architecture {architecture!r}")
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"policy file does not exist: {path}")
@@ -142,7 +153,7 @@ def load_native_policy(
     if not isinstance(state, Mapping):
         raise ValueError(f"unsupported policy payload in {path}: {type(state)!r}")
 
-    network = NativeRowNetwork()
+    network = networks[architecture]()
     network.load_state_dict(state, strict=True)
     return PongPolicy(
         network,

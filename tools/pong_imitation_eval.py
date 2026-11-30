@@ -477,6 +477,7 @@ def evaluate_openings(
 ) -> dict[str, Any]:
     """Evaluate one opening manifest with teacher or loaded student."""
     from miae01_dqn.pong_arena import PongArena, ball_tracker, load_pong_policy
+    from tools.pong_imitation_native import load_imitation_policy
 
     import torch
 
@@ -494,16 +495,9 @@ def evaluate_openings(
             raise ImitationEvalError("--agent and --agent-sha are required for policy agent")
         if not _is_hash(agent_sha256):
             raise ImitationEvalError("--agent-sha must be 64 lowercase hex digits")
-        if agent_architecture == "native-row":
-            from tools.pong_imitation_native import load_native_policy
-
-            loader = load_native_policy
-        elif agent_architecture == "nature":
-            loader = load_pong_policy
-        else:
-            raise ImitationEvalError(f"unknown agent architecture {agent_architecture!r}")
-        challenger = loader(
-            agent_path, agent_sha256, device="cpu", epsilon=0.0, seed=0
+        challenger = load_imitation_policy(
+            agent_path, agent_sha256, architecture=agent_architecture,
+            device="cpu", epsilon=0.0, seed=0,
         )
         _verify_agent_policy(challenger)
     else:
@@ -572,7 +566,7 @@ def _build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--policy", choices=("teacher", "agent"), required=True)
     evaluate.add_argument("--agent", type=Path)
     evaluate.add_argument("--agent-sha")
-    evaluate.add_argument("--agent-architecture", choices=("nature", "native-row"), default="nature")
+    evaluate.add_argument("--agent-architecture", choices=("nature", "native-row", "pixel-geometry"), default="nature")
     evaluate.add_argument("--out", type=Path, required=True)
     evaluate.add_argument("--allow-sealed", action="store_true")
     return parser

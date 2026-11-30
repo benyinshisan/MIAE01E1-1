@@ -826,7 +826,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=_nonnegative_int, required=True)
     parser.add_argument("--student", type=Path, default=None)
     parser.add_argument("--student-sha", default=None)
-    parser.add_argument("--student-architecture", choices=("nature", "native-row"), default="nature")
+    parser.add_argument("--student-architecture", choices=("nature", "native-row", "pixel-geometry"), default="nature")
     parser.add_argument("--audit-steps", type=_nonnegative_int, default=0)
     parser.add_argument("--max-frames-per-case", type=_positive_int, default=DEFAULT_MAX_FRAMES)
     return parser
@@ -857,14 +857,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     student_policy = None
     if args.student is not None:
-        loader = load_pong_policy
-        if args.student_architecture == "native-row":
-            from tools.pong_imitation_native import load_native_policy
+        from tools.pong_imitation_native import load_imitation_policy
 
-            loader = load_native_policy
-        student_policy = loader(
+        student_policy = load_imitation_policy(
             args.student,
             args.student_sha,
+            architecture=args.student_architecture,
             device="cpu",
             epsilon=STUDENT_EPSILON,
             seed=0,

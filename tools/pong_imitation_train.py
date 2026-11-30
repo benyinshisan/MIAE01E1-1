@@ -43,7 +43,7 @@ import torch.nn.functional as F
 
 from miae01_dqn.network import QNetwork
 from miae01_dqn.pong_arena import observation_sha256
-from tools import pong_imitation_native
+from tools import pong_imitation_geometry, pong_imitation_native
 
 FRAME_STACK = 4
 FRAME_SIZE = 84
@@ -54,7 +54,7 @@ LEFT_SERVE_PHASE = 1
 CHECKPOINT_FORMAT = 1
 DEFAULT_BATCH_SIZE = 64
 DEFAULT_LEARNING_RATE = 1e-3
-ARCHITECTURES = ("nature", "native-row")
+ARCHITECTURES = ("nature", "native-row", "pixel-geometry")
 DEFAULT_ARCHITECTURE = "nature"
 
 
@@ -69,6 +69,8 @@ def architecture_spec(architecture: str) -> dict[str, Any]:
         }
     if architecture == "native-row":
         return pong_imitation_native.architecture_spec()
+    if architecture == "pixel-geometry":
+        return pong_imitation_geometry.architecture_spec()
     raise ValueError(f"unknown architecture: {architecture}")
 
 
@@ -78,6 +80,8 @@ def build_model(architecture: str) -> torch.nn.Module:
         return QNetwork(OBS_SHAPE, N_ACTIONS)
     if architecture == "native-row":
         return pong_imitation_native.NativeRowNetwork(OBS_SHAPE, N_ACTIONS)
+    if architecture == "pixel-geometry":
+        return pong_imitation_geometry.PixelGeometryNetwork()
     raise ValueError(f"unknown architecture: {architecture}")
 
 
