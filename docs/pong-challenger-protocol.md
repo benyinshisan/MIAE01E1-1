@@ -6,6 +6,10 @@ and to measure whether failure-guided training improves on uniform training.
 The [Mondayindago tracking issue](https://github.com/benyinshisan/Mondayindago/issues/14)
 references the same protocol and result artifacts.
 
+The [formal results and evidence](evidence/pong-challenger/summary.md) include
+the training and evaluation records, search trials and the upstream Indago
+integration scope.
+
 ## 1. Target and environment
 
 - Target: seed 1, 200k replay, 5M decisions, checkpoint SHA-256
