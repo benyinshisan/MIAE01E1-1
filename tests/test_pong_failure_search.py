@@ -504,4 +504,4 @@ def test_cli_plan_does_not_import_arena(capsys):
     assert payload["plan"]["trials"] == 2
     assert payload["plan"]["final_evaluation_seeds"] == 0
     with pytest.raises(RuntimeError, match="shared arena API"):
-        search._load_shared_arena_api("miae01_dqn.pong_arena")
+        search._load_shared_arena_api("miae01_dqn.__definitely_missing_pong_arena__")
