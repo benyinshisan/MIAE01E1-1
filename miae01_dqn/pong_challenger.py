@@ -1605,6 +1605,7 @@ def generate_normal_holdout(
     prefix_length: int = NEUTRAL_PREFIX_LENGTH,
     id_prefix: str = "normal",
     max_attempts: int = 8,
+    excluded_observations: Iterable[str] = (),
 ) -> HoldoutOpeningSet:
     """Build a fixed normal-opening list shared by both arms.
 
@@ -1619,7 +1620,7 @@ def generate_normal_holdout(
     if len(set(seeds)) != len(seeds):
         raise ManifestError("holdout seeds must be unique")
     selected: list[ManifestCase] = []
-    seen: set[str] = set()
+    seen = set(excluded_observations)
     attempts = 0
     for seed in seeds:
         if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
@@ -1668,7 +1669,7 @@ def generate_normal_holdout(
         selected.append(accepted)
     return HoldoutOpeningSet(
         cases=tuple(selected),
-        unique_start_observations=len(seen),
+        unique_start_observations=len(selected),
         prefix_length=prefix_length,
         candidates_tried=attempts,
     )

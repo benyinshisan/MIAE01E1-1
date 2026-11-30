@@ -303,6 +303,15 @@ def test_holdout_alias_detection_and_prefix_generator(tmp_path):
     assert len({case.obs_sha256 for case in generated.cases}) == 4
     assert all(len(case.prefix) == 12 for case in generated.cases)
     assert len({case.prefix for case in generated.cases}) == 4
+    prior_hash = generated.cases[0].obs_sha256
+    replacement = generate_normal_holdout(
+        [1], arena_factory=FakeFactory(), prefix_length=12,
+        excluded_observations={prior_hash},
+    )
+    assert replacement.unique_start_observations == 1
+    assert replacement.cases[0].seed == 1
+    assert replacement.cases[0].obs_sha256 != prior_hash
+    assert replacement.candidates_tried == 2
     first = neutral_prefix(9, length=12)
     assert first == neutral_prefix(9, length=12)
     assert all(0 <= action < pc.N_ACTIONS for pair in first for action in pair)

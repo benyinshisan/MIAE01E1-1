@@ -30,6 +30,7 @@ def main():
         "target_epsilon": 0.05,
         "hard_case_selection": "first 24 legal unique cases with a left normal point against the frozen target and ball tracker",
         "hard_continuation_seed": 27001,
+        "exclude_observations_from_all_prior_splits": True,
     }
     protocol_path = args.out / "holdout-protocol.json"
     if protocol_path.exists() and json.loads(protocol_path.read_text()) != protocol:
@@ -39,14 +40,16 @@ def main():
     if any(case["split"] == "holdout" for case in cases):
         raise ValueError("source must contain only development and search cases")
     seen = {case["obs_sha256"] for case in cases}
-    normal = generate_normal_holdout(range(64000, 64100)).as_dict()
+    normal = generate_normal_holdout(range(64000, 64100), excluded_observations=seen).as_dict()
     for case in normal["cases"]:
         if case["obs_sha256"] in seen:
             raise ValueError(f"normal opening overlaps an existing scenario: {case['id']}")
         seen.add(case["obs_sha256"])
         case["failure"] = False
     policy = load_pong_policy(args.target, study["target_sha256"], epsilon=0.05, seed=27001)
-    candidates = generate_normal_holdout(range(67000, 67096), id_prefix="hard").as_dict()
+    candidates = generate_normal_holdout(
+        range(67000, 67096), id_prefix="hard", excluded_observations=seen
+    ).as_dict()
     hard = []
     trials = []
     for case in candidates["cases"]:
