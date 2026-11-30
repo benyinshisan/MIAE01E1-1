@@ -165,3 +165,31 @@ locally before any repository publication.
 Deliver a verified replay command, frozen manifests, raw trial records, search
 yield/diversity and cost plots, and held-out wins by seed. Reference the shared
 commit and weight hashes in each project. Keep weights outside Git.
+
+## 5. Reproducing the benchmark
+
+Run the tools from the repository root with the challenger environment active
+and the checkout on `PYTHONPATH`. Use a fresh output directory for each
+protocol. `tools/run_pong_search_blocks.py --smoke` uses separate calibration
+families. Omit `--smoke` to collect 256 development families and eight
+confirmation blocks of 128 scenarios, with 24 scheduled continuation trials
+per arm per block. Supply `--target` and `--out`. The runner saves each
+completed collection and confirmation block atomically. A new invocation with
+the same arguments and commit reuses completed blocks.
+
+The primary search metric is distinct observation hashes with a verified next
+point loss divided by scheduled trials. The comparison matches the number of
+trials and the per-trial frame cap, including the mutation arm's initial
+screening. Report the realized frame totals because point timing changes the
+cost of each trial. A separate experiment is needed to measure yield at the
+same realized frame count or end-to-end compute cost.
+
+After choosing the training budget, use `tools/prepare_pong_challenger_holdout.py`
+with `--scenarios`, `--target` and `--out`. It saves 100 outcome-blind normal
+openings and 24 difficult openings from a disjoint set of families. Its
+`training-manifest.json` carries the difficult openings for later diagnostics.
+Training samples the development split exclusively. Pass `normal-holdout.json`
+to `python -m miae01_dqn.pong_challenger evaluate --normal-holdout` and use
+`--verify-holdout` to verify difficult opening replays. Finally,
+`tools/summarize_pong_challenger.py` checks the saved models, matched budgets,
+paired openings and trial outcomes before computing the reported statistics.
