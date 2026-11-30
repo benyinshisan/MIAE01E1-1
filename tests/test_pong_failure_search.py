@@ -111,6 +111,13 @@ def test_validate_prefix_rejects_malformed_and_out_of_range():
         search.validate_prefix([[0, 1]], max_steps=0)
 
 
+def test_obs_sha256_is_uint8_bytes_only_for_shared_arena_compatibility():
+    stack = np.zeros(search.STACK_SHAPE, dtype=np.uint8)
+    stack[0, 10, 10] = 255
+    expected = hashlib.sha256(np.ascontiguousarray(stack, dtype=np.uint8).tobytes()).hexdigest()
+    assert search.obs_sha256(stack) == expected
+
+
 def test_manifest_enforces_grouped_split_and_observation_dedup():
     a = _case("famA:0", 10)
     b = _case("famA:1", 11)
@@ -262,6 +269,64 @@ def test_trial_label_uses_scoreboard_delta_not_raw_reward(
     assert result.frames == 8
 
 
+class _RecordingPolicy:
+    def __init__(self, seed: int):
+        self.rng = np.random.default_rng(seed)
+        self.actions: list[int] = []
+
+    def __call__(self, stack):
+        action = int(self.rng.integers(search.N_ACTIONS))
+        self.actions.append(action)
+        return action
+
+
+def test_continuation_seed_is_canonical_and_recorded():
+    first = search.continuation_seed(7, 30, [[0, 1], [2, 3]])
+    second = search.continuation_seed(7, 30, ((0, 1), (2, 3)))
+    assert first == second
+    assert first != search.continuation_seed(8, 30, [[0, 1], [2, 3]])
+    assert first != search.continuation_seed(7, 31, [[0, 1], [2, 3]])
+
+    result = search.run_trial(
+        factory_for({2: ("normal_point", (0, 1))}, max_frames=100),
+        _case("famR:0", 30, prefix=((0, 1), (2, 3))),
+        policy=lambda obs: 0,
+        opponent=lambda arena: 0,
+        protocol_seed=7,
+    )
+    assert result.continuation_seed == first
+    assert len(result.actual_obs_sha256) == 64
+    assert result.executed_prefix == ((0, 1), (2, 3))
+    assert result.stage == "collection"
+    assert result.ordinal == 0
+
+
+def test_target_epsilon_rng_is_per_case_and_arm_order_independent():
+    policy = _RecordingPolicy(seed=99)
+    original_state = copy_state(policy.rng)
+    case_a = _case("famR:1", 40)
+    case_b = _case("famR:2", 41)
+    factory = factory_for({2: ("normal_point", (0, 1))}, max_frames=100)
+
+    policy.actions.clear()
+    search.run_trial(factory, case_a, policy, lambda arena: 0, protocol_seed=7)
+    actions_a_first = list(policy.actions)
+
+    policy.actions.clear()
+    search.run_trial(factory, case_b, policy, lambda arena: 0, protocol_seed=7)
+
+    policy.actions.clear()
+    search.run_trial(factory, case_a, policy, lambda arena: 0, protocol_seed=7)
+    assert policy.actions == actions_a_first
+    assert copy_state(policy.rng) == original_state
+
+
+def copy_state(rng):
+    import copy
+
+    return copy.deepcopy(rng.bit_generator.state)
+
+
 def test_trial_scores_serve_penalty_separately_and_truncation_as_unlabeled():
     case = _case("famT:1", 31)
     truncated = search.run_trial(
@@ -342,6 +407,29 @@ def test_collection_uses_normal_point_labels_dedup_and_resume(tmp_path):
     assert not list(tmp_path.glob("*.tmp"))
 
 
+def test_collection_can_keep_search_cases_unlabeled(tmp_path):
+    families = search._default_families(2, 1)
+    assert {search.assign_split(f.family_id) for f in families} == {"development", "search"}
+    manifest, report = search.collect_manifest(
+        factory_for({2: ("normal_point", (0, 1))}, max_frames=100),
+        "e" * 64,
+        lambda obs: 0,
+        opponent=lambda arena: 0,
+        families=families,
+        variants_per_family=1,
+        prefix_max_steps=0,
+        max_attempts_per_variant=1,
+        max_frames=100,
+        seed=3,
+        label_splits=("development",),
+    )
+    assert report["labeled_cases"] == 1
+    assert report["unlabeled_search_cases"] == 1
+    assert report["outcomes"] == {"target_conceded": 1}
+    search_cases = [case for case in manifest["cases"] if case["split"] == "search"]
+    assert search_cases and all(case["failure"] is False for case in search_cases)
+
+
 def test_collection_excludes_unlabeled_outcomes_from_manifest(tmp_path):
     manifest, report = search.collect_manifest(
         factory_for({2: ("serve_penalty", (0, 1))}, max_frames=100),
@@ -377,6 +465,18 @@ def _search_cases():
     return development + search_pool
 
 
+def test_confirmation_pool_discards_search_prelabels_and_dedups_states():
+    unique = _case("searchA:0", 500, split="search", failure=True)
+    duplicate = _case("searchA:1", 500, split="search", failure=True)
+    duplicate["obs_sha256"] = unique["obs_sha256"]
+    development = _case("devA:0", 501, split="development", failure=True)
+    pool, report = search.build_confirmation_pool([unique, duplicate, development])
+    assert report == {"input_search_cases": 2, "duplicates": 1, "pool_cases": 1}
+    assert pool[0]["failure"] is False
+    assert pool[0]["unlabeled"] is True
+    assert pool[0]["id"] == "searchA:0"
+
+
 def test_search_arms_have_equal_real_trial_counts_and_cost():
     cases = _search_cases()
     results = search.run_search_comparison(
@@ -396,7 +496,34 @@ def test_search_arms_have_equal_real_trial_counts_and_cost():
         assert arm["labeled_trials"] == 2
         assert arm["cost"]["real_trials"] == 2
         assert arm["cost"]["proposal_cap"] == 8
+        if arm["arm"] == "failure_mutation":
+            assert arm["cost"]["rollout_frames"] == (
+                arm["cost"]["screening_rollout_frames"]
+                + arm["cost"]["mutation_rollout_frames"]
+            )
+        else:
+            assert arm["cost"]["screening_trials"] == 0
+            assert arm["cost"]["mutation_trials"] == 0
         assert arm["failure_fraction"]["denominator"] == 2
+    mutation = results["arms"]["failure_mutation"]["cost"]
+    assert mutation["screening_trials"] == 1
+    assert mutation["mutation_trials"] == 1
+    assert mutation["screening_trials"] + mutation["mutation_trials"] == 2
+    mutation_rows = results["arms"]["failure_mutation"]["trial_rows"]
+    assert [row["stage"] for row in mutation_rows] == ["screening", "mutation"]
+    assert [row["ordinal"] for row in mutation_rows] == [0, 1]
+    for arm in results["arms"].values():
+        for row in arm["trial_rows"]:
+            assert len(row["actual_obs_sha256"]) == 64
+            assert isinstance(row["executed_prefix"], list)
+            assert row["status"] if "status" in row else row["outcome"]
+        raw_failures = [
+            row for row in arm["trial_rows"] if row["outcome"] == "target_conceded"
+        ]
+        assert arm["distinct_failure_observations"] == len(
+            {row["actual_obs_sha256"] for row in raw_failures}
+        )
+    assert results["counts"]["confirmation_pool"]["pool_cases"] == 6
     assert results["final_evaluation_seeds"] == []
 
 
@@ -431,7 +558,12 @@ def test_mutation_preserves_parent_family_split_and_seed():
         np.array([[0.0], [1.0]]), np.array([0, 1]), epochs=20
     )
     proposals = search._propose_mutations(
-        pool, 4, model=model, rng=np.random.default_rng(0), proposal_cap=16
+        pool,
+        4,
+        model=model,
+        rng=np.random.default_rng(0),
+        proposal_cap=16,
+        seed_cases=pool,
     )
     assert len(proposals) == 4
     for proposal in proposals:
@@ -443,13 +575,17 @@ def test_mutation_preserves_parent_family_split_and_seed():
         assert proposal["family"] == parent["family"]
         assert proposal["seed"] == parent["seed"]
 
+    dev_seed = _case(
+        "devA:0", 402, split="development", failure=True, features=np.array([[1.0]])
+    )
     with pytest.raises(search.ManifestError, match="expected 'search'"):
         search._propose_mutations(
-            [_case("devA:0", 402, split="development", failure=True, features=np.array([[1.0]]))],
+            [dev_seed],
             1,
             model=model,
             rng=np.random.default_rng(0),
             proposal_cap=2,
+            seed_cases=[dev_seed],
         )
 
 

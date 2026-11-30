@@ -48,6 +48,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from contextlib import contextmanager
+import copy
 from dataclasses import dataclass, field
 import hashlib
 import inspect
@@ -154,12 +155,74 @@ def sha256_array(array: np.ndarray) -> str:
 
 
 def obs_sha256(obs: np.ndarray) -> str:
-    """Digest a pre-fork observation stack (shape must be the shared stack)."""
+    """Digest a pre-fork observation stack with the shared arena convention.
+
+    The shared arena and trainer hash the uint8 bytes only (no dtype/shape
+    prefix).  When ``miae01_dqn.pong_arena`` is present this delegates to its
+    ``observation_sha256`` so manifests are byte-compatible with training.  The
+    fallback is byte-for-byte identical and exists only for arena-free tests.
+    """
 
     array = np.asarray(obs)
     if array.shape != STACK_SHAPE:
         raise ValueError(f"expected observation stack {STACK_SHAPE}, got {array.shape}")
-    return sha256_array(array)
+    try:
+        from miae01_dqn.pong_arena import observation_sha256 as shared_sha256
+    except ImportError:
+        shared_sha256 = None
+    if shared_sha256 is not None:
+        return str(shared_sha256(array))
+    value = np.ascontiguousarray(array, dtype=np.uint8)
+    return hashlib.sha256(value.tobytes()).hexdigest()
+
+
+def continuation_seed(protocol_seed: int, env_seed: int, prefix: Any) -> int:
+    """Canonical per-case continuation RNG seed.
+
+    Keyed only by the protocol seed and the case's replay state
+    ``(env_seed, prefix)``.  It is therefore identical for collection and every
+    search arm, regardless of arm/order or prior target-policy draws.
+    """
+
+    payload = json.dumps(
+        {
+            "protocol_seed": int(protocol_seed),
+            "env_seed": int(env_seed),
+            "prefix": prefix_json(prefix),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    value = int.from_bytes(hashlib.sha256(payload.encode("utf-8")).digest()[:8], "big")
+    value %= 2**31 - 1
+    while is_excluded_seed(value):
+        value = (value + 1) % (2**31 - 1)
+    return value
+
+
+def _seed_policy_rng(policy: Any, seed: int) -> Any:
+    """Temporarily replace a policy's RNG state; return the original state.
+
+    Real ``PongPolicy`` objects expose ``.rng`` as a NumPy ``Generator``.  For
+    policies without that surface this is a no-op.
+    """
+
+    rng = getattr(policy, "rng", None)
+    bit_generator = getattr(rng, "bit_generator", None)
+    if bit_generator is None or not hasattr(bit_generator, "state"):
+        return None
+    original = copy.deepcopy(bit_generator.state)
+    rng.bit_generator.state = np.random.default_rng(int(seed)).bit_generator.state
+    return original
+
+
+def _restore_policy_rng(policy: Any, state: Any) -> None:
+    if state is None:
+        return
+    rng = getattr(policy, "rng", None)
+    bit_generator = getattr(rng, "bit_generator", None)
+    if bit_generator is not None:
+        bit_generator.state = state
 
 
 def _require_sha(value: Any, name: str) -> str:
@@ -680,6 +743,11 @@ class TrialResult:
     prefix_steps: int
     frames: int
     score: tuple[int, int]
+    continuation_seed: int = 0
+    actual_obs_sha256: str = ""
+    executed_prefix: tuple[tuple[int, int], ...] = ()
+    stage: str = "collection"
+    ordinal: int = 0
     event: str | None = None
     error: str | None = None
 
@@ -689,12 +757,19 @@ class TrialResult:
             "split": self.split,
             "seed": self.seed,
             "outcome": self.outcome,
+            "status": self.outcome,
             "failure": self.failure,
             "label": self.label,
             "steps": self.steps,
             "prefix_steps": self.prefix_steps,
             "frames": self.frames,
+            "actual_frames": self.frames,
             "score": list(self.score),
+            "continuation_seed": self.continuation_seed,
+            "actual_obs_sha256": self.actual_obs_sha256,
+            "executed_prefix": prefix_json(self.executed_prefix),
+            "stage": self.stage,
+            "ordinal": self.ordinal,
             "event": self.event,
             "error": self.error,
         }
@@ -717,7 +792,7 @@ def _trial(case: Mapping[str, Any], outcome: str, label: bool | None, *, steps: 
     )
 
 
-def run_trial(
+def _run_trial_body(
     arena_factory: Callable[..., Any],
     case: Case | Mapping[str, Any],
     policy: Callable[[np.ndarray], int],
@@ -742,15 +817,24 @@ def run_trial(
     prefix_steps = len(prefix)
     # The reset stages the prefix internally, so begin with its nominal cost.
     frames = prefix_steps * FRAME_REPEAT
+    actual_obs = [""]
+
+    def _finish(*args: Any, **kwargs: Any) -> TrialResult:
+        result = _trial(*args, **kwargs)
+        result.actual_obs_sha256 = actual_obs[0]
+        result.executed_prefix = tuple(prefix)
+        return result
+
     arena: Any = None
     try:
         arena = _open_arena(arena_factory, max_frames)
         obs = np.asarray(arena.reset(int(raw["seed"]), prefix=tuple(prefix)))
+        actual_obs[0] = obs_sha256(obs)
         expected = raw.get("obs_sha256")
         if isinstance(expected, str) and len(expected) == 64:
-            actual = obs_sha256(obs)
+            actual = actual_obs[0]
             if actual != expected.lower():
-                return _trial(
+                return _finish(
                     raw, "replay_mismatch", None,
                     steps=0, prefix_steps=prefix_steps, frames=frames,
                     error=f"expected {expected}, got {actual}",
@@ -763,7 +847,7 @@ def run_trial(
             right_action = int(policy(obs))
             left_action = int(opponent(arena))
             if not 0 <= right_action < N_ACTIONS or not 0 <= left_action < N_ACTIONS:
-                return _trial(
+                return _finish(
                     raw, "invalid_action", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=previous, error=f"right={right_action}, left={left_action}",
@@ -778,7 +862,7 @@ def run_trial(
                 frames += FRAME_REPEAT
             score = _score(info, context="continuation")
             if score[0] < previous[0] or score[1] < previous[1]:
-                return _trial(
+                return _finish(
                     raw, "scoreboard_integrity", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score, error=f"score decreased from {previous}",
@@ -786,90 +870,137 @@ def run_trial(
             right_delta = score[0] - previous[0]
             left_delta = score[1] - previous[1]
             if right_delta > 1 or left_delta > 1:
-                return _trial(
+                return _finish(
                     raw, "scoreboard_integrity", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score, error=f"score jumped by {(right_delta, left_delta)}",
                 )
             event = info.get("event")
             if event is not None and event not in ("normal_point", "serve_penalty", "ambiguous"):
-                return _trial(
+                return _finish(
                     raw, "unknown_event", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score, event=str(event),
                 )
             if event == "normal_point":
                 if right_delta == 0 and left_delta == 1:
-                    return _trial(
+                    return _finish(
                         raw, "target_conceded", True,
                         steps=steps, prefix_steps=prefix_steps, frames=frames,
                         score=score, event=event,
                     )
                 if right_delta == 1 and left_delta == 0:
-                    return _trial(
+                    return _finish(
                         raw, "target_scored", False,
                         steps=steps, prefix_steps=prefix_steps, frames=frames,
                         score=score, event=event,
                     )
-                return _trial(
+                return _finish(
                     raw, "ambiguous_normal_point", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score, event=event,
                     error=f"score delta {(right_delta, left_delta)}",
                 )
             if event == "serve_penalty":
-                return _trial(
+                return _finish(
                     raw, "serve_penalty", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score, event=event,
                 )
             if event == "ambiguous":
-                return _trial(
+                return _finish(
                     raw, "ambiguous", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score, event=event,
                 )
             if right_delta or left_delta:
-                return _trial(
+                return _finish(
                     raw, "scoreboard_integrity", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score, error="score changed without a normal_point event",
                 )
             if terminated:
-                return _trial(
+                return _finish(
                     raw, "terminated", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score,
                 )
             if truncated:
-                return _trial(
+                return _finish(
                     raw, "truncated", None,
                     steps=steps, prefix_steps=prefix_steps, frames=frames,
                     score=score,
                 )
             previous = score
-        return _trial(
+        return _finish(
             raw, "step_cap", None,
             steps=steps, prefix_steps=prefix_steps, frames=frames,
             score=previous,
         )
     except PrefixError as exc:
-        return _trial(
+        return _finish(
             raw, "invalid_prefix", None,
             steps=0, prefix_steps=prefix_steps, frames=frames, error=str(exc),
         )
     except ArenaIntegrityError as exc:
-        return _trial(
+        return _finish(
             raw, "arena_integrity", None,
             steps=0, prefix_steps=prefix_steps, frames=frames, error=str(exc),
         )
     except Exception as exc:  # arena failures are recorded, never counted as labels
-        return _trial(
+        return _finish(
             raw, "arena_error", None,
             steps=0, prefix_steps=prefix_steps, frames=frames, error=f"{type(exc).__name__}: {exc}",
         )
     finally:
         _close(arena)
+
+
+def run_trial(
+    arena_factory: Callable[..., Any],
+    case: Case | Mapping[str, Any],
+    policy: Callable[[np.ndarray], int],
+    opponent: Callable[[Any], int] | None = None,
+    *,
+    max_frames: int = DEFAULT_MAX_FRAMES,
+    protocol_seed: int = 0,
+    continuation_seed_override: int | None = None,
+    stage: str = "collection",
+    ordinal: int = 0,
+) -> TrialResult:
+    """Run one trial with a canonical per-case target epsilon RNG.
+
+    The shared real ``PongPolicy.rng`` is temporarily replaced with a generator
+    derived from ``(protocol_seed, env_seed, prefix)`` and restored afterwards.
+    Collection and search therefore match for the same selected case even when
+    other trials or arms ran first.
+    """
+
+    if isinstance(case, Case):
+        raw = case.as_case_dict()
+    else:
+        raw = dict(case)
+    prefix = validate_prefix(raw.get("prefix", ()))
+    seed = (
+        int(continuation_seed_override)
+        if continuation_seed_override is not None
+        else continuation_seed(protocol_seed, int(raw["seed"]), prefix)
+    )
+    original = _seed_policy_rng(policy, seed)
+    try:
+        result = _run_trial_body(
+            arena_factory,
+            case,
+            policy,
+            opponent,
+            max_frames=max_frames,
+        )
+    finally:
+        _restore_policy_rng(policy, original)
+    result.continuation_seed = int(seed)
+    result.stage = str(stage)
+    result.ordinal = int(ordinal)
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -1169,6 +1300,8 @@ def collect_manifest(
     checkpoint_path: str | Path | None = None,
     resume: bool = False,
     protocol: Mapping[str, Any] | None = None,
+    label_splits: Sequence[str] = SPLITS,
+    protocol_seed: int | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Generate legal 0:0 prefixes, trial-label them and build a manifest.
 
@@ -1187,6 +1320,11 @@ def collect_manifest(
     opponent = opponent or ball_tracker
     if variants_per_family < 1:
         raise ValueError("variants_per_family must be positive")
+    label_splits = tuple(label_splits)
+    unknown_splits = set(label_splits) - set(SPLITS)
+    if unknown_splits:
+        raise ValueError(f"unknown label splits: {sorted(unknown_splits)}")
+    continuation_protocol_seed = int(seed if protocol_seed is None else protocol_seed)
     normalised_families: list[OpeningFamily] = []
     for family in families:
         if isinstance(family, OpeningFamily):
@@ -1242,6 +1380,9 @@ def collect_manifest(
         "included": 0,
         "resumed_cases": resumed_cases,
         "new_cases": 0,
+        "labeled_cases": 0,
+        "unlabeled_search_cases": 0,
+        "label_splits": list(label_splits),
         "checkpoint_resumable": bool(resume and checkpoint_path is not None),
         "splits": resumed_splits,
         "outcomes": {},
@@ -1290,24 +1431,35 @@ def collect_manifest(
                 "obs_sha256": digest,
                 "family": family.family_id,
             }
-            trial = run_trial(
-                arena_factory,
-                candidate,
-                policy,
-                opponent,
-                max_frames=max_frames,
-            )
-            trials.append(trial)
-            if trial.label is None:
-                report["unlabeled"] += 1
-                continue
+            if split in label_splits:
+                trial = run_trial(
+                    arena_factory,
+                    candidate,
+                    policy,
+                    opponent,
+                    max_frames=max_frames,
+                    protocol_seed=continuation_protocol_seed,
+                    stage="collection",
+                    ordinal=len(trials),
+                )
+                trials.append(trial)
+                if trial.label is None:
+                    report["unlabeled"] += 1
+                    continue
+                failure = trial.label
+                report["labeled_cases"] += 1
+            else:
+                # Legal confirmation case without a real continuation label.
+                # The schema has a boolean field; search discards it explicitly.
+                failure = False
+                report["unlabeled_search_cases"] += 1
             seen_observations[digest] = case_id
             case = Case(
                 id=case_id,
                 split=split,
                 seed=variant_seed,
                 prefix=tuple(prefix),
-                failure=trial.label,
+                failure=failure,
                 obs_sha256=digest,
                 family=family.family_id,
             )
@@ -1321,6 +1473,7 @@ def collect_manifest(
             used_seeds.add(variant_seed)
 
     report["outcomes"] = _outcome_counts(trials)
+    report["trial_rows"] = [trial.as_dict() for trial in trials]
     report["splits"] = dict(sorted(report["splits"].items()))
     if resume and checkpoint_path is not None and Path(checkpoint_path).exists():
         manifest = read_manifest(checkpoint_path)
@@ -1345,7 +1498,15 @@ class ArmResult:
 
     def summary(self) -> dict[str, Any]:
         labels = [trial for trial in self.trials if trial.label is not None]
-        failures = sum(1 for trial in labels if trial.label is True)
+        failure_trials = [trial for trial in labels if trial.label is True]
+        failures = len(failure_trials)
+        distinct_failures = sorted(
+            {
+                trial.actual_obs_sha256
+                for trial in failure_trials
+                if trial.actual_obs_sha256
+            }
+        )
         outcomes = _outcome_counts(self.trials)
         return {
             "arm": self.arm,
@@ -1353,6 +1514,8 @@ class ArmResult:
             "labeled_trials": len(labels),
             "normal_point_failures": failures,
             "normal_point_non_failures": len(labels) - failures,
+            "distinct_failure_observations": len(distinct_failures),
+            "distinct_failure_obs_sha256": distinct_failures,
             "unlabeled_outcomes": {k: v for k, v in outcomes.items() if k not in {
                 "target_conceded", "target_scored"
             }},
@@ -1362,6 +1525,7 @@ class ArmResult:
                 "denominator": len(self.trials),
                 "note": "all scheduled trials, including invalid and unlabeled, are in the denominator",
             },
+            "trial_rows": [trial.as_dict() for trial in self.trials],
             "cost": dict(self.cost),
         }
 
@@ -1451,15 +1615,17 @@ def _propose_mutations_with_attempts(
     model: LogisticClassifier,
     rng: np.random.Generator,
     proposal_cap: int,
+    seed_cases: Sequence[Mapping[str, Any]] | None = None,
     max_steps: int = 8,
 ) -> tuple[list[dict[str, Any]], int]:
     """Failure-seeded local mutations, padded only if legal proposals run out.
 
-    Seeds are pool cases already labeled as normal-point failures.  If the pool
-    has none, the highest-surrogate-risk cases seed the mutation instead; the
-    report still exposes the arm identity and the trial counts.
+    ``seed_cases`` must come from counted early search trials (or another
+    explicitly declared source).  Manifest ``failure`` fields are never read
+    here, so prelabels cannot leak into proposal selection.  If no seed cases
+    are supplied, the highest-surrogate-risk cases seed the mutation instead.
     """
-    failures = [case for case in pool if bool(case.get("failure"))]
+    failures = [dict(case) for case in (seed_cases or ())]
     if not failures:
         failures = _propose_top_k(pool, min(len(pool), max(1, k // 2)), model)
     proposals: list[dict[str, Any]] = []
@@ -1531,6 +1697,7 @@ def _propose_mutations(
     model: LogisticClassifier,
     rng: np.random.Generator,
     proposal_cap: int,
+    seed_cases: Sequence[Mapping[str, Any]] | None = None,
     max_steps: int = 8,
 ) -> list[dict[str, Any]]:
     """Public proposal helper retained for tests and dependency injection."""
@@ -1541,9 +1708,50 @@ def _propose_mutations(
         model=model,
         rng=rng,
         proposal_cap=proposal_cap,
+        seed_cases=seed_cases,
         max_steps=max_steps,
     )
     return proposals
+
+
+def build_confirmation_pool(
+    cases: Sequence[Case | Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Build the unlabeled, deduplicated search confirmation pool.
+
+    Search cases are separated from development labels.  Any ``failure`` value
+    present in a search manifest entry is deliberately discarded: it is a
+    collection placeholder, not a label available to arm selection.  Cases are
+    deduplicated by pre-fork observation digest; duplicate ids are an error.
+    """
+
+    pool: list[dict[str, Any]] = []
+    seen_observations: set[str] = set()
+    seen_ids: set[str] = set()
+    report = {"input_search_cases": 0, "duplicates": 0, "pool_cases": 0}
+    for raw in cases:
+        case = _case_dict(raw)
+        if case.get("split") != "search":
+            continue
+        report["input_search_cases"] += 1
+        case_id = str(case.get("id", ""))
+        if not case_id or case_id in seen_ids:
+            raise ManifestError(f"duplicate search case id in confirmation pool: {case_id!r}")
+        validate_prefix(case.get("prefix", ()))
+        digest = case.get("obs_sha256")
+        if not isinstance(digest, str) or len(digest) != 64:
+            raise ManifestError(f"search case {case_id}: obs_sha256 is required")
+        if digest in seen_observations:
+            report["duplicates"] += 1
+            continue
+        seen_observations.add(digest)
+        seen_ids.add(case_id)
+        cleaned = dict(case)
+        cleaned["failure"] = False  # placeholder only; never an arm input
+        cleaned["unlabeled"] = True
+        pool.append(cleaned)
+    report["pool_cases"] = len(pool)
+    return pool, report
 
 
 def run_arm(
@@ -1558,6 +1766,7 @@ def run_arm(
     seed: int = 0,
     proposal_cap: int | None = None,
     max_frames: int = DEFAULT_MAX_FRAMES,
+    protocol_seed: int | None = None,
 ) -> ArmResult:
     """Run one search arm with exactly ``k`` real continuation trials."""
 
@@ -1570,36 +1779,95 @@ def run_arm(
         if "features" not in case or case["features"] is None:
             normalised[index] = _ensure_features(case, arena_factory, max_frames)
     rng = np.random.default_rng(int(seed))
+    continuation_protocol_seed = int(seed if protocol_seed is None else protocol_seed)
     cap = int(proposal_cap if proposal_cap is not None else k * 4)
+    screening_cases: list[dict[str, Any]] = []
+    mutation_cases: list[dict[str, Any]] = []
+    screening_trials: list[TrialResult] = []
+    mutation_trials: list[TrialResult] = []
     if arm == "uniform":
         proposals = _propose_uniform(normalised, k, rng)
         attempts = k
+        trials = [
+            run_trial(
+                arena_factory, case, policy, opponent,
+                max_frames=max_frames, protocol_seed=continuation_protocol_seed,
+                stage="selection", ordinal=ordinal,
+            )
+            for ordinal, case in enumerate(proposals)
+        ]
     elif arm == "top_k":
         proposals = _propose_top_k(normalised, k, model)
         attempts = k
+        trials = [
+            run_trial(
+                arena_factory, case, policy, opponent,
+                max_frames=max_frames, protocol_seed=continuation_protocol_seed,
+                stage="selection", ordinal=ordinal,
+            )
+            for ordinal, case in enumerate(proposals)
+        ]
     elif arm == "failure_mutation":
-        proposals, attempts = _propose_mutations_with_attempts(
-            normalised,
-            k,
-            model=model,
-            rng=rng,
-            proposal_cap=cap,
-        )
+        # Counted early search trials are the only source of mutation seeds.
+        # Manifest failure flags are never consulted.  The screening trials are
+        # part of K, so every arm still receives exactly K real trials.
+        screening_k = max(1, k // 3) if k > 1 else 1
+        screening_cases = _propose_uniform(normalised, screening_k, rng)
+        screening_trials = [
+            run_trial(
+                arena_factory, case, policy, opponent,
+                max_frames=max_frames, protocol_seed=continuation_protocol_seed,
+                stage="screening", ordinal=ordinal,
+            )
+            for ordinal, case in enumerate(screening_cases)
+        ]
+        failed_seeds = [
+            case
+            for case, trial in zip(screening_cases, screening_trials)
+            if trial.label is True
+        ]
+        remaining = k - screening_k
+        if remaining > 0:
+            mutation_cases, mutation_attempts = _propose_mutations_with_attempts(
+                normalised,
+                remaining,
+                model=model,
+                rng=rng,
+                proposal_cap=cap,
+                seed_cases=failed_seeds,
+            )
+            mutation_trials = [
+                run_trial(
+                    arena_factory, case, policy, opponent,
+                    max_frames=max_frames, protocol_seed=continuation_protocol_seed,
+                    stage="mutation", ordinal=screening_k + ordinal,
+                )
+                for ordinal, case in enumerate(mutation_cases)
+            ]
+        else:
+            mutation_attempts = 0
+        proposals = screening_cases + mutation_cases
+        attempts = screening_k + mutation_attempts
+        trials = screening_trials + mutation_trials
     else:
         raise ValueError(f"unknown arm: {arm}")
 
-    trials = [
-        run_trial(arena_factory, case, policy, opponent, max_frames=max_frames)
-        for case in proposals
-    ]
+    all_cases = proposals
     cost = {
         "proposal_cap": cap,
         "proposal_attempts": attempts,
-        "proposed": len(proposals),
+        "proposed": len(all_cases),
         "real_trials": len(trials),
-        "prefix_steps": sum(len(validate_prefix(case.get("prefix", ()))) for case in proposals),
+        "selection_trials": 0 if arm == "failure_mutation" else len(trials),
+        "screening_trials": len(screening_trials),
+        "screening_rollout_steps": sum(trial.steps for trial in screening_trials),
+        "screening_rollout_frames": sum(trial.frames for trial in screening_trials),
+        "mutation_trials": len(mutation_trials),
+        "mutation_rollout_steps": sum(trial.steps for trial in mutation_trials),
+        "mutation_rollout_frames": sum(trial.frames for trial in mutation_trials),
+        "prefix_steps": sum(len(validate_prefix(case.get("prefix", ()))) for case in all_cases),
         "prefix_frames": sum(
-            len(validate_prefix(case.get("prefix", ()))) * FRAME_REPEAT for case in proposals
+            len(validate_prefix(case.get("prefix", ()))) * FRAME_REPEAT for case in all_cases
         ),
         "rollout_steps": sum(trial.steps for trial in trials),
         "rollout_frames": sum(trial.frames for trial in trials),
@@ -1621,18 +1889,22 @@ def run_search_comparison(
     classifier_epochs: int = 300,
     final_evaluation_seed_count: int = 0,
     protocol: Mapping[str, Any] | None = None,
+    protocol_seed: int | None = None,
 ) -> dict[str, Any]:
     """Fit on development cases, then compare three equal-K search arms.
 
-    Search outcomes are used by the mutation arm to seed local variations;
-    holdout outcomes are never read here.  Final evaluation seeds are returned
+    Search manifest entries are treated as an unlabeled, deduplicated legal
+    confirmation pool.  Their stored ``failure`` field is ignored.  The
+    mutation arm seeds only from counted early search trials inside the arm, or
+    from the surrogate ranking when those screening trials find no failure.
+    Holdout outcomes are never read here.  Final evaluation seeds are returned
     separately and are disjoint from every manifest replay seed.  This function
     never launches a held-out match.
     """
 
     normalised = [_case_dict(case) for case in cases]
     development = [case for case in normalised if case.get("split") == "development"]
-    search_pool = [case for case in normalised if case.get("split") == "search"]
+    search_pool, pool_report = build_confirmation_pool(normalised)
     if not development:
         raise ValueError("at least one development case is required")
     if len(search_pool) < k:
@@ -1663,6 +1935,7 @@ def run_search_comparison(
             seed=_derived_int(seed, f"arm:{arm}:{index}"),
             proposal_cap=proposal_cap,
             max_frames=max_frames,
+            protocol_seed=seed if protocol_seed is None else protocol_seed,
         )
 
     used_seeds = [int(case["seed"]) for case in normalised]
@@ -1676,6 +1949,7 @@ def run_search_comparison(
             "development_non_failures": int(len(labels) - labels.sum()),
             "k_real_trials_per_arm": int(k),
             "proposal_cap": int(proposal_cap if proposal_cap is not None else k * 4),
+            "confirmation_pool": pool_report,
         },
         "classifier": calibration,
         "arms": {name: result.summary() for name, result in arms.items()},
@@ -1688,8 +1962,10 @@ def run_search_comparison(
             for family in sorted({case_family(str(case["id"])) for case in normalised})
         },
         "note": (
-            "Counts only. Failure fractions use all scheduled trials in the "
-            "denominator; no win-rate or scientific claim is made here."
+            "Counts only. Search prelabels are discarded; failure fractions use "
+            "all scheduled trials in the denominator; screening, mutation, "
+            "proposal, prefix and rollout costs are reported separately; no "
+            "win-rate or scientific claim is made here."
         ),
     }
 
@@ -1786,6 +2062,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--resume",
         action="store_true",
         help="resume collection from --manifest, appending completed cases under a lock",
+    )
+    parser.add_argument(
+        "--unlabeled-search",
+        action="store_true",
+        help="record legal search/confirmation cases without running their continuation trials",
     )
     return parser
 
@@ -1911,6 +2192,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "max_frames": int(args.max_frames),
         "arena_module": args.arena_module,
         "calibration_seed_range": list(CALIBRATION_SEED_RANGE),
+        "continuation_rng": "per-case seed(protocol_seed, env_seed, canonical prefix)",
+        "target_epsilon_rng_reset_per_trial": True,
     }
     if args.mode == "collect":
         if args.families is not None:
@@ -1937,6 +2220,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             checkpoint_path=args.manifest if args.resume else None,
             resume=bool(args.resume),
             protocol=protocol,
+            label_splits=("development",) if args.unlabeled_search else SPLITS,
+            protocol_seed=args.seed,
         )
         if not args.resume:
             write_manifest(args.manifest, manifest)
@@ -1960,6 +2245,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         classifier_epochs=plan["classifier_epochs"],
         final_evaluation_seed_count=plan["final_evaluation_seeds"],
         protocol=protocol,
+        protocol_seed=args.seed,
     )
     atomic_write_json(args.output, results)
     print(json.dumps(results, indent=2, sort_keys=True))
