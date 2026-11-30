@@ -24,7 +24,8 @@ references the same protocol and result artifacts.
   Discover the ROM with `importlib.resources.files("ale_py").joinpath("roms")`.
   Verify the ROM hash before creating the simulator.
 - WSL probe: raw RGB `(210, 160, 3)` for each player, minimal action mapping
-  `[0, 1, 3, 4, 11, 12]` in ALE action codes, `first_0` moves the right paddle,
+  `[0, 1, 3, 4, 11, 12]` in ALE action codes for both this environment and the
+  original single-player environment, `first_0` moves the right paddle,
   and `second_0` moves the left. Action indices 2 and 3 move either paddle up
   and down respectively. Seed 12345 and a fixed joint prefix reproduced all
   observations, rewards and end flags over 112 parallel steps. Changing either
@@ -36,7 +37,10 @@ references the same protocol and result artifacts.
 - Keep the target on the right. Repeat the joint action four emulator steps
   at most, max-pool the last two actual RGB frames, area-resize to 84 × 84,
   then convert RGB to grayscale and stack four frames. Preserve chronological
-  reset and frame-stack semantics. Compare network outputs from the new
+  reset and frame-stack semantics, including repeating the initial processed
+  frame four times. Record the actual dual-player opening steps and account for
+  differences from single-player seeded NOOPs, FIRE and action 2. Verify one
+  parallel step advances one emulator frame. Compare network outputs from the new
   preprocessing and the existing one given identical raw input. Verify all six
   actions, including FIRE combinations, and never infer which side scores from
   the agent ID alone. Freeze target weights, a fixed epsilon policy (proposed
