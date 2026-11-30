@@ -5,9 +5,10 @@ import json
 from pathlib import Path
 
 import numpy as np
+import torch
 
-from miae01_dqn.pong_arena import EXPECTED_ACTION_MAPPING, PongArena, ball_tracker
-from miae01_dqn.pong_challenger import load_holdout_cases
+from miae01_dqn.pong_arena import EXPECTED_ACTION_MAPPING, PongArena, ball_tracker, load_pong_policy
+from miae01_dqn.pong_challenger import load_holdout_cases, stack_sha256
 from miae01_dqn.pong_failure_search import atomic_write_json, sha256_file
 
 
@@ -21,9 +22,15 @@ def replay(out, split, config):
     meta = read(path.with_suffix(".json"))
     if meta["npz_sha256"] != sha256_file(path):
         raise ValueError(f"dataset checksum differs for {split}")
+    if meta["openings"]["sha256"] != sha256_file(openings):
+        raise ValueError(f"opening manifest checksum differs for {split}")
+    if meta["target"]["sha256"] != config["target_sha256"]:
+        raise ValueError(f"target checkpoint checksum differs for {split}")
+    target = load_pong_policy(meta["target"]["path"], config["target_sha256"],
+                              epsilon=config["target_epsilon"])
     cases = load_holdout_cases(openings)
     fields = ("observations", "case_indices", "actions", "right_actions", "opening_seeds",
-              "decision_indices", "frames", "phases", "behavior_actions")
+              "decision_indices", "frames", "phases", "behavior_actions", "target_seeds")
     with np.load(path, allow_pickle=False) as data:
         arrays = {field: data[field] for field in fields}
     observations = arrays["observations"]
@@ -35,10 +42,16 @@ def replay(out, split, config):
         raise ValueError(f"some opening families are missing for {split}")
     for index, case in enumerate(cases):
         rows = np.flatnonzero(identifiers == index)
+        seed = meta["per_case"][index]["target_policy_seed"]
+        if not np.all(arrays["target_seeds"][rows] == seed):
+            raise ValueError(f"target policy seed differs for {case.id}")
+        target.rng = np.random.default_rng(seed)
         with PongArena(max_frames=config["max_match_frames"]) as arena:
             if arena.action_mapping != EXPECTED_ACTION_MAPPING:
                 raise ValueError("Pong action mapping differs")
             other = arena.reset(case.seed, case.prefix_list())
+            if stack_sha256(other) != case.obs_sha256:
+                raise ValueError(f"starting observation differs for {case.id}")
             for step, row in enumerate(rows):
                 ram = arena.ram
                 phase = 0 if ram[0x0C] & 0xF0 else 1 if ram[0x12] == 0 else 2
@@ -49,7 +62,7 @@ def replay(out, split, config):
                         or arrays["decision_indices"][row] != step
                         or arrays["frames"][row] != arena.frames
                         or arrays["phases"][row] != phase
-                        or not 0 <= right < len(EXPECTED_ACTION_MAPPING)
+                        or right != target(other)
                         or action != ball_tracker(arena)
                         or action != arrays["behavior_actions"][row]):
                     raise ValueError(f"{split} replay mismatch at {case.id} decision {step}")
@@ -63,6 +76,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
+    torch.set_num_threads(1)
     out = args.directory
     config = read(out / "protocol.json")
     probe = read(out / "phase-probe.json")
