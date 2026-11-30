@@ -14,7 +14,6 @@ from miae01_dqn.pong_failure_search import (
     OpeningFamily,
     assign_split,
     atomic_write_json,
-    case_family,
     collect_manifest,
     make_manifest,
     read_manifest,
@@ -28,6 +27,7 @@ SEED = 27001
 EPSILON = 0.05
 DEVELOPMENT_START = 62000
 CONFIRMATION_START = 66000
+RESERVE_START = 66600
 FAMILIES_PER_BLOCK = 32
 VARIANTS_PER_FAMILY = 4
 BLOCKS = 8
@@ -62,12 +62,17 @@ def collect(output, policy, families, variants, name):
             protocol={"stage": name, "base_prefix_decisions": 12, "variants": variants},
         )
         atomic_write_json(report_file, {"manifest": manifest, "report": report})
+    if (manifest["target_sha256"] != TARGET_SHA or report["families"] != len(families)
+            or report["variants_per_family"] != variants
+            or {case["id"].split(":", 1)[0] for case in manifest["cases"]}
+            - {entry.family_id for entry in families}):
+        raise ValueError(f"saved collection does not match its families: {report_file}")
     if INTEGRITY_FAILURES.intersection(report["outcomes"]):
         raise RuntimeError(f"{name}: simulator integrity failure, see {report_file}")
     return manifest
 
 
-def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
+def benchmark(output: Path, policy, block_count: int, smoke: bool, collections: Path) -> None:
     started = time.monotonic()
     families_per_block = 4 if smoke else FAMILIES_PER_BLOCK
     development_count = 16 if smoke else 256
@@ -83,6 +88,8 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
         "protocol_seed": SEED, "smoke": smoke, "blocks": block_count,
         "development_family_range": [development_range.start, development_range.stop - 1],
         "search_family_range": [search_range.start, search_range.stop - 1],
+        "reserve_family_policy": "ascending four families per block, only for observation collisions",
+        "reserve_family_start": RESERVE_START if not smoke else 68200,
         "trials_per_arm_block": trials, "pool_per_block": proposals,
         "matched_frame_budget_per_block": None if smoke else FRAME_BUDGET,
         "holdout_reserved": [64000, 64099],
@@ -96,19 +103,57 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
 
     dev_families = [family(seed, "development") for seed in development_range]
     search_families = [family(seed, "search") for seed in search_range]
-    development = collect(output, policy, dev_families, 1, "development")["cases"]
+    development = collect(collections, policy, dev_families, 1, "development")["cases"]
     positives = sum(case["failure"] for case in development)
     if len(development) != development_count or not 0 < positives < len(development):
         raise RuntimeError(f"unexpected development labels: {positives}/{len(development)}")
     print(f"Development cases {len(development)}, failures {positives}", flush=True)
 
-    confirmation = []
+    base_blocks = []
     for index in range(block_count):
         start = index * families_per_block
         families = search_families[start:start + families_per_block]
-        block_cases = collect(output, policy, families, VARIANTS_PER_FAMILY,
+        block_cases = collect(collections, policy, families, VARIANTS_PER_FAMILY,
                               f"confirmation-{index + 1:02}")["cases"]
-        confirmation.extend(block_cases)
+        if len(block_cases) != proposals:
+            raise RuntimeError(f"block {index + 1}: {len(block_cases)}/{proposals} initial cases")
+        base_blocks.append(block_cases)
+
+    seen = {case["obs_sha256"]: case["id"] for case in development}
+    blocks = []
+    duplicates = []
+    for index, candidates in enumerate(base_blocks):
+        pool = []
+        for case in candidates:
+            digest = case["obs_sha256"]
+            if digest in seen:
+                duplicates.append({"block": index + 1, "rejected": case["id"], "first": seen[digest]})
+                continue
+            seen[digest] = case["id"]
+            pool.append(case)
+        blocks.append(pool)
+
+    replacements = []
+    for index, pool in enumerate(blocks):
+        if len(pool) == proposals:
+            continue
+        start = protocol["reserve_family_start"] + index * 4
+        families = [family(seed, "search") for seed in range(start, start + 4)]
+        candidates = collect(output, policy, families, VARIANTS_PER_FAMILY,
+                             f"reserve-{index + 1:02}")["cases"]
+        for case in candidates:
+            digest = case["obs_sha256"]
+            if digest in seen:
+                continue
+            seen[digest] = case["id"]
+            replacements.append({"block": index + 1, "accepted": case["id"]})
+            pool.append(case)
+            if len(pool) == proposals:
+                break
+        if len(pool) != proposals:
+            raise RuntimeError(f"block {index + 1}: insufficient unique reserve openings")
+    atomic_write_json(output / "deduplication.json", {"duplicates": duplicates, "replacements": replacements})
+    confirmation = [case for pool in blocks for case in pool]
     manifest_file = output / "scenarios.json"
     manifest = make_manifest(TARGET_SHA, development + confirmation)
     if manifest_file.exists() and read_manifest(manifest_file) != manifest:
@@ -116,13 +161,8 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool) -> None:
     atomic_write_json(manifest_file, manifest)
     manifest_digest = sha256_file(manifest_file)
     reports = []
-    for index in range(block_count):
+    for index, pool in enumerate(blocks):
         path = output / f"block-{index + 1:02}.json"
-        start = index * families_per_block
-        family_ids = {entry.family_id for entry in search_families[start:start + families_per_block]}
-        pool = [case for case in manifest["cases"] if case_family(case["id"]) in family_ids]
-        if len(pool) != proposals:
-            raise RuntimeError(f"block {index + 1}: {len(pool)}/{proposals} legal unique cases")
         block_protocol = {"block": index + 1, "seed": SEED + index,
                           "manifest_sha256": manifest_digest}
         if path.exists():
@@ -201,12 +241,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--collections", type=Path, help="reuse pre-outcome collections from a previous run")
     parser.add_argument("--smoke", action="store_true", help="use one small block and separate seeds")
     args = parser.parse_args()
     torch.set_num_threads(1)
     args.out.mkdir(parents=True, exist_ok=True)
     policy = load_pong_policy(args.target, TARGET_SHA, epsilon=EPSILON, seed=SEED)
-    benchmark(args.out, policy, 1 if args.smoke else BLOCKS, args.smoke)
+    benchmark(args.out, policy, 1 if args.smoke else BLOCKS, args.smoke, args.collections or args.out)
 
 
 if __name__ == "__main__":
