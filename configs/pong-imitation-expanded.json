@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "purpose": "One development-only successor after the first 14-of-20 blind pilot missed its 15-win threshold. Reuse pixel geometry and train with broader trajectory coverage.",
+  "new_teacher_opening_seeds_inclusive": [70600, 70629],
+  "new_teacher_decisions": 60000,
+  "original_teacher_decisions": 20000,
+  "per_new_opening_decision_cap": 2000,
+  "new_teacher_rng_seed": 29106,
+  "training_seed": 29102,
+  "epochs": 12,
+  "batch_size": 128,
+  "architecture": "pixel-geometry",
+  "minimum_development_action_accuracy": 0.95,
+  "minimum_development_wins_out_of_20": 16,
+  "maximum_development_timeouts": 1,
+  "successor_pilot_opening_seeds_inclusive": [70800, 70819],
+  "rule": "Train one fixed student from scratch on combined teacher trajectories. If the development gate passes, commit to the same absolute and teacher-relative thresholds and evaluate that student once on the successor pilot. Keep the existing 100 formal openings sealed until a pilot passes."
+}
