@@ -6,6 +6,7 @@
   "target_epsilon": 0.05,
   "opening_seed_ranges_inclusive": {
     "calibration_excluded": [61000, 61063],
+    "baseline_probe_excluded": [61100, 61102],
     "development": [62000, 62255],
     "search": [63000, 63255],
     "reserved_formal_holdout": [64000, 64099],

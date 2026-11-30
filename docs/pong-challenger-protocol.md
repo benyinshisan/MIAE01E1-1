@@ -55,6 +55,12 @@ references the same protocol and result artifacts.
   target against a frozen random policy and a ball-tracking interception
   heuristic. Proceed only after both can serve and real points are distinguishable
   from timer penalties. Inspect target vs opponent rallies before scaling.
+- Independent provisional CPU check on seeds 61100–61102: the target won
+  against a random opponent 21:2, 21:2 and 21:4. A deterministic ball-following
+  heuristic beat the target 21:7, 21:16 and 21:10. All six games ended naturally
+  and recorded only ordinary point events. Exclude these seeds from study
+  data. The heuristic supplies a baseline for testing and target-failure
+  collection. The learned challengers are evaluated independently.
 
 ## 2. Failure search
 
