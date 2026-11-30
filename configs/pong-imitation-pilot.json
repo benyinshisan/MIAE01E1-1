@@ -18,6 +18,13 @@
   "seed": 29102,
   "epochs": 12,
   "batch_size": 128,
+  "data_gate": {
+    "minimum_validation_rally_recall": 0.8,
+    "minimum_validation_waiting_recall": 0.8,
+    "minimum_training_exact_action_majority_ceiling": 0.99,
+    "minimum_validation_left_waiting_fire_labels": 20,
+    "rule": "Check every observed action is legal and reproduce a pre-action trace in the arena. Measure separate left and right waiting recall, but use the combined waiting recall for admission because the tracker can use FIRE on either side."
+  },
   "correction_gate": {
     "minimum_validation_action_accuracy": 0.8,
     "minimum_validation_left_serve_fire_recall": 0.8,

@@ -16,8 +16,10 @@ demonstration, take the processed four-frame stack, exact teacher action,
 serve phase and game identity immediately before the same joint decision.
 Check the action mapping, trajectory replays, class or phase coverage, and
 identical observations with conflicting labels before fitting. A serve phase
-probe on separate validation families tests what the pixel stack exposes.
-Use RAM phase only for analysis and balancing the demonstration set.
+probe on unseen stacks from separate validation families measures rally and
+waiting recall. Report left and right waiting recall separately. The teacher
+can use FIRE on either side, so the admission gate uses combined waiting
+recall. Use RAM phase for analysis and balancing the demonstration set.
 
 Collect teacher and validation data from their declared ranges. Development
 diagnostic games may be inspected. Use the pilot games once with a fixed
