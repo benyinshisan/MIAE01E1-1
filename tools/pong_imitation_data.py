@@ -826,6 +826,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", type=_nonnegative_int, required=True)
     parser.add_argument("--student", type=Path, default=None)
     parser.add_argument("--student-sha", default=None)
+    parser.add_argument("--student-architecture", choices=("nature", "native-row"), default="nature")
     parser.add_argument("--audit-steps", type=_nonnegative_int, default=0)
     parser.add_argument("--max-frames-per-case", type=_positive_int, default=DEFAULT_MAX_FRAMES)
     return parser
@@ -834,8 +835,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.student is None and args.student_sha is not None:
-        parser.error("--student-sha requires --student")
+    if args.student is None and (args.student_sha is not None or args.student_architecture != "nature"):
+        parser.error("student options require --student")
     if args.student is not None and not args.student_sha:
         parser.error("--student requires --student-sha")
     if args.out.suffix != ".npz":
@@ -856,7 +857,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     student_policy = None
     if args.student is not None:
-        student_policy = load_pong_policy(
+        loader = load_pong_policy
+        if args.student_architecture == "native-row":
+            from tools.pong_imitation_native import load_native_policy
+
+            loader = load_native_policy
+        student_policy = loader(
             args.student,
             args.student_sha,
             device="cpu",
@@ -888,6 +894,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         audit_steps=args.audit_steps,
     )
     metadata["npz_sha256"] = sha256_file(args.out)
+    if metadata["student"] is not None:
+        metadata["student"]["architecture"] = args.student_architecture
     metadata_path = args.out.with_suffix(".json")
     atomic_write_json(metadata_path, metadata)
     summary = {

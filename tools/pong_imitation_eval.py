@@ -471,6 +471,7 @@ def evaluate_openings(
     policy: str,
     agent_path: str | Path | None = None,
     agent_sha256: str | None = None,
+    agent_architecture: str = "nature",
     out_path: str | Path,
     allow_sealed: bool = False,
 ) -> dict[str, Any]:
@@ -493,13 +494,21 @@ def evaluate_openings(
             raise ImitationEvalError("--agent and --agent-sha are required for policy agent")
         if not _is_hash(agent_sha256):
             raise ImitationEvalError("--agent-sha must be 64 lowercase hex digits")
-        challenger = load_pong_policy(
+        if agent_architecture == "native-row":
+            from tools.pong_imitation_native import load_native_policy
+
+            loader = load_native_policy
+        elif agent_architecture == "nature":
+            loader = load_pong_policy
+        else:
+            raise ImitationEvalError(f"unknown agent architecture {agent_architecture!r}")
+        challenger = loader(
             agent_path, agent_sha256, device="cpu", epsilon=0.0, seed=0
         )
         _verify_agent_policy(challenger)
     else:
-        if agent_path is not None or agent_sha256 is not None:
-            raise ImitationEvalError("--agent/--agent-sha are only valid for policy agent")
+        if agent_path is not None or agent_sha256 is not None or agent_architecture != "nature":
+            raise ImitationEvalError("agent options are only valid for policy agent")
         challenger = None
 
     target = load_pong_policy(
@@ -529,6 +538,7 @@ def evaluate_openings(
         "schema_version": EVALUATION_SCHEMA_VERSION,
         "policy": policy,
         "agent_sha256": agent_sha256 if policy == "agent" else None,
+        "agent_architecture": agent_architecture if policy == "agent" else None,
         "target_sha256": TARGET_SHA256,
         "target_epsilon": TARGET_EPSILON,
         "max_frames": DEFAULT_MAX_FRAMES,
@@ -562,6 +572,7 @@ def _build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--policy", choices=("teacher", "agent"), required=True)
     evaluate.add_argument("--agent", type=Path)
     evaluate.add_argument("--agent-sha")
+    evaluate.add_argument("--agent-architecture", choices=("nature", "native-row"), default="nature")
     evaluate.add_argument("--out", type=Path, required=True)
     evaluate.add_argument("--allow-sealed", action="store_true")
     return parser
@@ -587,6 +598,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 policy=args.policy,
                 agent_path=args.agent,
                 agent_sha256=args.agent_sha,
+                agent_architecture=args.agent_architecture,
                 out_path=args.out,
                 allow_sealed=args.allow_sealed,
             )
