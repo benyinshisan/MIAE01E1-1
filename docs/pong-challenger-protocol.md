@@ -96,6 +96,13 @@ Collect new labels against the frozen 5M target in the dual-player environment.
 
 ## 3. Challenger training and evaluation
 
+The [integration pilot settings](../configs/pong-challenger-pilot.json) reserve
+separate seed ranges for calibration, development, search, the pilot evaluation
+and the formal evaluation. The raw dual-player reset produced the same first
+RGB frame for all 64 calibration seeds. A deterministic 12-decision joint
+prefix after the first serve produced 64 distinct 0:0 observations in the same
+probe. Use state hashes to verify opening diversity before evaluating outcomes.
+
 The two challengers use the same DQN implementation, initialization within each
 training seed, target policy, replay capacity, reward, training decisions and
 checkpoint schedule. Only the reset sampler differs. The uniform control draws
