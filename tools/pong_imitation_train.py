@@ -1,4 +1,11 @@
-"""Behaviour-clone the frozen Pong teacher with the shared Nature Q-network.
+"""Behaviour-clone the frozen Pong teacher.
+
+``--architecture nature`` (default) uses the pooled Nature Q-network and
+exports a checkpoint compatible with ``load_pong_policy``.  ``--architecture
+native-row`` uses the compact fixed native-row projection in
+``tools/pong_imitation_native.py`` and exports a checkpoint for
+``load_native_policy``.  Both architectures keep the same dataset, balanced
+sampler, reward-free labels and six-action learned argmax policy.
 
 The dataset is a fixed NPZ split produced outside evaluation.  Every row is one
 teacher decision from the held-development families:
@@ -11,9 +18,11 @@ teacher decision from the held-development families:
 Training only reads the supplied train and validation files.  It never runs
 the simulator or evaluates anything outside the supplied validation split.
 The final fixed-epoch policy is saved as a plain CPU ``state_dict`` in
-``agent.pt`` and reloads with :func:`miae01_dqn.pong_arena.load_pong_policy`.
-Every completed epoch also writes ``last.pt`` with the model, optimizer and
-sampler/RNG bookkeeping so ``--resume`` can continue exactly.
+``agent.pt``; reload it with :func:`miae01_dqn.pong_arena.load_pong_policy`
+for ``nature`` or :func:`tools.pong_imitation_native.load_native_policy` for
+``native-row``.  Every completed epoch also writes ``last.pt`` with the model,
+optimizer, architecture and sampler/RNG bookkeeping so ``--resume`` can
+continue exactly.
 """
 
 from __future__ import annotations
@@ -34,6 +43,7 @@ import torch.nn.functional as F
 
 from miae01_dqn.network import QNetwork
 from miae01_dqn.pong_arena import observation_sha256
+from tools import pong_imitation_native
 
 FRAME_STACK = 4
 FRAME_SIZE = 84
@@ -44,6 +54,31 @@ LEFT_SERVE_PHASE = 1
 CHECKPOINT_FORMAT = 1
 DEFAULT_BATCH_SIZE = 64
 DEFAULT_LEARNING_RATE = 1e-3
+ARCHITECTURES = ("nature", "native-row")
+DEFAULT_ARCHITECTURE = "nature"
+
+
+def architecture_spec(architecture: str) -> dict[str, Any]:
+    """Describe the selected network and its inference input contract."""
+    if architecture == "nature":
+        return {
+            "name": "nature",
+            "module": "miae01_dqn.network.QNetwork",
+            "input_shape": list(OBS_SHAPE),
+            "actions": N_ACTIONS,
+        }
+    if architecture == "native-row":
+        return pong_imitation_native.architecture_spec()
+    raise ValueError(f"unknown architecture: {architecture}")
+
+
+def build_model(architecture: str) -> torch.nn.Module:
+    """Construct the requested policy network on CPU."""
+    if architecture == "nature":
+        return QNetwork(OBS_SHAPE, N_ACTIONS)
+    if architecture == "native-row":
+        return pong_imitation_native.NativeRowNetwork(OBS_SHAPE, N_ACTIONS)
+    raise ValueError(f"unknown architecture: {architecture}")
 
 
 # ---------------------------------------------------------------------------
@@ -258,7 +293,7 @@ def _action_summary(true: np.ndarray, predicted: np.ndarray) -> dict[str, Any]:
 
 
 def evaluate(
-    model: QNetwork,
+    model: torch.nn.Module,
     split: PongSplit,
     *,
     device: torch.device,
@@ -384,17 +419,19 @@ def _set_determinism(seed: int) -> None:
 def _checkpoint_payload(
     *,
     epoch: int,
-    model: QNetwork,
+    model: torch.nn.Module,
     optimizer: torch.optim.Optimizer,
     train: PongSplit,
     validation: PongSplit,
     seed: int,
     batch_size: int,
     learning_rate: float,
+    architecture: str,
     history: list[dict[str, Any]],
 ) -> dict[str, Any]:
     return {
         "format": CHECKPOINT_FORMAT,
+        "architecture": architecture,
         "epoch": int(epoch),
         "model": _to_cpu(model.state_dict()),
         "optimizer": _to_cpu(optimizer.state_dict()),
@@ -413,11 +450,12 @@ def _checkpoint_payload(
 def _load_resume(
     path: Path,
     *,
-    model: QNetwork,
+    model: torch.nn.Module,
     optimizer: torch.optim.Optimizer,
     train: PongSplit,
     validation: PongSplit,
     seed: int,
+    architecture: str,
 ) -> tuple[int, list[dict[str, Any]]]:
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if not isinstance(payload, Mapping) or payload.get("format") != CHECKPOINT_FORMAT:
@@ -425,6 +463,12 @@ def _load_resume(
     if int(payload["seed"]) != int(seed):
         raise ValueError(
             f"resume seed {payload['seed']} differs from --seed {seed}"
+        )
+    resumed_architecture = str(payload.get("architecture", DEFAULT_ARCHITECTURE))
+    if resumed_architecture != architecture:
+        raise ValueError(
+            f"resume architecture {resumed_architecture} differs from "
+            f"--architecture {architecture}"
         )
     if payload["train_sha256"] != train.sha256:
         raise ValueError("resume checkpoint belongs to a different training split")
@@ -448,13 +492,14 @@ def train(
     epochs: int,
     batch_size: int,
     learning_rate: float = DEFAULT_LEARNING_RATE,
+    architecture: str = DEFAULT_ARCHITECTURE,
     resume: bool = False,
 ) -> dict[str, Any]:
     family = check_family_disjoint(train_split, validation_split)
     layout = sampler_layout(train_split.phases, batch_size)
     _set_determinism(seed)
 
-    model = QNetwork(OBS_SHAPE, N_ACTIONS).to(device)
+    model = build_model(architecture).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
     start_epoch = 0
     history: list[dict[str, Any]] = []
@@ -469,8 +514,13 @@ def train(
             train=train_split,
             validation=validation_split,
             seed=seed,
+            architecture=architecture,
         )
-        print(f"resumed at epoch {start_epoch} from {checkpoint_path}", flush=True)
+        print(
+            f"resumed at epoch {start_epoch} from {checkpoint_path} "
+            f"architecture={architecture}",
+            flush=True,
+        )
 
     action_tensor = torch.from_numpy(train_split.actions)
     train_phase_counts = phase_counts(train_split.phases)
@@ -542,6 +592,7 @@ def train(
                 seed=seed,
                 batch_size=batch_size,
                 learning_rate=learning_rate,
+                architecture=architecture,
                 history=history,
             ),
             checkpoint_path,
@@ -558,11 +609,7 @@ def train(
         "epochs": int(epochs),
         "batch_size": int(batch_size),
         "learning_rate": float(learning_rate),
-        "architecture": {
-            "input_shape": list(OBS_SHAPE),
-            "actions": N_ACTIONS,
-            "module": "miae01_dqn.network.QNetwork",
-        },
+        "architecture": architecture_spec(architecture),
         "datasets": {
             "train_sha256": train_split.sha256,
             "validation_sha256": validation_split.sha256,
@@ -598,6 +645,9 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                         help="fixed number of epochs")
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     parser.add_argument("--learning-rate", type=float, default=DEFAULT_LEARNING_RATE)
+    parser.add_argument("--architecture", choices=ARCHITECTURES,
+                        default=DEFAULT_ARCHITECTURE,
+                        help="policy network: pooled Nature CNN or native rows")
     parser.add_argument("--resume", action="store_true",
                         help="continue from OUT/last.pt when present")
     args = parser.parse_args(argv)
@@ -627,10 +677,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         epochs=args.epochs,
         batch_size=args.batch_size,
         learning_rate=args.learning_rate,
+        architecture=args.architecture,
         resume=args.resume,
     )
     validation = report["validation"]
     print(
+        f"architecture={args.architecture} "
         f"validation loss={validation['loss']:.5f} "
         f"accuracy={validation['accuracy']:.4f} "
         f"raw_accuracy={validation['raw_accuracy']:.4f} "
