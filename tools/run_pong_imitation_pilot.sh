@@ -76,9 +76,13 @@ printf 'Development references and phase probe written to %s\n' "$out"
 # The coordinator reviews the observed coverage before enabling GPU training.
 if [[ -f "$out/data-reviewed" ]]; then
     if [[ ! -e "$out/fit.done" ]]; then
+        resume=()
+        if [[ -e "$out/student/last.pt" ]]; then
+            resume=(--resume)
+        fi
         "$gpu_python" tools/pong_imitation_train.py --train "$out/train.npz" \
             --validation "$out/validation.npz" --out "$out/student" --seed 29102 \
-            --device cuda --epochs 12 --batch-size 128
+            --device cuda --epochs 12 --batch-size 128 "${resume[@]}"
         touch "$out/fit.done"
     fi
     student_sha=$(sha256sum "$out/student/agent.pt" | cut -d ' ' -f 1)

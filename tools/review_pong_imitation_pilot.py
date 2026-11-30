@@ -14,9 +14,7 @@ def read(path):
 
 def matches(path):
     payload = read(path)
-    if "records" not in payload:
-        payload = payload["evaluation"]
-    rows = payload["records"]
+    rows = payload["games"]
     keys = [(row["case_id"], row["seed"], tuple(map(tuple, row["prefix"])), row["start_obs_sha256"])
             for row in rows]
     if len(keys) != 20 or len({item[3] for item in keys}) != 20:
@@ -28,7 +26,9 @@ def matches(path):
         "mean_margin": sum(row["challenger_score"] - row["target_score"] for row in rows) / len(rows),
         "serve_penalties": sum(row["serve_penalties"] for row in rows),
     }
-    return keys, metrics
+    identity = (payload["openings_sha256"], payload["target_sha256"],
+                payload["target_epsilon"], payload["max_frames"])
+    return (identity, keys), metrics
 
 
 def review(paths, gate):

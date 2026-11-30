@@ -80,7 +80,8 @@ def probe(train_x, train_y, val_x, val_y, seed):
         predicted = model(val_x).argmax(1)
     confusion = torch.bincount(val_y * 3 + predicted, minlength=9).reshape(3, 3)
     return {"validation_confusion": confusion.tolist(),
-            "validation_phase_recall": (confusion.diag() / confusion.sum(dim=1)).tolist()}
+            "validation_phase_recall": (confusion.diag() / confusion.sum(dim=1)).tolist(),
+            "validation_waiting_recall": float(confusion[1:, 1:].sum() / confusion[1:].sum())}
 
 
 def main():
@@ -97,7 +98,14 @@ def main():
         raise RuntimeError("opening families overlap across the probe split")
     train_actions, train_phases = digest_counts(obs, actions, phases)
     val_actions, val_phases = digest_counts(vobs, vactions, vphases)
-    phase_result = probe(feature_batches(obs), phases, feature_batches(vobs), vphases, args.seed)
+    held = []
+    seen = set(train_actions)
+    for index, stack in enumerate(vobs):
+        digest = hashlib.sha256(stack).digest()
+        if digest not in seen:
+            seen.add(digest)
+            held.append(index)
+    phase_result = probe(feature_batches(obs), phases, feature_batches(vobs[held]), vphases[held], args.seed)
     report = {
         "scope": "development-only, pooled-pixel shallow probe",
         "phase_order": ["rally", "left_waiting", "right_waiting"],
@@ -105,6 +113,7 @@ def main():
         "train_sha256": sha256_file(args.train), "validation_sha256": sha256_file(args.validation),
         "training_families": len(set(families)), "validation_families": len(set(vfamilies)),
         "shared_observation_stacks": len(set(train_actions) & set(val_actions)),
+        "probe_validation_unique_unseen_stacks": len(held),
         "training_action_by_phase": counts_by_phase(actions, phases),
         "validation_action_by_phase": counts_by_phase(vactions, vphases),
         "training_action_conflicts": conflict_summary(train_actions),
