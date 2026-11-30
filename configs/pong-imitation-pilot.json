@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "purpose": "Learn a pixel policy to play the frozen two-player Pong target. This pilot is a development gate.",
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "rom_sha256": "41623e3c26148f96cbe77d56512845d224a63c8fe5bf90e38527155e39ec96d3",
+  "target_epsilon": 0.05,
+  "student_epsilon": 0.0,
+  "max_match_frames": 18000,
+  "training_opening_seeds_inclusive": [70000, 70039],
+  "validation_opening_seeds_inclusive": [70040, 70047],
+  "diagnostic_opening_seeds_inclusive": [70100, 70119],
+  "pilot_opening_seeds_inclusive": [70200, 70219],
+  "formal_opening_seeds_inclusive": [70300, 70399],
+  "correction_opening_seeds_inclusive": [70400, 70447],
+  "training_decisions": 20000,
+  "validation_decisions": 4000,
+  "correction_decisions_cap": 10000,
+  "seed": 29102,
+  "epochs": 12,
+  "batch_size": 128,
+  "correction_gate": {
+    "minimum_validation_action_accuracy": 0.8,
+    "minimum_validation_left_serve_fire_recall": 0.8,
+    "maximum_diagnostic_timeouts": 2,
+    "minimum_teacher_diagnostic_wins": 10,
+    "rule": "At most one round of student rollout labels if validation fits and the student reaches the finish gate but has fewer than 10 diagnostic wins. Report the classifier and all simulated data separately. Diagnose observation coverage before correcting an unreliable serve."
+  },
+  "pilot_gate": {
+    "minimum_wins_out_of_20": 10,
+    "minimum_fraction_of_teacher_wins": 0.75,
+    "maximum_timeouts": 1,
+    "rule": "Evaluate one fixed student once, unassisted. Use development diagnostics for any later revisions."
+  },
+  "formal_gate_proposal": {
+    "training_seeds": 3,
+    "normal_openings": 100,
+    "minimum_win_rate": 0.7,
+    "required_lower_bound_95_percent": 0.5
+  },
+  "teacher": "miae01_dqn.pong_arena.ball_tracker",
+  "student_input": "Four 84x84 grayscale frames at the same pre-action decision boundary. No RGB teacher features, RAM, serving override, or opponent metadata at inference."
+}
