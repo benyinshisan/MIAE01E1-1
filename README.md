@@ -8,6 +8,8 @@ We test the paper's central claim on a **reduced scale**: one game, 2.5M agent d
 
 ## Status
 
+Seed 1 provenance and cross-machine investigation: [signed training retrospective](docs/seed1-training-retrospective.md), including the original launch command, effective configuration, environment sources and checkpoint verification for Issue #38.
+
 > **All eight modules are implemented on the integration branch.** See [implementation and verification](docs/full-implementation.md) for commands, numerical details and review status.
 
 | Part | State |
