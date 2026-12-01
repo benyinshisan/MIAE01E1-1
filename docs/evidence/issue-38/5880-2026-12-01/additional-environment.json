@@ -1,0 +1,20 @@
+{
+  "module_paths": {
+    "torch": "/home/cbw/DQN/env/lib/python3.12/site-packages/torch/__init__.py",
+    "numpy": "/home/cbw/DQN/env/lib/python3.12/site-packages/numpy/__init__.py",
+    "cv2": "/home/cbw/DQN/env/lib/python3.12/site-packages/cv2/__init__.py",
+    "gymnasium": "/home/cbw/DQN/env/lib/python3.12/site-packages/gymnasium/__init__.py",
+    "ale_py": "/home/cbw/DQN/env/lib/python3.12/site-packages/ale_py/__init__.py"
+  },
+  "roms": {
+    "/home/cbw/DQN/env/lib/python3.12/site-packages/ale_py/roms/pong.bin": "41623e3c26148f96cbe77d56512845d224a63c8fe5bf90e38527155e39ec96d3"
+  },
+  "training_environment": {
+    "PYTHONPATH": "/home/cbw/DQN/source",
+    "CUDA_VISIBLE_DEVICES": null,
+    "NVIDIA_TF32_OVERRIDE": null,
+    "CUBLAS_WORKSPACE_CONFIG": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  }
+}

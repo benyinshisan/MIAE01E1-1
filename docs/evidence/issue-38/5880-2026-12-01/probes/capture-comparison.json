@@ -1,0 +1,50 @@
+{
+  "observations": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "actions": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "features.0.weight": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "features.0.bias": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "features.2.weight": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "features.2.bias": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "features.4.weight": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "features.4.bias": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "q_head.0.weight": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "q_head.0.bias": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "q_head.2.weight": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  },
+  "q_head.2.bias": {
+    "equal": true,
+    "max_abs_difference": 0.0
+  }
+}

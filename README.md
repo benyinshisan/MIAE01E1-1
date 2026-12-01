@@ -8,6 +8,8 @@ We test the paper's central claim on a **reduced scale**: one game, 2.5M agent d
 
 ## Status
 
+Seed 1 cross-platform follow-up: [RTX 5880 training and fixed-input diagnosis](docs/seed1-5880-reproduction.md), with the completed 2.5M-step run, per-game evaluation records and environment fingerprints for Issue #38.
+
 > **All eight modules are implemented on the integration branch.** See [implementation and verification](docs/full-implementation.md) for commands, numerical details and review status.
 
 | Part | State |
