@@ -24,7 +24,8 @@ Invariants
 
 from __future__ import annotations
 
-from typing import NamedTuple
+from copy import deepcopy
+from typing import Any, Mapping, NamedTuple
 
 import numpy as np
 
@@ -122,6 +123,97 @@ class ReplayBuffer:
         self._pos = next_pos
         if self._pos == 0:
             self._full = True
+
+    # -- checkpointing -----------------------------------------------------
+    def state_dict(self, *, copy: bool = True) -> dict[str, Any]:
+        """Return the complete buffer state, including the sampling RNG.
+
+        ``copy=True`` isolates the snapshot from later pushes. A full
+        checkpoint may pass ``copy=False`` because it serializes the returned
+        views synchronously before training continues; copying a 200k-capacity
+        frame array would need another ~5.6 GB of RAM.
+        """
+        obs = self._obs.copy() if copy else self._obs
+        actions = self._actions.copy() if copy else self._actions
+        rewards = self._rewards.copy() if copy else self._rewards
+        dones = self._dones.copy() if copy else self._dones
+        return {
+            "capacity": self._capacity,
+            "obs_shape": self._obs_shape,
+            "pos": self._pos,
+            "full": self._full,
+            "rng": deepcopy(self._rng.bit_generator.state),
+            "obs": obs,
+            "actions": actions,
+            "rewards": rewards,
+            "dones": dones,
+            "truncated_next_obs": {
+                int(slot): frame.copy()
+                for slot, frame in self._truncated_next_obs.items()
+            },
+        }
+
+    def load_state_dict(self, state: Mapping[str, Any]) -> None:
+        """Restore a snapshot produced by :meth:`state_dict`.
+
+        Capacity and observation shape are fixed by the constructor. They must
+        match the checkpoint exactly; silently resizing would invalidate the
+        agent's replay contract and make a resumed run differ from the original.
+        """
+        capacity = state["capacity"]
+        obs_shape = tuple(state["obs_shape"])
+        if capacity != self._capacity or obs_shape != self._obs_shape:
+            raise ValueError(
+                "checkpoint buffer layout does not match this buffer: "
+                f"capacity {capacity} vs {self._capacity}, "
+                f"obs_shape {obs_shape} vs {self._obs_shape}"
+            )
+
+        def checked(name: str, array: Any, shape: tuple[int, ...], dtype: Any) -> np.ndarray:
+            value = np.asarray(array)
+            if value.shape != shape or value.dtype != np.dtype(dtype):
+                raise ValueError(
+                    f"buffer {name} must be {shape} {np.dtype(dtype).name}, "
+                    f"got {value.shape} {value.dtype}"
+                )
+            return value
+
+        obs = checked("obs", state["obs"], (self._capacity, *self._obs_shape), np.uint8)
+        actions = checked("actions", state["actions"], (self._capacity,), np.int64)
+        rewards = checked("rewards", state["rewards"], (self._capacity,), np.float32)
+        dones = checked("dones", state["dones"], (self._capacity,), bool)
+
+        pos = state["pos"]
+        full = state["full"]
+        if isinstance(pos, bool) or not isinstance(pos, (int, np.integer)):
+            raise ValueError(f"buffer pos must be an integer, got {pos!r}")
+        if not 0 <= int(pos) < self._capacity:
+            raise ValueError(f"buffer pos out of range: {pos!r}")
+        if not isinstance(full, (bool, np.bool_)):
+            raise ValueError(f"buffer full must be a bool, got {full!r}")
+
+        truncated = state.get("truncated_next_obs", {})
+        if not isinstance(truncated, Mapping):
+            raise ValueError("buffer truncated_next_obs must be a mapping")
+        restored_truncated: dict[int, np.ndarray] = {}
+        for slot, frame in truncated.items():
+            if isinstance(slot, bool) or not isinstance(slot, (int, np.integer)):
+                raise ValueError(f"truncated slot must be an integer, got {slot!r}")
+            slot = int(slot)
+            if not 0 <= slot < self._capacity:
+                raise ValueError(f"truncated slot out of range: {slot}")
+            restored_truncated[slot] = checked(
+                "truncated_next_obs", frame, self._obs_shape, np.uint8
+            ).copy()
+
+        self._obs[...] = obs
+        self._actions[...] = actions
+        self._rewards[...] = rewards
+        self._dones[...] = dones
+        self._truncated_next_obs = restored_truncated
+        self._pos = int(pos)
+        self._full = bool(full)
+        self._rng.bit_generator.state = deepcopy(state["rng"])
 
     # -- sampling ----------------------------------------------------------
     def sample(self, batch_size: int) -> TransitionBatch:
