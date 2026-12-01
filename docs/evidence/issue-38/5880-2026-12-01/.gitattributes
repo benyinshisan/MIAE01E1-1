@@ -1,0 +1,2 @@
+# Preserve archived evidence bytes so published SHA-256 values remain portable.
+* -text
