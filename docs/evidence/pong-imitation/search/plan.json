@@ -1,0 +1,39 @@
+{
+  "arms": [
+    "uniform",
+    "top_k"
+  ],
+  "candidate_families": 64,
+  "candidate_family_seeds": [
+    71100,
+    71163
+  ],
+  "candidate_pool_target": 256,
+  "common_spend_window": 4096,
+  "development_family_seeds": [
+    71000,
+    71063
+  ],
+  "development_label_trials": 64,
+  "enabled": true,
+  "enablement": {
+    "default_mode": "plan-only, no arena or outcome writes",
+    "requires": "a formal-gate.json reference whose passed field is true"
+  },
+  "frame_budget_per_arm": 262144,
+  "max_frames_per_validation": 4096,
+  "metric": "unique confirmed first ordinary point target concession per arm, start-hash deduplicated and history-excluded",
+  "minimum_development_labels": 48,
+  "minimum_eligible_candidates": 128,
+  "opponent": "student",
+  "prefix_replay": "included in each validation's frame cap; trial frames start at the executed prefix length",
+  "protocol_seed": 27001,
+  "rom_sha256": "41623e3c26148f96cbe77d56512845d224a63c8fe5bf90e38527155e39ec96d3",
+  "student_architecture": "pixel-geometry",
+  "target_epsilon": 0.05,
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "tool": "run_pong_policy_conditioned_search",
+  "total_real_frame_budget": 786432,
+  "validations_per_arm": 64,
+  "variants_per_candidate_family": 4
+}

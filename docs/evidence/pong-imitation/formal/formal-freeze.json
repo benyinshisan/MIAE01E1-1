@@ -1,0 +1,20 @@
+{
+  "commit": "5a1e044b485eb720662a739a24cc39ca2ee5c6d3",
+  "opening_sha256": "6cdcb876cef7d043b17999dc49f98e17a6305c1ac10c0423fcac5c98fff33a8e",
+  "protocol_sha256": "4ed14b10858358ba8f3b394d316683afca12e547206193b4df0f6a25fb968001",
+  "students": {
+    "29102": {
+      "path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/expanded-student/agent.pt",
+      "sha256": "3ca8af80f325e03b9d688014cc95ae246cb1e317f5a67a7a94c61bef254666e0"
+    },
+    "29103": {
+      "path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v2/geometry-seed-29103/agent.pt",
+      "sha256": "a8fd849e04ef3096d9810ac37ca6fde16fade6c4091d9ab6aa7bcc6edc943b94"
+    },
+    "29104": {
+      "path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v2/geometry-seed-29104/agent.pt",
+      "sha256": "234c78e177c8f709f7990fd21f17338cd34f2e278ec03b07a4fa2efdde44c057"
+    }
+  },
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2"
+}

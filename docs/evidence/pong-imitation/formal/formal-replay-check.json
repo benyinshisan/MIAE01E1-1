@@ -1,0 +1,50 @@
+{
+  "records": [
+    {
+      "case_id": "formal-70300",
+      "position": 0,
+      "seed": "29102"
+    },
+    {
+      "case_id": "formal-70349",
+      "position": 49,
+      "seed": "29102"
+    },
+    {
+      "case_id": "formal-70399",
+      "position": 99,
+      "seed": "29102"
+    },
+    {
+      "case_id": "formal-70300",
+      "position": 0,
+      "seed": "29103"
+    },
+    {
+      "case_id": "formal-70349",
+      "position": 49,
+      "seed": "29103"
+    },
+    {
+      "case_id": "formal-70399",
+      "position": 99,
+      "seed": "29103"
+    },
+    {
+      "case_id": "formal-70300",
+      "position": 0,
+      "seed": "29104"
+    },
+    {
+      "case_id": "formal-70349",
+      "position": 49,
+      "seed": "29104"
+    },
+    {
+      "case_id": "formal-70399",
+      "position": 99,
+      "seed": "29104"
+    }
+  ],
+  "verified_games": 9
+}

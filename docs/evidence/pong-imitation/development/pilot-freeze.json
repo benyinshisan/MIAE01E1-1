@@ -1,0 +1,10 @@
+{
+  "architecture": "pixel-geometry",
+  "commit": "971ae110b28001e109547a6cb28934eb7ee98404",
+  "opening_sha256": "7eccb6fecb9f4190a83cb100bff13b1f20b1f58a7e48dc8db092fc8032a1b19b",
+  "protocol_sha256": "21c4fd17b5b42c556d6d65aacfd20c2f008bca0e508d5ed932ffdde378ced3d5",
+  "student_sha256": "4523a4c61e2e5f04defb2949108eb32dca1d1f8c49cca228d883c0e5f13c43bc",
+  "target_epsilon": 0.05,
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "teacher": "miae01_dqn.pong_arena.ball_tracker"
+}

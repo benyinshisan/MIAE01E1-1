@@ -1,0 +1,15 @@
+{
+  "case_id": "formal-70304",
+  "match_frames_including_prefix": 4907,
+  "path": "pong-challenger-win-21-2.mp4",
+  "playback": "2x with final point at 1x and 3-second final hold",
+  "record": "../formal/formal-seed-29102.json",
+  "score": {
+    "left": 21,
+    "right": 2
+  },
+  "sha256": "d16a1963062c377c7a6fc88eaab207f542a3338e357c8e894d83dcac3ee54cfb",
+  "training_seed": 29102,
+  "video_fps": 60,
+  "video_frames": 3034
+}

@@ -7,6 +7,10 @@ the same 20 inspected games. The first experiment tests whether a student can
 learn serves and rallies from the tracker while acting only on pixels. Use
 the stored 500k model and the tracker as fixed references. [Prior evidence](evidence/pong-challenger/summary.md)
 
+The successor pixel-geometry student passed formal evaluation with 258 wins
+in 300 games. The experiment archive records the design changes, exact replay
+inputs, per-game evidence, and procedures to reproduce the result. [Completed results and reproduction](evidence/pong-imitation/README.md)
+
 ## Data and readout
 
 Freeze the target weights, ROM, native scoreboard, game cap, per-game target

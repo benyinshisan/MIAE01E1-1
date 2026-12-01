@@ -10,6 +10,10 @@ The [formal results and evidence](evidence/pong-challenger/summary.md) include
 the training and evaluation records, search trials and the upstream Indago
 integration scope.
 
+The follow-up study trained a pixel challenger with behavior cloning and then
+used it to label new first-point failures. Its protocols, games, trial records
+and replay commands are in the [pixel imitation archive](evidence/pong-imitation/README.md).
+
 ## 1. Target and environment
 
 - Target: seed 1, 200k replay, 5M decisions, checkpoint SHA-256

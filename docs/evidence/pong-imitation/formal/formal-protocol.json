@@ -1,0 +1,26 @@
+{
+  "architecture": "pixel-geometry",
+  "base_protocol_sha256": "26cdfb2ba94509452b42f3015fd8b9d23d87eb11af94c648591c24cbaa67f517",
+  "batch_size": 128,
+  "bootstrap_replicates": 30000,
+  "bootstrap_seed": 29105,
+  "development_validation_sha256": "f64c5544e8a6fb9a89c23a320581d36763549b407bf99662bee4ea68b453b213",
+  "epochs": 12,
+  "minimum_mean_win_rate": 0.7,
+  "opening_seeds_inclusive": [
+    70300,
+    70399
+  ],
+  "pilot_version": 2,
+  "required_lower_bound_95_percent": 0.5,
+  "rule": "Train the two additional seeds from scratch on the same fixed demonstrations. Freeze all three weights before opening any formal game. Use all 100 openings for each policy, with identical target RNG per opening. Count only naturally terminated left scoreboard wins; draws and timeouts are non-wins. Report seed rates and the equal-weight seed-by-opening mean with a crossed bootstrap that resamples both training seeds and opening families.",
+  "schema_version": 1,
+  "target_epsilon": 0.05,
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "training_data_sha256": "3780e46b4b10b13ea65d67c0b4f3399b27a90792103695d9736ee20bee686627",
+  "training_seeds": [
+    29102,
+    29103,
+    29104
+  ]
+}

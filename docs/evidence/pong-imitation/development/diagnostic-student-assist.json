@@ -1,0 +1,786 @@
+{
+  "games": [
+    {
+      "case_id": "diagnostic-70100",
+      "events": {
+        "normal_point": 34,
+        "right_serve_penalties": 6
+      },
+      "frames": 6618,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70100,
+      "score_right_left": [
+        21,
+        13
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70100",
+      "events": {
+        "normal_point": 34,
+        "right_serve_penalties": 6
+      },
+      "frames": 6618,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70100,
+      "score_right_left": [
+        21,
+        13
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70101",
+      "events": {
+        "normal_point": 21,
+        "right_serve_penalties": 2
+      },
+      "frames": 3970,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70101,
+      "score_right_left": [
+        21,
+        0
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70101",
+      "events": {
+        "normal_point": 21,
+        "right_serve_penalties": 2
+      },
+      "frames": 3970,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70101,
+      "score_right_left": [
+        21,
+        0
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70102",
+      "events": {
+        "normal_point": 30,
+        "right_serve_penalties": 4
+      },
+      "frames": 6103,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70102,
+      "score_right_left": [
+        21,
+        9
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70102",
+      "events": {
+        "normal_point": 30,
+        "right_serve_penalties": 4
+      },
+      "frames": 6103,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70102,
+      "score_right_left": [
+        21,
+        9
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70103",
+      "events": {
+        "normal_point": 26,
+        "right_serve_penalties": 1
+      },
+      "frames": 5295,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70103,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70103",
+      "events": {
+        "normal_point": 26,
+        "right_serve_penalties": 1
+      },
+      "frames": 5295,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70103,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70104",
+      "events": {
+        "normal_point": 24,
+        "right_serve_penalties": 3
+      },
+      "frames": 4518,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70104,
+      "score_right_left": [
+        21,
+        3
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70104",
+      "events": {
+        "normal_point": 24,
+        "right_serve_penalties": 3
+      },
+      "frames": 4518,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70104,
+      "score_right_left": [
+        21,
+        3
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70105",
+      "events": {
+        "normal_point": 35,
+        "right_serve_penalties": 1
+      },
+      "frames": 6942,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70105,
+      "score_right_left": [
+        21,
+        14
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70105",
+      "events": {
+        "normal_point": 35,
+        "right_serve_penalties": 1
+      },
+      "frames": 6942,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70105,
+      "score_right_left": [
+        21,
+        14
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70106",
+      "events": {
+        "left_serve_penalties": 137,
+        "normal_point": 6
+      },
+      "frames": 18000,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70106,
+      "score_right_left": [
+        5,
+        1
+      ],
+      "terminated": false,
+      "truncated": true,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70106",
+      "events": {
+        "normal_point": 27
+      },
+      "frames": 4950,
+      "interventions": 1,
+      "interventions_followed_by_ball_motion": 1,
+      "mode": "assist",
+      "opening_seed": 70106,
+      "score_right_left": [
+        21,
+        6
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70107",
+      "events": {
+        "normal_point": 29,
+        "right_serve_penalties": 4
+      },
+      "frames": 6476,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70107,
+      "score_right_left": [
+        21,
+        8
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70107",
+      "events": {
+        "normal_point": 29,
+        "right_serve_penalties": 4
+      },
+      "frames": 6476,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70107,
+      "score_right_left": [
+        21,
+        8
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70108",
+      "events": {
+        "normal_point": 29,
+        "right_serve_penalties": 2
+      },
+      "frames": 5613,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70108,
+      "score_right_left": [
+        21,
+        8
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70108",
+      "events": {
+        "normal_point": 29,
+        "right_serve_penalties": 2
+      },
+      "frames": 5613,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70108,
+      "score_right_left": [
+        21,
+        8
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70109",
+      "events": {
+        "normal_point": 33,
+        "right_serve_penalties": 1
+      },
+      "frames": 6698,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70109,
+      "score_right_left": [
+        21,
+        12
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70109",
+      "events": {
+        "normal_point": 33,
+        "right_serve_penalties": 1
+      },
+      "frames": 6698,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70109,
+      "score_right_left": [
+        21,
+        12
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70110",
+      "events": {
+        "left_serve_penalties": 125,
+        "normal_point": 13,
+        "right_serve_penalties": 2
+      },
+      "frames": 18000,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70110,
+      "score_right_left": [
+        6,
+        7
+      ],
+      "terminated": false,
+      "truncated": true,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70110",
+      "events": {
+        "normal_point": 29,
+        "right_serve_penalties": 6
+      },
+      "frames": 6792,
+      "interventions": 1,
+      "interventions_followed_by_ball_motion": 1,
+      "mode": "assist",
+      "opening_seed": 70110,
+      "score_right_left": [
+        21,
+        8
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70111",
+      "events": {
+        "normal_point": 24,
+        "right_serve_penalties": 4
+      },
+      "frames": 5088,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70111,
+      "score_right_left": [
+        21,
+        3
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70111",
+      "events": {
+        "normal_point": 24,
+        "right_serve_penalties": 4
+      },
+      "frames": 5088,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70111,
+      "score_right_left": [
+        21,
+        3
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70112",
+      "events": {
+        "normal_point": 26
+      },
+      "frames": 4314,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70112,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70112",
+      "events": {
+        "normal_point": 26
+      },
+      "frames": 4314,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70112,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70113",
+      "events": {
+        "normal_point": 22,
+        "right_serve_penalties": 4
+      },
+      "frames": 3990,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70113,
+      "score_right_left": [
+        21,
+        1
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70113",
+      "events": {
+        "normal_point": 22,
+        "right_serve_penalties": 4
+      },
+      "frames": 3990,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70113,
+      "score_right_left": [
+        21,
+        1
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70114",
+      "events": {
+        "normal_point": 26,
+        "right_serve_penalties": 1
+      },
+      "frames": 4753,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70114,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70114",
+      "events": {
+        "normal_point": 26,
+        "right_serve_penalties": 1
+      },
+      "frames": 4753,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70114,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70115",
+      "events": {
+        "normal_point": 26,
+        "right_serve_penalties": 4
+      },
+      "frames": 6291,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70115,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70115",
+      "events": {
+        "normal_point": 26,
+        "right_serve_penalties": 4
+      },
+      "frames": 6291,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70115,
+      "score_right_left": [
+        21,
+        5
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70116",
+      "events": {
+        "normal_point": 28,
+        "right_serve_penalties": 3
+      },
+      "frames": 6447,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70116,
+      "score_right_left": [
+        21,
+        7
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70116",
+      "events": {
+        "normal_point": 28,
+        "right_serve_penalties": 3
+      },
+      "frames": 6447,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70116,
+      "score_right_left": [
+        21,
+        7
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70117",
+      "events": {
+        "left_serve_penalties": 90,
+        "normal_point": 28,
+        "right_serve_penalties": 5
+      },
+      "frames": 18000,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70117,
+      "score_right_left": [
+        16,
+        12
+      ],
+      "terminated": false,
+      "truncated": true,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70117",
+      "events": {
+        "normal_point": 30,
+        "right_serve_penalties": 3
+      },
+      "frames": 6457,
+      "interventions": 1,
+      "interventions_followed_by_ball_motion": 1,
+      "mode": "assist",
+      "opening_seed": 70117,
+      "score_right_left": [
+        21,
+        9
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70118",
+      "events": {
+        "normal_point": 29,
+        "right_serve_penalties": 1
+      },
+      "frames": 6142,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70118,
+      "score_right_left": [
+        21,
+        8
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70118",
+      "events": {
+        "normal_point": 29,
+        "right_serve_penalties": 1
+      },
+      "frames": 6142,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70118,
+      "score_right_left": [
+        21,
+        8
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70119",
+      "events": {
+        "normal_point": 27,
+        "right_serve_penalties": 7
+      },
+      "frames": 5530,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "greedy",
+      "opening_seed": 70119,
+      "score_right_left": [
+        21,
+        6
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    },
+    {
+      "case_id": "diagnostic-70119",
+      "events": {
+        "normal_point": 27,
+        "right_serve_penalties": 7
+      },
+      "frames": 5530,
+      "interventions": 0,
+      "interventions_followed_by_ball_motion": 0,
+      "mode": "assist",
+      "opening_seed": 70119,
+      "score_right_left": [
+        21,
+        6
+      ],
+      "terminated": true,
+      "truncated": false,
+      "win": false
+    }
+  ],
+  "reference": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/diagnostic-student.json",
+  "summary": {
+    "assist": {
+      "games": 20,
+      "interventions": 3,
+      "left_points": 135,
+      "left_serve_penalties": 0,
+      "motion_recoveries": 3,
+      "right_points": 420,
+      "timeouts": 0,
+      "wins": 0
+    },
+    "greedy": {
+      "games": 20,
+      "interventions": 0,
+      "left_points": 132,
+      "left_serve_penalties": 352,
+      "motion_recoveries": 0,
+      "right_points": 384,
+      "timeouts": 3,
+      "wins": 0
+    }
+  }
+}

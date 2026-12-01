@@ -1,0 +1,30 @@
+{
+  "gate": {
+    "maximum_timeouts": 1,
+    "passed": true,
+    "wins_required": 12
+  },
+  "models": {
+    "baseline": {
+      "games": 20,
+      "mean_margin": -9.85,
+      "serve_penalties": 1152,
+      "timeouts": 10,
+      "wins": 0
+    },
+    "student": {
+      "games": 20,
+      "mean_margin": 5.3,
+      "serve_penalties": 15,
+      "timeouts": 0,
+      "wins": 17
+    },
+    "teacher": {
+      "games": 20,
+      "mean_margin": 7.05,
+      "serve_penalties": 7,
+      "timeouts": 0,
+      "wins": 16
+    }
+  }
+}

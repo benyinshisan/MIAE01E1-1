@@ -1,0 +1,106 @@
+{
+  "training_sha256": "3780e46b4b10b13ea65d67c0b4f3399b27a90792103695d9736ee20bee686627",
+  "training_sources": [
+    {
+      "families": [
+        70000,
+        70001,
+        70002,
+        70003,
+        70004,
+        70005,
+        70006,
+        70007,
+        70008,
+        70009,
+        70010,
+        70011,
+        70012,
+        70013,
+        70014,
+        70015,
+        70016,
+        70017,
+        70018,
+        70019,
+        70020,
+        70021,
+        70022,
+        70023,
+        70024,
+        70025,
+        70026,
+        70027,
+        70028,
+        70029,
+        70030,
+        70031,
+        70032,
+        70033,
+        70034,
+        70035,
+        70036,
+        70037,
+        70038,
+        70039
+      ],
+      "path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/train.npz",
+      "rows": 20000,
+      "sha256": "a3072679cfb4d2df8483ee3f5c3f64a2cb48e58521ba98933d00a765ec687615"
+    },
+    {
+      "families": [
+        70600,
+        70601,
+        70602,
+        70603,
+        70604,
+        70605,
+        70606,
+        70607,
+        70608,
+        70609
+      ],
+      "path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/long-demo-1.npz",
+      "rows": 20000,
+      "sha256": "dbe2bcdd3eeec80224b2510d3c03e8e1ffce1eb6171a95c367234515ec939b28"
+    },
+    {
+      "families": [
+        70610,
+        70611,
+        70612,
+        70613,
+        70614,
+        70615,
+        70616,
+        70617,
+        70618,
+        70619
+      ],
+      "path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/long-demo-2.npz",
+      "rows": 19765,
+      "sha256": "491717d144989515fa334e3107cae6e6b475096ea01d8a152446ced1c97a4ab2"
+    },
+    {
+      "families": [
+        70620,
+        70621,
+        70622,
+        70623,
+        70624,
+        70625,
+        70626,
+        70627,
+        70628,
+        70629
+      ],
+      "path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/long-demo-3.npz",
+      "rows": 19719,
+      "sha256": "f954fd958f2808b528c48809c4cd1776614b7723cf0dc00a260461de47af5c15"
+    }
+  ],
+  "training_unique_stacks": 71455,
+  "validation_rows": 2886,
+  "validation_sha256": "f64c5544e8a6fb9a89c23a320581d36763549b407bf99662bee4ea68b453b213"
+}
