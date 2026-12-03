@@ -166,15 +166,19 @@ def _validate_runner_env(cfg: RunConfig) -> None:
         raise ValueError('runner requires ALE frameskip=1 and MaxAndSkip enabled')
 
 
+def _configure_torch_runtime() -> None:
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.set_num_threads(1)
+
+
 def seed_everything(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.benchmark = False
-    torch.set_num_threads(1)
+    _configure_torch_runtime()
 
 
 # --------------------------------------------------------------------------
@@ -309,43 +313,46 @@ def _environment_metadata(cfg: RunConfig) -> dict[str, Any]:
     }
 
 
+def _validate_runtime(cfg: RunConfig) -> None:
+    _validate_runner_env(cfg)
+    if cfg.run.device.startswith('cuda') and not torch.cuda.is_available():
+        raise ValueError('CUDA was requested but is unavailable')
+
+
 def run_experiment(
     cfg: RunConfig | None = None,
     *,
     resume_from: str | Path | None = None,
     resume_overrides: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    checkpoint: dict[str, Any] | None = None
-    resume_path: Path | None = None
-    start_step = 0
     if resume_from is not None:
         resume_path = resolve_resume_path(resume_from)
-        checkpoint = load_checkpoint(resume_path, decode_buffer=False)
-        stored_cfg = config_from_dict(checkpoint['config'])
-        if cfg is None:
-            cfg = stored_cfg
-            if resume_overrides:
-                cfg = cfg.with_overrides(**dict(resume_overrides))
-        elif resume_overrides:
-            raise ValueError('pass either resume_overrides or an explicit RunConfig')
-        cfg = _merge_resume_config(cfg, stored_cfg, int(checkpoint['step']))
         run_dir = resume_path.parent
-        start_step = int(checkpoint['step'])
-    else:
-        if cfg is None:
-            raise ValueError('run_experiment needs a RunConfig or resume_from')
-        if resume_overrides:
-            raise ValueError('resume_overrides is only valid with resume_from')
-        run_dir = Path(cfg.run.run_dir)
+        if not resume_path.is_file():
+            raise CheckpointError(f'checkpoint does not exist: {resume_path}')
+        with exclusive_run_directory(run_dir):
+            checkpoint = load_checkpoint(resume_path, decode_buffer=False)
+            stored_cfg = config_from_dict(checkpoint['config'])
+            if cfg is None:
+                cfg = stored_cfg
+                if resume_overrides:
+                    cfg = cfg.with_overrides(**dict(resume_overrides))
+            elif resume_overrides:
+                raise ValueError('pass either resume_overrides or an explicit RunConfig')
+            start_step = int(checkpoint['step'])
+            cfg = _merge_resume_config(cfg, stored_cfg, start_step)
+            _validate_runtime(cfg)
+            return _run_experiment(cfg, run_dir, checkpoint, start_step)
 
-    _validate_runner_env(cfg)
-    if cfg.run.device.startswith('cuda') and not torch.cuda.is_available():
-        raise ValueError('CUDA was requested but is unavailable')
-
-    if checkpoint is None:
-        run_dir.mkdir(parents=True, exist_ok=False)
+    if cfg is None:
+        raise ValueError('run_experiment needs a RunConfig or resume_from')
+    if resume_overrides:
+        raise ValueError('resume_overrides is only valid with resume_from')
+    _validate_runtime(cfg)
+    run_dir = Path(cfg.run.run_dir)
+    run_dir.mkdir(parents=True, exist_ok=False)
     with exclusive_run_directory(run_dir):
-        return _run_experiment(cfg, run_dir, checkpoint, start_step)
+        return _run_experiment(cfg, run_dir, None, 0)
 
 
 def _run_experiment(
@@ -363,6 +370,7 @@ def _run_experiment(
         write_json(run_dir / 'config.json', asdict(cfg))
         write_json(run_dir / 'environment.json', _environment_metadata(cfg))
     else:
+        _configure_torch_runtime()
         if not run_dir.is_dir():
             raise CheckpointError(f'checkpoint parent is not a run directory: {run_dir}')
         _prepare_resume(run_dir, checkpoint, start_step)

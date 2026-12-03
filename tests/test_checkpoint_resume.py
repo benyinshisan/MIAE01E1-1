@@ -287,7 +287,18 @@ def test_interrupted_after_atomic_save_resumes_latest_exactly(tmp_path, monkeypa
     )
     (run_dir / "evaluations.json").write_text(json.dumps(evaluations))
 
-    resumed = runner.run_experiment(None, resume_from=run_dir)
+    # Simulate a fresh process whose PyTorch defaults differ from training.
+    with monkeypatch.context() as patch:
+        patch.setattr(torch.backends.cudnn, "deterministic", False)
+        patch.setattr(torch.backends.cudnn, "benchmark", True)
+        torch.set_num_threads(2)
+        try:
+            resumed = runner.run_experiment(None, resume_from=run_dir)
+            assert torch.backends.cudnn.deterministic
+            assert not torch.backends.cudnn.benchmark
+            assert torch.get_num_threads() == 1
+        finally:
+            torch.set_num_threads(1)
     assert resumed["status"] == "complete"
     assert resumed["resumed_from_step"] == 128
     assert all(row["tag"] != "FAKE" for row in _non_sps(run_dir))
@@ -412,6 +423,21 @@ def test_run_directory_lock_rejects_a_second_writer_and_can_be_reopened(tmp_path
 
     with exclusive_run_directory(tmp_path):
         assert (tmp_path / ".training.lock").is_file()
+
+
+def test_resume_attempt_does_not_read_a_checkpoint_while_another_writer_has_the_lock(tmp_path, monkeypatch):
+    from miae01_dqn.checkpoint import exclusive_run_directory
+
+    checkpoint = tmp_path / "checkpoint.pt"
+    checkpoint.touch()
+
+    def reject_unlocked_read(*args, **kwargs):
+        pytest.fail("resume read the checkpoint before acquiring the run lock")
+
+    monkeypatch.setattr(runner, "load_checkpoint", reject_unlocked_read)
+    with exclusive_run_directory(tmp_path):
+        with pytest.raises(CheckpointError, match="cannot lock training run"):
+            runner.run_experiment(resume_from=checkpoint)
 
 
 def test_resume_rejects_a_different_cuda_runtime(monkeypatch):

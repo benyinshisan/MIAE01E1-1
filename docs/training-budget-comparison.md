@@ -94,8 +94,9 @@ that the sample standard deviation cannot be computed.
 Each run finished 5M decisions and 1,246,875 updates on the RTX 4070 Ti SUPER,
 with a 200k replay capacity and 20 evaluations of 30 games each. The selected
 2.5M and 5M points are the tenth and twentieth evaluations. All 60 round
-means were independently recomputed from the raw scores. The first ten
-score vectors for each of the new runs matched that seed's 2.5M archive.
+means were independently recomputed from the raw scores. For seeds 2 and 3,
+the first ten score vectors matched their respective 2.5M archives. Seed 1's
+2.5M comparison point comes from its 4070 extension run.
 
 | Seed | 2.5M mean | 5M mean | Paired gain | Raw records |
 | --- | ---: | ---: | ---: | --- |
@@ -108,6 +109,8 @@ Seed 1 used launch commit `fdce4db`. Seeds 2 and 3 used local runtime
 identical across the runs. On the same GPU, the checkpoint-enabled runtime
 matched all 53 comparable training metric rows from the first 16,000
 decisions of the seed 1 archive, including the window covering 875 updates.
+The comparison uses actual probe rows through decision 16,000 and excludes
+wall-clock throughput and evaluation records. [Probe metrics](evidence/issue-41/compatibility-training-metrics.jsonl) · [Seed 1 metrics](../runs/pong-budget-5m-seed1/metrics.jsonl)
 Seeds 2 and 3 finished without resuming. Their final weights and full replay
 checkpoints are stored outside Git, with weight SHA-256 values in the run
 verification records. For these two runs, the archived config uses a relative

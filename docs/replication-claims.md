@@ -71,5 +71,6 @@ points. Both spreads are sample standard deviations across the three seeds.
 Seed 1 used the original runtime; seeds 2 and 3 used the checkpoint-enabled
 runtime. The compatibility run matched 53 training metrics over the first
 16,000 seed 1 decisions, and the first ten evaluation vectors for seeds 2 and
-3 matched their previous runs exactly. The main replication claim still uses
-the archived 2.5M setting. [Budget comparison](evidence/issue-41/summary.md) · [Runtime and verification](training-budget-comparison.md)
+3 matched their previous runs exactly. The human-score comparison describes
+these three observed seed means; seed 3 was 0.733 points above the reference.
+The main replication claim still uses the archived 2.5M setting. [Budget comparison](evidence/issue-41/summary.md) · [Runtime and verification](training-budget-comparison.md)
