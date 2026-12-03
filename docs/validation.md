@@ -172,9 +172,9 @@ is claimed.
 ## Issue #28: frozen result index
 
 Baseline regeneration, the opt-in #41 comparison and the #50 archive checks
-were repeated on 2026-12-03 from candidate `002ac36` with the CPU environment
-`~/miae01-readiness/env/bin/python`. Outputs were written to temporary
-directories, not to the archived evidence.
+were repeated on 2026-12-03 in a local CPU environment after combining the
+reviewed #50 and #52 changes. The commands wrote new outputs to temporary
+directories for comparison with the archive.
 
 The default command
 `python -m miae01_dqn.summary --runs-dir runs --output-dir <tmp> --seeds 1,2,3`

@@ -58,7 +58,7 @@ non-zero on any mismatch or missing file.
 Print the expected values without reading any weight:
 
 ```bash
-~/miae01-readiness/env/bin/python \
+python \
   docs/evidence/issue-24/verify_canonical_checkpoints.py --expected
 ```
 
@@ -66,7 +66,7 @@ Verify local handoff copies (repeat `--artifact`; only supply what you actually
 have):
 
 ```bash
-~/miae01-readiness/env/bin/python \
+python \
   docs/evidence/issue-24/verify_canonical_checkpoints.py \
   --artifact seed1="$WEIGHTS_DIR/seed1_cap200k_complete/agent.pt" \
   --artifact seed2="$WEIGHTS_DIR/seed2_cap200k_complete/agent.pt" \
