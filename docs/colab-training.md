@@ -104,3 +104,130 @@ Before scheduling all three seeds, record the GPU hours, compute units and
 minimum deliverable for each of the three repositories sharing the account.
 Keep the local short-run evidence and the hosted Colab measurements identified by
 their actual execution environments.
+
+## Verification status (2026-12-03)
+
+### Hosted artifact: one completed single-session T4 run
+
+`runs/seed1_colab_20261201T105134253774Z/` is an untracked local copy of one
+completed hosted run whose layout and fingerprint match
+`notebooks/seed1_colab.ipynb` at `d3b95ba`. The fingerprint was written by the
+notebook itself, so it is artifact-backed rather than an independent Colab
+attestation. The copy is internally consistent:
+
+- `result.json` has `status: "complete"`, 2,500,000 decisions, 10,000,000
+  nominal frames, 621,875 updates, 1,864 episodes and 9,715.5 s wall time.
+- `evaluations.json` has ten 30-game rows at 1,000,000-frame intervals from
+  1,000,000 through 10,000,000; the final mean is -0.4333 (normalized 67.56).
+- `result.evaluations` equals `evaluations.json`, and
+  `comparison.json.colab_checkpoint_sha256` equals the SHA-256 of `agent.pt`.
+
+| Field | Observed value |
+|---|---|
+| GPU / driver / memory | Tesla T4, 580.82.07, 15,360 MiB |
+| CUDA / cuDNN / PyTorch | 12.1 / 9.1.0 / 2.4.1+cu121 |
+| Python / NumPy / Gymnasium / ALE | 3.12.3 / 2.5.4 / 1.0.0 / 0.10.1 |
+| Source commit | `d3b95ba4ec181c76b9cb3632e7da05fc6f3750ed` |
+| Settings | seed 1, replay 200,000, batch 32, gamma 0.99, lr 2.5e-4, learn every 4 decisions, target every 10,000 updates, epsilon 1.0→0.1 over 1M frames, evaluation every 1M frames × 30 games at epsilon 0.05 |
+| `agent.pt` SHA-256 | `e291fa5a50c63cfc57545a3fea33f386f06949f5f4f1f242df6e0dc78e72b427` |
+| `result.json` SHA-256 | `1b7917ae33bfe29e64c90e8f59859e7516f289b0a1de4cd2d4d0ff7219379571` |
+| `config.json` SHA-256 | `64b17013e820c1f0d41773f76f594a7cfd2137d7fc7f23bf10b98834b73f80b7` |
+
+This is one uninterrupted 2.5M-decision session, not the 5M-decision budget
+experiment.
+
+### What is not evidenced
+
+The artifact has no `checkpoint.pt` and no `resume.json`; its config sets
+`run.save_checkpoints: true` but has no `checkpoint_every_steps`. The notebook
+mounts no Drive and has no resume cell: it downloads a ZIP at the end. Therefore
+the Issue #40 Drive cross-session resume path is **not verified on hosted
+Colab**. No hosted checkpoint size, Drive upload/download time, compute-unit
+(CCU) consumption or session-limit observation exists. On 2026-12-03 the Colab
+connector failed with `Unauthorized` and was removed, so live re-query is
+unavailable; no cloud run was attempted for this status.
+
+Local evidence is separate: `tests/test_checkpoint_resume.py` passed 11/11 on CPU
+on 2026-12-03 (18.15 s), and the local RTX 4070 Ti SUPER probe in
+`docs/evidence/issue-42/local-4070-probe.json` is a local run. Neither proves a
+T4 or Drive resume.
+
+### Bounded handoff: exact resume across sessions
+
+Run this after the setup section above, in a GPU runtime, and keep the active run
+on VM-local disk. The smoke uses a 20,000-entry replay ring (about 0.56 GB per
+checkpoint), 20,000 decisions and a checkpoint every 2,000 decisions; at the
+observed ~250 decisions/s it finishes well inside 15 minutes including startup
+and one checkpoint write. It is deliberately too small to reach a scheduled
+1M-frame evaluation; the local regression covers evaluation history.
+
+Session A, interrupt after the first complete checkpoint:
+
+```bash
+export RUN=/content/runs/resume-drive-smoke-seed1
+mkdir -p /content/runs
+python -m miae01_dqn.runner --device cuda --seed 1 \
+  --replay-capacity 20000 --total-agent-steps 20000 \
+  --checkpoint-every-steps 2000 --save-checkpoints \
+  --log-dir /content/runs --run-name resume-drive-smoke-seed1 &
+pid=$!
+while [ ! -s "$RUN/checkpoint.pt" ]; do sleep 1; done
+kill -9 "$pid"; wait "$pid" 2>/dev/null || true
+test ! -e "$RUN/result.json"
+python tools/check_training_resume.py "$RUN/checkpoint.pt" --trusted-full
+tar -C /content/runs -czf /content/resume-smoke.tgz resume-drive-smoke-seed1
+```
+
+Upload `/content/resume-smoke.tgz` to Drive through the Files pane (the notebook
+has no Drive mount). In a new runtime, restore it and resume:
+
+```bash
+tar -C /content/runs -xzf /content/resume-smoke.tgz
+python -m miae01_dqn.runner --resume /content/runs/resume-drive-smoke-seed1
+test -e /content/runs/resume-drive-smoke-seed1/result.json
+```
+
+Run an uninterrupted control with the same arguments and a unique run name, then
+compare non-SPS metrics, evaluations and final weights:
+
+```bash
+python -m miae01_dqn.runner --device cuda --seed 1 \
+  --replay-capacity 20000 --total-agent-steps 20000 \
+  --checkpoint-every-steps 2000 --save-checkpoints \
+  --log-dir /content/runs --run-name resume-drive-control-seed1
+python - <<'PY'
+import hashlib, json, pathlib
+base = pathlib.Path('/content/runs')
+a, b = base / 'resume-drive-smoke-seed1', base / 'resume-drive-control-seed1'
+def rows(path):
+    out = []
+    for line in (path / 'metrics.jsonl').read_text().splitlines():
+        row = json.loads(line)
+        if row['tag'] != 'SPS':
+            out.append(row)
+    return out
+assert rows(a) == rows(b), 'non-SPS metrics differ'
+assert json.loads((a / 'evaluations.json').read_text()) == \
+       json.loads((b / 'evaluations.json').read_text())
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+assert sha(a / 'agent.pt') == sha(b / 'agent.pt'), 'final weights differ'
+print('exact resume matches the uninterrupted control')
+PY
+```
+
+Compare the two sessions' GPU model, driver, CUDA and cuDNN fingerprints first.
+A difference means the run is not bit-exact under the conditions in
+[the resume guide](checkpoint-resume.md#6-exact-continuity-conditions); record it
+rather than claiming continuity.
+
+Record for Issue #40/#42: GPU name/VRAM/driver, torch/CUDA/cuDNN, replay capacity,
+checkpoint step and file size, checkpoint write seconds, Drive upload and
+download seconds, resumed-from step, and whether the comparison script passes.
+Read CCU before and after the run from the Colab Resources pane; it has no
+scriptable API here. To measure the production transfer size, repeat once with
+`--replay-capacity 200000 --total-agent-steps 250000
+--checkpoint-every-steps 250000`; this writes one ~5.6 GB checkpoint at 250,000
+decisions (~20 minutes plus save time) without running the full 5M budget, and
+records the same fields. Do not treat the 20k smoke as evidence for the 5.6 GB
+transfer cost.
