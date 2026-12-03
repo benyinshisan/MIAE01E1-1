@@ -168,3 +168,45 @@ The skip is the pre-existing CUDA-unavailable guard. TensorBoard events are
 append-only, so they may retain scalars written after the last checkpoint;
 `metrics.jsonl` is the exact log. No Colab or online execution was performed or
 is claimed.
+
+## Issue #28: frozen result index
+
+Baseline regeneration, the opt-in #41 comparison and the #50 archive checks
+were repeated on 2026-12-03 from candidate `002ac36` with the CPU environment
+`~/miae01-readiness/env/bin/python`. Outputs were written to temporary
+directories, not to the archived evidence.
+
+The default command
+`python -m miae01_dqn.summary --runs-dir runs --output-dir <tmp> --seeds 1,2,3`
+exited 0. The three per-seed CSV files were byte-identical to
+[`evidence/issue-28`](evidence/issue-28/summary.md), and `summary.json` differed
+only in generation time and output path. The three seed means remain
+8.467, −13.767 and −14.867; the mean is −6.722 and the sample standard
+deviation is 13.165 (`ddof=1`). A seed 1-only run also exited 0 with a null
+sample standard deviation, and requesting a missing seed 4 produced explicit
+missing-seed warnings.
+
+The opt-in command from [training-budget-comparison.md](training-budget-comparison.md)
+exited 0 with three complete pairs. It reproduced the archived paired gains
+32.800, 31.867 and 24.900, mean 29.856, sample standard deviation 4.317, and a
+5M-decision mean of 15.356. The CSV was byte-identical to the archived
+[#41 output](evidence/issue-41/summary.md).
+
+The [#44 Q-value entry](evidence/issue-44/summary.md) documents the frozen
+protocol, checkpoint SHA-256, 256 replay-verified forks, 30 valid pairs and the
+reproduction command. Its rerun needs the external seed 1 checkpoint, so only
+the entry point and archived arithmetic were checked here.
+
+For #50, `tools/verify_pong_imitation_evidence.py --root docs/evidence/pong-imitation`
+exited 0 and recomputed the 258/300 formal win rate plus the equal-budget search
+counts. The archive also passes `sha256sum -c SHA256SUMS`, including the
+[21–2 replay](evidence/pong-imitation/demo/pong-challenger-win-21-2.mp4), its
+[replay metadata](evidence/pong-imitation/demo/replay.json), and the
+[equal-budget search table](evidence/pong-imitation/README.md) with the
+[raw search](evidence/pong-imitation/search/search.json),
+[failure pools](evidence/pong-imitation/search/failure-pools.json) and
+[nine-game replay check](evidence/pong-imitation/formal/formal-replay-check.json).
+
+Still deferred: the capacity ablation needs the #27 paired 50k/100k runs, the
+summary's `failure_search` field remains explicitly unavailable, and #50
+provides an equal-budget table rather than the chart requested by #28.
