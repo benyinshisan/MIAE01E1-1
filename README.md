@@ -44,7 +44,7 @@ Normalization: `100 × (ours − random) / (human − random)`.
 
 **Not reproduced:** generality across 49 games (hardware-limited; every deviation from the paper, with the reason, is listed in [`docs/deviations.md`](docs/deviations.md)).
 
-**Planned extension:** compare two fixed training budgets at 200k replay capacity. Treat the 50k / 100k / 200k capacity ablation as a separate candidate experiment. See [the claims and experiment plan](docs/replication-claims.md) and the [opt-in budget-comparison usage](docs/training-budget-comparison.md).
+**Training-budget extension:** three matched runs at 200k replay capacity gained **29.856 ± 4.317** raw points from 2.5M to 5M decisions (mean and sample standard deviation of the paired gains). All three 5M seed means exceeded the published human baseline. Their mean was **15.356 ± 4.610**. [Results and learning curves](docs/evidence/issue-41/summary.md) · [Reproduction command](docs/training-budget-comparison.md)
 
 ---
 

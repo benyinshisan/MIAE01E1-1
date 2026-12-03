@@ -74,17 +74,15 @@ archived 3080 policy and other seeds open.
 
 ## Training-budget extension
 
-In a local RTX 4070 Ti SUPER run with a 200k replay buffer, seed 1 scored
-−14.867 after 2.5 million decisions and +17.933 after 5 million decisions.
-Both values average 30 evaluation games from their corresponding checkpoints
-on the same training trajectory. The gain was 32.800 points.
-The first ten evaluation score vectors exactly matched the earlier 4070 seed 1
-retrain. The final extension score was 8.633 points above the published human
-baseline and 0.967 points below the paper's DQN score.
+On the local RTX 4070 Ti SUPER with a 200k replay buffer, all three seeds
+improved between 2.5M and 5M decisions. Each pair compares two 30-game
+evaluations from the same trajectory. Seed gains were 32.800, 31.867 and
+24.900 points, giving a mean gain of 29.856 ± 4.317 across seeds. Mean score
+at 5M was 15.356 ± 4.610, 6.056 above the published human baseline and 3.544
+below the paper's DQN score. Seed 3 reached 10.033, only 0.733 above the
+human baseline, showing variation in the benefit across seeds. [Budget comparison](evidence/issue-41/summary.md) · [Raw evaluations by run](training-budget-comparison.md#archived-runs)
 
-This result shows that additional training recovered much of the score gap
-for this seed under our recipe. The result covers one of three planned seeds.
-Seed 2 and seed 3 are pending, and the verdict for the archived three-seed
-experiment at 2.5 million decisions still applies to that setting.
-[Budget comparison](evidence/issue-41/summary.md)
-· [Raw evaluations](../runs/pong-budget-5m-seed1/evaluations.json)
+The extension uses 4070 runs for all three seeds. Its 2.5M seed 1 value
+comes from that run's own trajectory. The 3080 seed 1 archive remains in
+the main replication table, whose scope is 2.5M decisions. The 5M comparison
+uses three seed means and the published human reference as a fixed benchmark.

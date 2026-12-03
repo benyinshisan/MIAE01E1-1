@@ -1,0 +1,12 @@
+{
+  "seed": 1,
+  "agent_steps": 16000,
+  "updates": 875,
+  "matched_training_metrics": 53,
+  "checkpoint_interval": 8000,
+  "metrics_excluded": [
+    "SPS",
+    "evaluation"
+  ],
+  "passed": true
+}

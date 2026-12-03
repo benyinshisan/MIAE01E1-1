@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-29T21:25:30.752280+00:00",
+  "generated_at_utc": "2026-12-03T04:47:36.000343+00:00",
   "runs_dir": "runs",
   "output_dir": "docs/evidence/issue-41",
   "capacity": 200000,
@@ -231,9 +231,7 @@
     "reason": "尚未找到 Issue #25/#26 的失败开局清单与等预算对照产物"
   },
   "warnings": [
-    "容量消融: 未找到 200000 以外的完整运行（依赖 Issue #27）",
-    "训练预算对比: 只有 1 个完整配对种子，无法计算样本标准差（ddof=1）",
-    "训练预算对比: 请求种子 [2, 3] 没有完整配对结果"
+    "容量消融: 未找到 200000 以外的完整运行（依赖 Issue #27）"
   ],
   "training_budget_comparison": {
     "requested_points": [
@@ -247,7 +245,7 @@
     ],
     "runs": [
       {
-        "selected": "pong-budget-5m-seed1",
+        "selected": "runs/pong-budget-5m-seed1",
         "run_dir": "runs/pong-budget-5m-seed1",
         "seed": 1,
         "capacity": 200000,
@@ -343,31 +341,240 @@
         "missing_points": [],
         "duplicate_seed": false,
         "error": null
+      },
+      {
+        "selected": "runs/pong-budget-5m-seed2",
+        "run_dir": "runs/pong-budget-5m-seed2",
+        "seed": 2,
+        "capacity": 200000,
+        "status": "complete",
+        "agent_steps": 5000000,
+        "frames": 20000000,
+        "hardware": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+          "torch": "2.4.1+cu121",
+          "available_memory_bytes": 19017969664
+        },
+        "points": {
+          "10000000": {
+            "frame": 10000000,
+            "games": 30,
+            "mean": -13.766666666666667,
+            "population_std": 4.152776848755005,
+            "scores": [
+              -11.0,
+              0.0,
+              -15.0,
+              -10.0,
+              -11.0,
+              -10.0,
+              -17.0,
+              -18.0,
+              -18.0,
+              -15.0,
+              -15.0,
+              -17.0,
+              -17.0,
+              -12.0,
+              -14.0,
+              -6.0,
+              -18.0,
+              -15.0,
+              -9.0,
+              -11.0,
+              -13.0,
+              -19.0,
+              -16.0,
+              -12.0,
+              -18.0,
+              -17.0,
+              -12.0,
+              -17.0,
+              -12.0,
+              -18.0
+            ]
+          },
+          "20000000": {
+            "frame": 20000000,
+            "games": 30,
+            "mean": 18.1,
+            "population_std": 1.6196707484341792,
+            "scores": [
+              15.0,
+              16.0,
+              19.0,
+              18.0,
+              19.0,
+              20.0,
+              19.0,
+              21.0,
+              17.0,
+              17.0,
+              19.0,
+              20.0,
+              20.0,
+              19.0,
+              19.0,
+              17.0,
+              17.0,
+              19.0,
+              18.0,
+              19.0,
+              15.0,
+              18.0,
+              18.0,
+              19.0,
+              14.0,
+              19.0,
+              17.0,
+              17.0,
+              18.0,
+              20.0
+            ]
+          }
+        },
+        "point_errors": {},
+        "paired_difference": 31.866666666666667,
+        "missing_points": [],
+        "duplicate_seed": false,
+        "error": null
+      },
+      {
+        "selected": "runs/pong-budget-5m-seed3",
+        "run_dir": "runs/pong-budget-5m-seed3",
+        "seed": 3,
+        "capacity": 200000,
+        "status": "complete",
+        "agent_steps": 5000000,
+        "frames": 20000000,
+        "hardware": {
+          "device": "cuda",
+          "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+          "torch": "2.4.1+cu121",
+          "available_memory_bytes": 19343155200
+        },
+        "points": {
+          "10000000": {
+            "frame": 10000000,
+            "games": 30,
+            "mean": -14.866666666666667,
+            "population_std": 3.2427697352040825,
+            "scores": [
+              -19.0,
+              -19.0,
+              -16.0,
+              -20.0,
+              -15.0,
+              -9.0,
+              -16.0,
+              -16.0,
+              -13.0,
+              -16.0,
+              -19.0,
+              -16.0,
+              -14.0,
+              -19.0,
+              -14.0,
+              -16.0,
+              -13.0,
+              -8.0,
+              -13.0,
+              -9.0,
+              -9.0,
+              -14.0,
+              -16.0,
+              -11.0,
+              -16.0,
+              -16.0,
+              -19.0,
+              -16.0,
+              -12.0,
+              -17.0
+            ]
+          },
+          "20000000": {
+            "frame": 20000000,
+            "games": 30,
+            "mean": 10.033333333333333,
+            "population_std": 3.229895079135269,
+            "scores": [
+              6.0,
+              9.0,
+              8.0,
+              14.0,
+              14.0,
+              9.0,
+              11.0,
+              8.0,
+              9.0,
+              14.0,
+              4.0,
+              13.0,
+              14.0,
+              6.0,
+              7.0,
+              15.0,
+              9.0,
+              13.0,
+              11.0,
+              5.0,
+              15.0,
+              7.0,
+              11.0,
+              11.0,
+              6.0,
+              12.0,
+              11.0,
+              5.0,
+              12.0,
+              12.0
+            ]
+          }
+        },
+        "point_errors": {},
+        "paired_difference": 24.9,
+        "missing_points": [],
+        "duplicate_seed": false,
+        "error": null
       }
     ],
     "paired_seeds": [
-      1
-    ],
-    "missing_paired_seeds": [
+      1,
       2,
       3
     ],
+    "missing_paired_seeds": [],
     "duplicate_seeds": [],
-    "n_pairs": 1,
+    "n_pairs": 3,
     "per_seed_paired_differences": {
-      "1": 32.8
+      "1": 32.8,
+      "2": 31.866666666666667,
+      "3": 24.9
     },
-    "mean_paired_difference": 32.8,
-    "sample_std_paired_difference": null,
-    "later_mean": 17.933333333333334,
-    "later_minus_human": 8.633333333333333,
-    "later_minus_paper_dqn": -0.966666666666665,
+    "mean_paired_difference": 29.855555555555554,
+    "sample_std_paired_difference": 4.316934783608148,
+    "later_mean": 15.355555555555556,
+    "later_minus_human": 6.055555555555555,
+    "later_minus_paper_dqn": -3.5444444444444425,
     "hardware": [
       {
         "device": "cuda",
         "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
         "torch": "2.4.1+cu121",
         "available_memory_bytes": 18076717056
+      },
+      {
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "torch": "2.4.1+cu121",
+        "available_memory_bytes": 19017969664
+      },
+      {
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "torch": "2.4.1+cu121",
+        "available_memory_bytes": 19343155200
       }
     ]
   }

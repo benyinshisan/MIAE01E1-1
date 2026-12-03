@@ -1,0 +1,15 @@
+{
+  "seed": 3,
+  "agent_steps": 5000000,
+  "updates": 1246875,
+  "checkpoint_sha256": "e5a2825ce2455328e6c37c434a15ed34dc4921bbe8cdfd536c50e0a6ba887632",
+  "checkpoint_in_git": false,
+  "early_at_frame": 10000000,
+  "later_at_frame": 20000000,
+  "early_mean": -14.866666666666667,
+  "later_mean": 10.033333333333333,
+  "paired_difference": 24.9,
+  "wall_clock_s": 7659.2125001549975,
+  "resume_count": 0,
+  "source_commit_at_launch": "e63c69a2f0163317a8ecf20abdb0135e1b1f3140"
+}

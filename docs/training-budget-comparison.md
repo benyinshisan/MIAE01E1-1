@@ -11,9 +11,9 @@ python -m miae01_dqn.summary \
     --runs-dir runs \
     --output-dir docs/evidence/issue-41 \
     --seeds 1,2,3 \
-    --budget-run runs/seed1_cap200k_budget20m \
-    --budget-run runs/seed2_cap200k_budget20m \
-    --budget-run runs/seed3_cap200k_budget20m \
+    --budget-run runs/pong-budget-5m-seed1 \
+    --budget-run runs/pong-budget-5m-seed2 \
+    --budget-run runs/pong-budget-5m-seed3 \
     --budget-points 10M,20M
 ```
 
@@ -88,3 +88,26 @@ and in the warnings, even when the other seeds do pair successfully.
 When only one seed has a complete pair, the mean difference is still reported,
 `sample_std_paired_difference` is `null`, and both the warnings and Markdown state
 that the sample standard deviation cannot be computed.
+
+## Archived runs
+
+Each run finished 5M decisions and 1,246,875 updates on the RTX 4070 Ti SUPER,
+with a 200k replay capacity and 20 evaluations of 30 games each. The selected
+2.5M and 5M points are the tenth and twentieth evaluations. All 60 round
+means were independently recomputed from the raw scores. The first ten
+score vectors for each of the new runs matched that seed's 2.5M archive.
+
+| Seed | 2.5M mean | 5M mean | Paired gain | Raw records |
+| --- | ---: | ---: | ---: | --- |
+| 1 | −14.867 | 17.933 | 32.800 | [evaluations](../runs/pong-budget-5m-seed1/evaluations.json) · [verification](../runs/pong-budget-5m-seed1/verification.json) |
+| 2 | −13.767 | 18.100 | 31.867 | [evaluations](../runs/pong-budget-5m-seed2/evaluations.json) · [verification](../runs/pong-budget-5m-seed2/verification.json) |
+| 3 | −14.867 | 10.033 | 24.900 | [evaluations](../runs/pong-budget-5m-seed3/evaluations.json) · [verification](../runs/pong-budget-5m-seed3/verification.json) |
+
+Seed 1 used launch commit `fdce4db`. Seeds 2 and 3 used local runtime
+`e63c69a` with periodic checkpointing. The archived scientific settings are
+identical across the runs. On the same GPU, the checkpoint-enabled runtime
+matched all 53 comparable training metric rows from the first 16,000
+decisions of the seed 1 archive, including the window covering 875 updates.
+Seeds 2 and 3 finished without resuming. Their final weights and full replay
+checkpoints are stored outside Git, with weight SHA-256 values in the run
+verification records. [Frozen plan](evidence/issue-41/plan.json) · [Runtime check](evidence/issue-41/compatibility.json) · [Archive checksums](evidence/issue-41/SHA256SUMS)

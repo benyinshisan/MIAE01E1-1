@@ -53,8 +53,8 @@ the opening-level sensitivity analysis.
 
 ## Extension. Effect of training duration
 
-Fix the implementation, replay capacity at 200,000, seeds 1–3 and the evaluation
-protocol. Compare the 2.5 million-decision result with a predeclared later point
+Fix the learning configuration, replay capacity at 200,000, seeds 1–3 and the
+evaluation protocol. Compare the 2.5 million-decision result with a predeclared later point
 from the same training trajectory for each seed. The later point is 5 million
 decisions. Report per-seed paired differences, actual hardware, and the
 remaining distances to 9.3 and 18.9. This extension tests the
@@ -64,9 +64,12 @@ comparison is implemented and documented in
 Issue #28 report remains unchanged.
 [Issue #41](https://github.com/benyinshisan/MIAE01E1-1/issues/41)
 
-**Current coverage: one of three seeds.** On the local RTX 4070 Ti SUPER, seed 1
-rose from −14.867 to +17.933 across the two 30-game evaluations, a paired gain of
-32.800 points. The final mean was 8.633 above the paper's human baseline and
-0.967 below its DQN result. Seeds 2 and 3 remain pending. The paired three-seed
-mean and sample standard deviation are therefore unavailable.
-[Budget comparison](evidence/issue-41/summary.md)
+**All three seed means exceed the published human benchmark at 5M decisions.**
+Their mean was 15.356 ± 4.610 raw points, 6.056 above the published human score
+and 3.544 below the paper's DQN mean. The within-run gain was 29.856 ± 4.317
+points. Both spreads are sample standard deviations across the three seeds.
+Seed 1 used the original runtime; seeds 2 and 3 used the checkpoint-enabled
+runtime. The compatibility run matched 53 training metrics over the first
+16,000 seed 1 decisions, and the first ten evaluation vectors for seeds 2 and
+3 matched their previous runs exactly. The main replication claim still uses
+the archived 2.5M setting. [Budget comparison](evidence/issue-41/summary.md) · [Runtime and verification](training-budget-comparison.md)
