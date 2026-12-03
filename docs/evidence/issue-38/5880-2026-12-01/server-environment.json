@@ -1,0 +1,18 @@
+{
+  "author": "陈博文",
+  "student_id": "2260031814",
+  "source_commit": "d3b95ba4ec181c76b9cb3632e7da05fc6f3750ed",
+  "started_at": "2026-12-01T13:41:49.036205+00:00",
+  "python": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:50:58) [GCC 12.3.0]",
+  "platform": "Linux-6.8.0-110-generic-x86_64-with-glibc2.35",
+  "torch": "2.4.1+cu121",
+  "numpy": "2.5.4",
+  "gymnasium": "1.0.0",
+  "ale": "0.10.1",
+  "opencv": "5.0.0",
+  "gpu": "NVIDIA RTX 5880 Ada Generation",
+  "cudnn": 90100,
+  "cuda": "12.1",
+  "driver": "580.126.09",
+  "fixture_sha256": "b52b0d010e4b3b90f8012cae3e72ec80852bc126f829bad2d74d7840dd09da54"
+}
