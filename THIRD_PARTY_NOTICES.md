@@ -6,8 +6,11 @@ Third-party components used in this repository, with their licences.
 
 | Component | Commit / version | Licence | Used in |
 |---|---|---|---|
-| [cleanrl](https://github.com/vwxyzjn/cleanrl) | `fe8d8a03c41a7ef5b523e2e354bd01c363e786bb` | MIT | `envs.py`, `buffer.py`, `network.py` (structure) |
-| [stable-baselines3](https://github.com/DLR-RM/stable-baselines3) | — | MIT | upstream of cleanrl's Atari wrappers and replay buffer; structure reference for `network.py` |
+| [cleanrl](https://github.com/vwxyzjn/cleanrl) | `fe8d8a03c41a7ef5b523e2e354bd01c363e786bb` | MIT | `envs.py`, `buffer.py` |
+| [stable-baselines3](https://github.com/DLR-RM/stable-baselines3) | — | MIT | upstream of cleanrl's Atari wrappers and replay buffer |
+
+The original `network.py` implementation commit (`6bda569`) credits the Nature DQN
+paper and SB3 `NatureCNN` as architectural references.
 
 ## Runtime dependencies (installed via pip, not redistributed)
 

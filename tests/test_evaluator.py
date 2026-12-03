@@ -193,6 +193,26 @@ def test_wrong_repeat_is_detected():
     assert factory.environments[0].closed
 
 
+@pytest.mark.parametrize("end_after", [1, 2])
+def test_short_repeat_is_allowed_only_when_the_game_ends(end_after):
+    class ShortRepeatEnv(EvaluationEnv):
+        def step(self, action):
+            result = super().step(action)
+            self.frames -= 3
+            return result
+
+    env = ShortRepeatEnv(end_after=end_after)
+    evaluator = Evaluator(
+        GreedyAgent(), SimpleNamespace(make_eval=lambda seed: env), EvalSpec(episodes=1)
+    )
+    if end_after == 1:
+        assert evaluator.evaluate(0).scores == (2.5,)
+    else:
+        with pytest.raises(ValueError, match="frame advance"):
+            evaluator.evaluate(0)
+    assert env.closed
+
+
 def test_factory_clips_training_rewards_but_keeps_raw_evaluation(monkeypatch):
     from miae01_dqn.config import EnvSpec
     from miae01_dqn.envs import EnvFactory

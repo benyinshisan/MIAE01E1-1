@@ -219,6 +219,9 @@ class RunSpec:
     run_name: str = ""
     log_dir: Path = field(default_factory=lambda: Path("runs"))
     save_checkpoints: bool = False
+    # Full training checkpoints (agent + replay + trainer + env + evaluator).
+    # 0 keeps the historical behaviour: only the final agent.pt is written.
+    checkpoint_every_steps: int = 0
 
     def __post_init__(self) -> None:
         _check_types(self)
@@ -228,6 +231,10 @@ class RunSpec:
         )
         assert "/" not in self.run_name and "\\" not in self.run_name, (
             f"run_name must not contain path separators, got {self.run_name!r}"
+        )
+        assert self.checkpoint_every_steps >= 0, (
+            "checkpoint_every_steps must be >= 0, "
+            f"got {self.checkpoint_every_steps}"
         )
 
     @property

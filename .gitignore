@@ -8,6 +8,8 @@ wandb/
 # 模型权重 / 检查点（任务书禁止提交 checkpoint，单文件 >50MB 也禁止）
 *.th
 *.pt
+*.pt.tmp-*
+.training.lock
 *.pth
 *.ckpt
 

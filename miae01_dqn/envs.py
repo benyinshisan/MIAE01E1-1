@@ -23,7 +23,8 @@ action repeat. Letting the ALE skip as well would multiply the action repeat
 from __future__ import annotations
 
 from collections import deque
-from typing import Any, Protocol
+from copy import deepcopy
+from typing import Any, Mapping, Protocol
 
 import ale_py
 import cv2
@@ -349,6 +350,237 @@ class EnvFactory:
         return self._meta
 
 
+# --------------------------------------------------------------------------
+# exact training-environment checkpoints
+# --------------------------------------------------------------------------
+# A checkpoint that only stores network weights cannot continue a run at the
+# same observation: the ALE RNG, the current screen, the frame stack, the
+# episodic-life wrapper and the Python-side gym RNGs all matter. These helpers
+# capture the complete wrapper chain without advancing any random stream.
+_ENV_STATE_VERSION = 1
+# Automatic gymnasium wrappers have a small, fixed mutable surface. Keeping an
+# explicit allowlist avoids restoring arbitrary attributes from a checkpoint.
+_GYM_WRAPPER_FIELDS = {
+    "OrderEnforcing": ("_has_reset",),
+    "PassiveEnvChecker": (
+        "checked_reset",
+        "checked_step",
+        "checked_render",
+        "close_called",
+    ),
+    "TimeLimit": ("_elapsed_steps",),
+}
+_STATELESS_WRAPPERS = (
+    NoopReset,
+    MaxAndSkip,
+    FireReset,
+    ClipReward,
+    ResizeObservation,
+    Grayscale,
+)
+
+
+def _generator_state(rng: Any) -> dict[str, Any] | None:
+    if not isinstance(rng, np.random.Generator):
+        return None
+    return deepcopy(rng.bit_generator.state)
+
+
+def _generator_from_state(state: Mapping[str, Any]) -> np.random.Generator:
+    name = state.get("bit_generator", "PCG64")
+    bit_generator = getattr(np.random, name, None)
+    if bit_generator is None:
+        raise ValueError(f"unsupported numpy bit generator in checkpoint: {name!r}")
+    rng = np.random.Generator(bit_generator())
+    rng.bit_generator.state = deepcopy(dict(state))
+    return rng
+
+
+def _snapshot_node(node: Any) -> dict[str, Any]:
+    entry: dict[str, Any] = {"type": type(node).__name__}
+    rng_state = _generator_state(node.__dict__.get("_np_random"))
+    if rng_state is not None:
+        entry["np_random"] = rng_state
+
+    if hasattr(node, "ale") and hasattr(node.ale, "cloneState"):
+        clone = getattr(node.ale, "cloneState")
+        try:
+            ale_state = clone(include_rng=True)
+        except TypeError:  # older ale-py: positional include_rng
+            ale_state = clone(True)
+        entry["ale_state"] = ale_state
+        entry["frame_number"] = int(node.ale.getFrameNumber())
+        entry["episode_frame_number"] = int(node.ale.getEpisodeFrameNumber())
+        entry["np_random_seed"] = node.__dict__.get("_np_random_seed")
+        for space_name in ("action_space", "observation_space"):
+            space = node.__dict__.get(space_name)
+            if space is not None:
+                space_rng = _generator_state(space.__dict__.get("_np_random"))
+                if space_rng is not None:
+                    entry[space_name + "_rng"] = space_rng
+        return entry
+
+    if isinstance(node, FrameStack):
+        entry["num_stack"] = node._num_stack
+        entry["frames"] = [np.array(frame, copy=True) for frame in node._frames]
+        return entry
+    if isinstance(node, EpisodicLife):
+        entry["lives"] = int(node._lives)
+        entry["was_real_done"] = bool(node._was_real_done)
+        return entry
+    if isinstance(node, _SeedOnFirstReset):
+        entry["seed"] = int(node._seed)
+        entry["pending"] = bool(node._pending)
+        return entry
+    if isinstance(node, _STATELESS_WRAPPERS):
+        return entry
+
+    fields = _GYM_WRAPPER_FIELDS.get(type(node).__name__)
+    if fields is not None:
+        entry["fields"] = {
+            name: deepcopy(node.__dict__[name])
+            for name in fields
+            if name in node.__dict__
+        }
+        return entry
+
+    # A custom environment may opt in with its own state API. Without it, only
+    # the generator above is captured; arbitrary __dict__ restoration is not
+    # attempted.
+    state_dict = getattr(node, "state_dict", None)
+    if callable(state_dict):
+        entry["state_dict"] = state_dict()
+    return entry
+
+
+def snapshot_env(env: Any) -> dict[str, Any]:
+    """Capture an environment's complete runtime state.
+
+    The result is a plain, picklable mapping. It includes the ALE system state
+    with its RNG (``cloneState(include_rng=True)``), every wrapper's internal
+    counters/frames, and all gymnasium generators. Capture is read-only.
+    """
+    chain: list[dict[str, Any]] = []
+    node = env
+    while True:
+        chain.append(_snapshot_node(node))
+        if not hasattr(node, "env"):
+            break
+        node = node.env
+    return {"version": _ENV_STATE_VERSION, "chain": chain}
+
+
+def _restore_generator(target: Any, attr: str, state: Mapping[str, Any]) -> None:
+    current = target.__dict__.get(attr)
+    if isinstance(current, np.random.Generator):
+        current.bit_generator.state = deepcopy(dict(state))
+    else:
+        setattr(target, attr, _generator_from_state(state))
+
+
+def _restore_node(node: Any, entry: Mapping[str, Any]) -> None:
+    expected = entry.get("type")
+    actual = type(node).__name__
+    if expected != actual:
+        raise ValueError(
+            "checkpoint environment chain does not match this environment: "
+            f"expected {expected!r}, got {actual!r}"
+        )
+
+    if "np_random" in entry:
+        _restore_generator(node, "_np_random", entry["np_random"])
+
+    if "ale_state" in entry:
+        restore = getattr(node.ale, "restoreState")
+        restore(entry["ale_state"])
+        actual_frame = int(node.ale.getFrameNumber())
+        if actual_frame != int(entry["frame_number"]):
+            raise ValueError(
+                "ALE restore produced a different frame counter: "
+                f"{actual_frame} vs {entry['frame_number']}"
+            )
+        node.__dict__["_np_random_seed"] = entry.get("np_random_seed")
+        for space_name in ("action_space", "observation_space"):
+            key = space_name + "_rng"
+            if key in entry:
+                space = node.__dict__.get(space_name)
+                if space is None:
+                    raise ValueError(f"cannot restore {space_name} RNG: space is None")
+                _restore_generator(space, "_np_random", entry[key])
+        return
+
+    if isinstance(node, FrameStack):
+        frames = entry["frames"]
+        if len(frames) != node._num_stack:
+            raise ValueError(
+                f"frame stack has {len(frames)} frames, expected {node._num_stack}"
+            )
+        single_shape = tuple(node.observation_space.shape[1:])
+        restored = []
+        for frame in frames:
+            array = np.asarray(frame)
+            if array.shape != single_shape or array.dtype != np.uint8:
+                raise ValueError(
+                    f"frame stack entry must be {single_shape} uint8, "
+                    f"got {array.shape} {array.dtype}"
+                )
+            restored.append(array.copy())
+        node._frames = deque(restored, maxlen=node._num_stack)
+        return
+    if isinstance(node, EpisodicLife):
+        node._lives = int(entry["lives"])
+        node._was_real_done = bool(entry["was_real_done"])
+        return
+    if isinstance(node, _SeedOnFirstReset):
+        node._seed = int(entry["seed"])
+        node._pending = bool(entry["pending"])
+        return
+    if isinstance(node, _STATELESS_WRAPPERS):
+        return
+    if "fields" in entry:
+        for name, value in entry["fields"].items():
+            setattr(node, name, deepcopy(value))
+        return
+    if "state_dict" in entry:
+        load_state_dict = getattr(node, "load_state_dict", None)
+        if not callable(load_state_dict):
+            raise ValueError("checkpoint has custom env state but no load_state_dict")
+        load_state_dict(entry["state_dict"])
+
+
+def restore_env(env: Any, state: Mapping[str, Any]) -> None:
+    """Restore :func:`snapshot_env` before the next training step.
+
+    The caller must not call ``reset`` first: resetting would advance the ALE
+    and the wrapper RNGs and destroy exact continuation.
+    """
+    if int(state.get("version", -1)) != _ENV_STATE_VERSION:
+        raise ValueError(f"unsupported environment state version: {state.get('version')!r}")
+    entries = state.get("chain")
+    if not isinstance(entries, list):
+        raise ValueError("environment state must contain a chain list")
+    nodes = []
+    node = env
+    while True:
+        nodes.append(node)
+        if not hasattr(node, "env"):
+            break
+        node = node.env
+    if len(nodes) != len(entries):
+        raise ValueError(
+            f"checkpoint has {len(entries)} environment wrappers, "
+            f"this environment has {len(nodes)}"
+        )
+    for index, (node, entry) in enumerate(zip(nodes, entries)):
+        try:
+            _restore_node(node, entry)
+        except Exception as exc:
+            raise ValueError(
+                f"cannot restore environment wrapper {index} "
+                f"({type(node).__name__}): {exc}"
+            ) from exc
+
+
 __all__ = [
     "ClipReward",
     "EnvFactory",
@@ -360,4 +592,6 @@ __all__ = [
     "MaxAndSkip",
     "NoopReset",
     "ResizeObservation",
+    "restore_env",
+    "snapshot_env",
 ]

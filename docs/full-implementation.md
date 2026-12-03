@@ -36,9 +36,17 @@ Each successful run writes TensorBoard events, `metrics.jsonl`, `config.json`,
 `environment.json`, `evaluations.json`, `progress.json`, `result.json` and
 `curves.png`. Partial failures write `failure.json`; result.json is only written
 after training, final evaluation and plotting complete. Progress JSON includes
-SPS, wall clock and process resident memory. The optional local checkpoint stores
-model, optimizer and exploration RNG state. A resumable experiment additionally
-requires replay-buffer and environment snapshots.
+SPS, wall clock and process resident memory. `--save-checkpoints` keeps its
+historical meaning: it writes only the final weights/optimizer/RNG `agent.pt`.
+
+Full training-state checkpointing is explicit: `--checkpoint-every-steps N`
+writes an atomic, validated `checkpoint.pt` containing the agent, replay ring
+and sampling RNG, trainer counters, recent-100 returns, current observation,
+complete ALE/wrapper state with its RNG, evaluator seed stream, global RNGs and
+the exact metrics prefix. `--resume-from` (alias `--resume`) continues from the
+run directory or checkpoint file. The checkpoint must be copied with the same
+run's `metrics.jsonl`. See [checkpoint-resume.md](checkpoint-resume.md) for the
+format, exactness conditions and interrupt/completion rules.
 
 ## Agent numerical specification
 

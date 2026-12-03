@@ -1,0 +1,216 @@
+{
+  "source_commit": "67924bd",
+  "execution": "local WSL, not hosted Colab",
+  "gpu_driver": "621.24",
+  "config": {
+    "env": {
+      "env_id": "ALE/Pong-v5",
+      "frame_size": 84,
+      "frame_stack": 4,
+      "action_repeat": 4,
+      "noop_max": 30,
+      "frameskip": 1,
+      "repeat_action_probability": 0.0,
+      "episodic_life": true,
+      "clip_reward": true,
+      "grayscale": true,
+      "max_and_skip": true
+    },
+    "optim": {
+      "kind": "rmsprop",
+      "lr": 0.00025,
+      "momentum": 0.95,
+      "alpha": 0.95,
+      "eps": 0.01,
+      "td_error_clip": 1.0,
+      "grad_clip_norm": null
+    },
+    "algo": {
+      "gamma": 0.99,
+      "batch_size": 32,
+      "replay_capacity": 200000,
+      "replay_start_frames": 50000,
+      "learn_every_steps": 4,
+      "target_update_every_updates": 10000,
+      "eps_start": 1.0,
+      "eps_end": 0.1,
+      "eps_decay_frames": 1000000,
+      "total_agent_steps": 250000,
+      "action_repeat": 4
+    },
+    "eval": {
+      "every_frames": 1000000,
+      "episodes": 30,
+      "epsilon": 0.05,
+      "max_episode_frames": 18000
+    },
+    "run": {
+      "seed": 1,
+      "device": "cuda",
+      "run_name": "local-4070-probe-seed1",
+      "save_checkpoints": false
+    }
+  },
+  "environment": {
+    "torch": "2.4.1+cu121",
+    "numpy": "2.5.5",
+    "gymnasium": "1.0.0",
+    "ale": "0.10.1",
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "available_memory_bytes": 18304155648
+  },
+  "result": {
+    "status": "complete",
+    "train": {
+      "agent_steps": 250000,
+      "frames": 1000000,
+      "updates": 59375,
+      "episodes": 282,
+      "wall_clock_s": 316.7613232799995,
+      "final_return_mean": -20.6
+    },
+    "evaluation": {
+      "at_frame": 1000000,
+      "scores": [
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0,
+        -21.0
+      ],
+      "mean": -21.0,
+      "std": 0.0,
+      "random_score": -20.7,
+      "human_score": 9.3,
+      "normalized": -1.0000000000000024
+    },
+    "wall_clock_s": 317.306428337999,
+    "rss_bytes": 6726184960,
+    "evaluations": [
+      {
+        "at_frame": 1000000,
+        "scores": [
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0,
+          -21.0
+        ],
+        "mean": -21.0,
+        "std": 0.0,
+        "random_score": -20.7,
+        "human_score": 9.3,
+        "normalized": -1.0000000000000024
+      }
+    ]
+  },
+  "progress": {
+    "agent_steps": 250000,
+    "sps": 693.998018170595,
+    "rss_bytes": 6726184960,
+    "wall_clock_s": 296.2724421259991
+  },
+  "sps": [
+    {
+      "tag": "SPS",
+      "value": 774.7153060505243,
+      "step": 25000
+    },
+    {
+      "tag": "SPS",
+      "value": 847.6036203770763,
+      "step": 50000
+    },
+    {
+      "tag": "SPS",
+      "value": 904.6130891023362,
+      "step": 75000
+    },
+    {
+      "tag": "SPS",
+      "value": 908.1028684029474,
+      "step": 100000
+    },
+    {
+      "tag": "SPS",
+      "value": 807.920371743768,
+      "step": 125000
+    },
+    {
+      "tag": "SPS",
+      "value": 871.9028792330658,
+      "step": 150000
+    },
+    {
+      "tag": "SPS",
+      "value": 831.7783936333651,
+      "step": 175000
+    },
+    {
+      "tag": "SPS",
+      "value": 798.1990878916137,
+      "step": 200000
+    },
+    {
+      "tag": "SPS",
+      "value": 813.7877533043696,
+      "step": 225000
+    },
+    {
+      "tag": "SPS",
+      "value": 693.998018170595,
+      "step": 250000
+    }
+  ]
+}

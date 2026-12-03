@@ -1,0 +1,74 @@
+{
+  "training_runtime": "e63c69a2f0163317a8ecf20abdb0135e1b1f3140",
+  "seed1_runtime": "fdce4dbadb07d875a6e2941a0e0e4926a87209ec",
+  "seed1_config": {
+    "env": {
+      "env_id": "ALE/Pong-v5",
+      "frame_size": 84,
+      "frame_stack": 4,
+      "action_repeat": 4,
+      "noop_max": 30,
+      "frameskip": 1,
+      "repeat_action_probability": 0.0,
+      "episodic_life": true,
+      "clip_reward": true,
+      "grayscale": true,
+      "max_and_skip": true
+    },
+    "optim": {
+      "kind": "rmsprop",
+      "lr": 0.00025,
+      "momentum": 0.95,
+      "alpha": 0.95,
+      "eps": 0.01,
+      "td_error_clip": 1.0,
+      "grad_clip_norm": null
+    },
+    "algo": {
+      "gamma": 0.99,
+      "batch_size": 32,
+      "replay_capacity": 200000,
+      "replay_start_frames": 50000,
+      "learn_every_steps": 4,
+      "target_update_every_updates": 10000,
+      "eps_start": 1.0,
+      "eps_end": 0.1,
+      "eps_decay_frames": 1000000,
+      "total_agent_steps": 5000000,
+      "action_repeat": 4
+    },
+    "eval": {
+      "every_frames": 1000000,
+      "episodes": 30,
+      "epsilon": 0.05,
+      "max_episode_frames": 18000
+    },
+    "run": {
+      "seed": 1,
+      "device": "cuda",
+      "run_name": "pong-budget-5m-seed1",
+      "log_dir": "runs",
+      "save_checkpoints": true
+    }
+  },
+  "environment": {
+    "torch": "2.4.1+cu121",
+    "numpy": "2.5.5",
+    "gymnasium": "1.0.0",
+    "ale": "0.10.1",
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER"
+  },
+  "cuda": "12.1",
+  "cudnn": 90100,
+  "new_seeds": [
+    2,
+    3
+  ],
+  "checkpoint_every_steps": 250000,
+  "primary_nominal_frames": [
+    10000000,
+    20000000
+  ],
+  "order": "sequential on the same GPU"
+}

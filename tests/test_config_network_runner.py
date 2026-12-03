@@ -73,6 +73,17 @@ def test_real_runner_artifacts_and_overwrite_protection(tmp_path):
     with pytest.raises(FileExistsError):run_experiment(cfg)
 
 
+def test_programmatic_runner_rejects_incompatible_ale_frame_configuration(tmp_path):
+    from miae01_dqn.runner import run_experiment
+
+    cfg = RunConfig().with_overrides(
+        max_and_skip=False, log_dir=tmp_path, run_name="wrong-repeat"
+    )
+    with pytest.raises(ValueError, match="MaxAndSkip"):
+        run_experiment(cfg)
+    assert not cfg.run.run_dir.exists()
+
+
 def test_atomic_json_retries_windows_reader_lock(tmp_path, monkeypatch):
     import json
     from miae01_dqn.runner import write_json

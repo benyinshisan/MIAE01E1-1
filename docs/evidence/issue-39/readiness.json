@@ -1,0 +1,1310 @@
+{
+  "base_commit": "d1af1f5",
+  "tested_change": "7481696",
+  "gpu_driver": "621.24",
+  "cuda": "12.1",
+  "cudnn": 90100,
+  "python": "3.12.16",
+  "clean_conda_smoke": {
+    "config": {
+      "env": {
+        "env_id": "ALE/Pong-v5",
+        "frame_size": 84,
+        "frame_stack": 4,
+        "action_repeat": 4,
+        "noop_max": 30,
+        "frameskip": 1,
+        "repeat_action_probability": 0.0,
+        "episodic_life": true,
+        "clip_reward": true,
+        "grayscale": true,
+        "max_and_skip": true
+      },
+      "optim": {
+        "kind": "rmsprop",
+        "lr": 0.00025,
+        "momentum": 0.95,
+        "alpha": 0.95,
+        "eps": 0.01,
+        "td_error_clip": 1.0,
+        "grad_clip_norm": null
+      },
+      "algo": {
+        "gamma": 0.99,
+        "batch_size": 32,
+        "replay_capacity": 5000,
+        "replay_start_frames": 1000,
+        "learn_every_steps": 4,
+        "target_update_every_updates": 10000,
+        "eps_start": 1.0,
+        "eps_end": 0.1,
+        "eps_decay_frames": 1000000,
+        "total_agent_steps": 5000,
+        "action_repeat": 4
+      },
+      "eval": {
+        "every_frames": 1000000,
+        "episodes": 2,
+        "epsilon": 0.05,
+        "max_episode_frames": 18000
+      },
+      "run": {
+        "seed": 1,
+        "device": "cpu",
+        "run_name": "clean-conda-seed1",
+        "save_checkpoints": false
+      }
+    },
+    "environment": {
+      "torch": "2.4.1+cpu",
+      "numpy": "2.5.4",
+      "gymnasium": "1.0.0",
+      "ale": "0.10.1",
+      "device": "cpu",
+      "device_name": "cpu",
+      "available_memory_bytes": 17591721984
+    },
+    "train": {
+      "agent_steps": 5000,
+      "frames": 20000,
+      "updates": 1187,
+      "episodes": 5,
+      "wall_clock_s": 26.02257032700072
+    },
+    "elapsed_s": 27.398195584999485,
+    "end_rss_bytes": 523689984,
+    "evaluations": [
+      {
+        "at_frame": 20000,
+        "scores": [
+          -21.0,
+          -21.0
+        ],
+        "mean": -21.0,
+        "std": 0.0,
+        "random_score": -20.7,
+        "human_score": 9.3,
+        "normalized": -1.0000000000000024
+      }
+    ]
+  },
+  "gpu_runs": {
+    "same1": {
+      "config": {
+        "env": {
+          "env_id": "ALE/Pong-v5",
+          "frame_size": 84,
+          "frame_stack": 4,
+          "action_repeat": 4,
+          "noop_max": 30,
+          "frameskip": 1,
+          "repeat_action_probability": 0.0,
+          "episodic_life": true,
+          "clip_reward": true,
+          "grayscale": true,
+          "max_and_skip": true
+        },
+        "optim": {
+          "kind": "rmsprop",
+          "lr": 0.00025,
+          "momentum": 0.95,
+          "alpha": 0.95,
+          "eps": 0.01,
+          "td_error_clip": 1.0,
+          "grad_clip_norm": null
+        },
+        "algo": {
+          "gamma": 0.99,
+          "batch_size": 32,
+          "replay_capacity": 200000,
+          "replay_start_frames": 50000,
+          "learn_every_steps": 4,
+          "target_update_every_updates": 10000,
+          "eps_start": 1.0,
+          "eps_end": 0.1,
+          "eps_decay_frames": 1000000,
+          "total_agent_steps": 16000,
+          "action_repeat": 4
+        },
+        "eval": {
+          "every_frames": 52000,
+          "episodes": 30,
+          "epsilon": 0.05,
+          "max_episode_frames": 18000
+        },
+        "run": {
+          "seed": 1,
+          "device": "cuda",
+          "run_name": "same1",
+          "save_checkpoints": true
+        }
+      },
+      "environment": {
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18315956224
+      },
+      "train": {
+        "agent_steps": 16000,
+        "frames": 64000,
+        "updates": 875,
+        "episodes": 17,
+        "wall_clock_s": 27.819761680000738
+      },
+      "elapsed_s": 48.3863481999997,
+      "end_rss_bytes": 1533284352,
+      "evaluations": [
+        {
+          "at_frame": 52000,
+          "scores": [
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0
+          ],
+          "mean": -21.0,
+          "std": 0.0,
+          "random_score": -20.7,
+          "human_score": 9.3,
+          "normalized": -1.0000000000000024
+        },
+        {
+          "at_frame": 64000,
+          "scores": [
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0
+          ],
+          "mean": -21.0,
+          "std": 0.0,
+          "random_score": -20.7,
+          "human_score": 9.3,
+          "normalized": -1.0000000000000024
+        }
+      ],
+      "training_metrics": [
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 927
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9964036,
+          "step": 1000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02285108156502247,
+          "step": 1000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 1866
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9928036,
+          "step": 2000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023313822224736214,
+          "step": 2000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 2790
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9892036,
+          "step": 3000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02306666597723961,
+          "step": 3000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 3551
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9856036,
+          "step": 4000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023356657475233078,
+          "step": 4000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -19.0,
+          "step": 4487
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9820036,
+          "step": 5000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02317168191075325,
+          "step": 5000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -18.0,
+          "step": 5638
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9784036,
+          "step": 6000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02319195494055748,
+          "step": 6000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 6595
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9748036,
+          "step": 7000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02318485639989376,
+          "step": 7000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 7653
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9712036000000001,
+          "step": 8000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023202961310744286,
+          "step": 8000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 8550
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9676036,
+          "step": 9000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023513559252023697,
+          "step": 9000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 9552
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9640036,
+          "step": 10000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02311122417449951,
+          "step": 10000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 10469
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9604036,
+          "step": 11000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023159760981798172,
+          "step": 11000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 11397
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9568036,
+          "step": 12000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023165395483374596,
+          "step": 12000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 12364
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9532036,
+          "step": 13000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.011559202335774899,
+          "step": 13000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.00016800849698483944,
+          "step": 13000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 13308
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9496036,
+          "step": 14000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.01631813496351242,
+          "step": 14000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.015064640901982784,
+          "step": 14000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 14187
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9460036000000001,
+          "step": 15000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.004869886673986912,
+          "step": 15000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.015422654338181019,
+          "step": 15000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 15021
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 15901
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9424036,
+          "step": 16000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.009707668796181679,
+          "step": 16000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.00022926830570213497,
+          "step": 16000
+        }
+      ],
+      "checkpoint_sha256": "a4996f55f3d4cf9f7bc56f4f44163e2ad13025a9bfc185532d1887be1db85acb"
+    },
+    "same2": {
+      "config": {
+        "env": {
+          "env_id": "ALE/Pong-v5",
+          "frame_size": 84,
+          "frame_stack": 4,
+          "action_repeat": 4,
+          "noop_max": 30,
+          "frameskip": 1,
+          "repeat_action_probability": 0.0,
+          "episodic_life": true,
+          "clip_reward": true,
+          "grayscale": true,
+          "max_and_skip": true
+        },
+        "optim": {
+          "kind": "rmsprop",
+          "lr": 0.00025,
+          "momentum": 0.95,
+          "alpha": 0.95,
+          "eps": 0.01,
+          "td_error_clip": 1.0,
+          "grad_clip_norm": null
+        },
+        "algo": {
+          "gamma": 0.99,
+          "batch_size": 32,
+          "replay_capacity": 200000,
+          "replay_start_frames": 50000,
+          "learn_every_steps": 4,
+          "target_update_every_updates": 10000,
+          "eps_start": 1.0,
+          "eps_end": 0.1,
+          "eps_decay_frames": 1000000,
+          "total_agent_steps": 16000,
+          "action_repeat": 4
+        },
+        "eval": {
+          "every_frames": 52000,
+          "episodes": 30,
+          "epsilon": 0.05,
+          "max_episode_frames": 18000
+        },
+        "run": {
+          "seed": 1,
+          "device": "cuda",
+          "run_name": "same2",
+          "save_checkpoints": true
+        }
+      },
+      "environment": {
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18132811776
+      },
+      "train": {
+        "agent_steps": 16000,
+        "frames": 64000,
+        "updates": 875,
+        "episodes": 17,
+        "wall_clock_s": 32.34212901399951
+      },
+      "elapsed_s": 53.81499854999856,
+      "end_rss_bytes": 1533296640,
+      "evaluations": [
+        {
+          "at_frame": 52000,
+          "scores": [
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0
+          ],
+          "mean": -21.0,
+          "std": 0.0,
+          "random_score": -20.7,
+          "human_score": 9.3,
+          "normalized": -1.0000000000000024
+        },
+        {
+          "at_frame": 64000,
+          "scores": [
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0
+          ],
+          "mean": -21.0,
+          "std": 0.0,
+          "random_score": -20.7,
+          "human_score": 9.3,
+          "normalized": -1.0000000000000024
+        }
+      ],
+      "training_metrics": [
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 927
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9964036,
+          "step": 1000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02285108156502247,
+          "step": 1000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 1866
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9928036,
+          "step": 2000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023313822224736214,
+          "step": 2000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 2790
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9892036,
+          "step": 3000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02306666597723961,
+          "step": 3000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 3551
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9856036,
+          "step": 4000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023356657475233078,
+          "step": 4000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -19.0,
+          "step": 4487
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9820036,
+          "step": 5000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02317168191075325,
+          "step": 5000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -18.0,
+          "step": 5638
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9784036,
+          "step": 6000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02319195494055748,
+          "step": 6000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 6595
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9748036,
+          "step": 7000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02318485639989376,
+          "step": 7000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 7653
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9712036000000001,
+          "step": 8000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023202961310744286,
+          "step": 8000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 8550
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9676036,
+          "step": 9000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023513559252023697,
+          "step": 9000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 9552
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9640036,
+          "step": 10000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02311122417449951,
+          "step": 10000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 10469
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9604036,
+          "step": 11000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023159760981798172,
+          "step": 11000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 11397
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9568036,
+          "step": 12000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023165395483374596,
+          "step": 12000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 12364
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9532036,
+          "step": 13000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.011559202335774899,
+          "step": 13000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.00016800849698483944,
+          "step": 13000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 13308
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9496036,
+          "step": 14000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.01631813496351242,
+          "step": 14000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.015064640901982784,
+          "step": 14000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 14187
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9460036000000001,
+          "step": 15000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.004869886673986912,
+          "step": 15000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.015422654338181019,
+          "step": 15000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 15021
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 15901
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9424036,
+          "step": 16000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.009707668796181679,
+          "step": 16000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.00022926830570213497,
+          "step": 16000
+        }
+      ],
+      "checkpoint_sha256": "a4996f55f3d4cf9f7bc56f4f44163e2ad13025a9bfc185532d1887be1db85acb"
+    },
+    "final_only": {
+      "config": {
+        "env": {
+          "env_id": "ALE/Pong-v5",
+          "frame_size": 84,
+          "frame_stack": 4,
+          "action_repeat": 4,
+          "noop_max": 30,
+          "frameskip": 1,
+          "repeat_action_probability": 0.0,
+          "episodic_life": true,
+          "clip_reward": true,
+          "grayscale": true,
+          "max_and_skip": true
+        },
+        "optim": {
+          "kind": "rmsprop",
+          "lr": 0.00025,
+          "momentum": 0.95,
+          "alpha": 0.95,
+          "eps": 0.01,
+          "td_error_clip": 1.0,
+          "grad_clip_norm": null
+        },
+        "algo": {
+          "gamma": 0.99,
+          "batch_size": 32,
+          "replay_capacity": 200000,
+          "replay_start_frames": 50000,
+          "learn_every_steps": 4,
+          "target_update_every_updates": 10000,
+          "eps_start": 1.0,
+          "eps_end": 0.1,
+          "eps_decay_frames": 1000000,
+          "total_agent_steps": 16000,
+          "action_repeat": 4
+        },
+        "eval": {
+          "every_frames": 1000000,
+          "episodes": 30,
+          "epsilon": 0.05,
+          "max_episode_frames": 18000
+        },
+        "run": {
+          "seed": 1,
+          "device": "cuda",
+          "run_name": "final_only",
+          "save_checkpoints": true
+        }
+      },
+      "environment": {
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18009862144
+      },
+      "train": {
+        "agent_steps": 16000,
+        "frames": 64000,
+        "updates": 875,
+        "episodes": 17,
+        "wall_clock_s": 8.670056205000947
+      },
+      "elapsed_s": 29.35304005100079,
+      "end_rss_bytes": 1532788736,
+      "evaluations": [
+        {
+          "at_frame": 64000,
+          "scores": [
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0,
+            -21.0
+          ],
+          "mean": -21.0,
+          "std": 0.0,
+          "random_score": -20.7,
+          "human_score": 9.3,
+          "normalized": -1.0000000000000024
+        }
+      ],
+      "training_metrics": [
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 927
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9964036,
+          "step": 1000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02285108156502247,
+          "step": 1000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 1866
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9928036,
+          "step": 2000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023313822224736214,
+          "step": 2000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 2790
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9892036,
+          "step": 3000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02306666597723961,
+          "step": 3000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 3551
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9856036,
+          "step": 4000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023356657475233078,
+          "step": 4000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -19.0,
+          "step": 4487
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9820036,
+          "step": 5000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02317168191075325,
+          "step": 5000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -18.0,
+          "step": 5638
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9784036,
+          "step": 6000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02319195494055748,
+          "step": 6000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 6595
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9748036,
+          "step": 7000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02318485639989376,
+          "step": 7000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 7653
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9712036000000001,
+          "step": 8000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023202961310744286,
+          "step": 8000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 8550
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9676036,
+          "step": 9000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023513559252023697,
+          "step": 9000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 9552
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9640036,
+          "step": 10000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.02311122417449951,
+          "step": 10000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 10469
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9604036,
+          "step": 11000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023159760981798172,
+          "step": 11000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 11397
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9568036,
+          "step": 12000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.023165395483374596,
+          "step": 12000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 12364
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9532036,
+          "step": 13000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.011559202335774899,
+          "step": 13000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.00016800849698483944,
+          "step": 13000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 13308
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9496036,
+          "step": 14000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.01631813496351242,
+          "step": 14000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.015064640901982784,
+          "step": 14000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 14187
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9460036000000001,
+          "step": 15000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.004869886673986912,
+          "step": 15000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.015422654338181019,
+          "step": 15000
+        },
+        {
+          "tag": "episodic_return",
+          "value": -21.0,
+          "step": 15021
+        },
+        {
+          "tag": "episodic_return",
+          "value": -20.0,
+          "step": 15901
+        },
+        {
+          "tag": "epsilon",
+          "value": 0.9424036,
+          "step": 16000
+        },
+        {
+          "tag": "q_values",
+          "value": 0.009707668796181679,
+          "step": 16000
+        },
+        {
+          "tag": "td_loss",
+          "value": 0.00022926830570213497,
+          "step": 16000
+        }
+      ],
+      "checkpoint_sha256": "a4996f55f3d4cf9f7bc56f4f44163e2ad13025a9bfc185532d1887be1db85acb"
+    }
+  }
+}

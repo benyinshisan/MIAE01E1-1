@@ -27,9 +27,9 @@ Seed 1 cross-platform follow-up: [RTX 5880 training and fixed-input diagnosis](d
 
 ## 1. What we reproduce
 
-**Claim tested (one claim):**
+**Main replication question:**
 
-> A single architecture, with the same hyperparameters and only raw pixels as input, reaches above-human performance on Pong.
+> Does a DQN using Atari frames as observations and game rewards for learning exceed the published professional human baseline on Pong under our reduced setting (2.5M decisions and 200k replay capacity)?
 
 **Reference numbers** (paper, Extended Data Table 2, p. 11):
 
@@ -42,11 +42,13 @@ Seed 1 cross-platform follow-up: [RTX 5880 training and fixed-input diagnosis](d
 
 Normalization: `100 × (ours − random) / (human − random)`.
 
-**Verdict rule we pre-registered:** above 9.3 → *supported*; positive but below 9.3 → *partially supported*; fails to learn → *not supported*.
+**Verdict:** The archived three-seed mean is −6.722 ± 13.165 (sample standard deviation), below the published professional human baseline of 9.3. The above-human claim is *not supported under our reduced-scale setting*. All three seed means exceed the published random-policy baseline.
+
+**Second claim:** Following Extended Data Figure 2b, we tested whether the trained Pong agent gives the action that wins the next point a higher Q-value in paired comparisons from the same state. Nine of 30 eligible pairs supported the action ranking. The claim is *not supported on the tested 4070 seed 1 checkpoint* under the fixed greedy continuation policy. [Experiment and raw evidence](docs/evidence/issue-44/summary.md)
 
 **Not reproduced:** generality across 49 games (hardware-limited; every deviation from the paper, with the reason, is listed in [`docs/deviations.md`](docs/deviations.md)).
 
-**Extension (one factor):** replay capacity ablation at 50k / 100k / 200k, used as evidence when explaining the gap to the paper.
+**Training-budget extension:** three matched runs at 200k replay capacity gained **29.856 ± 4.317** raw points from 2.5M to 5M decisions (mean and sample standard deviation of the paired gains). All three 5M seed means exceeded the published human baseline. Their mean was **15.356 ± 4.610**. [Results and learning curves](docs/evidence/issue-41/summary.md) · [Reproduction command](docs/training-budget-comparison.md)
 
 ---
 
@@ -112,6 +114,8 @@ python -c "import miae01_dqn; print(miae01_dqn.__file__)"
 ```
 
 `requirements.txt` omits PyTorch because Colab already ships a CUDA build.
+The [Colab training runbook](docs/colab-training.md) gives the GPU smoke test,
+200k replay cost probe and long-run artifact checklist.
 
 ---
 
@@ -122,13 +126,35 @@ Each run writes to `runs/<env_id>__seed<seed>__cap<capacity>__<timestamp>/` by d
 | Artifact | Content |
 |---|---|
 | `events.out.tfevents.*` | TensorBoard scalars: `episodic_return`, `epsilon`, `td_loss`, `q_values`, `SPS` |
-| `config.json` | full resolved configuration for that run |
-| `result.json` | final evaluation: per-episode scores, mean, std, normalized score |
+| `config.json` | full resolved configuration for that run (`config.initial.json` preserves a pre-resume total when extended) |
+| `result.json` | final evaluation: per-episode scores, mean, std, normalized score; written only for a complete run |
+| `checkpoint.pt` | optional full training state from `--checkpoint-every-steps`; local only, copy with `metrics.jsonl` |
+| `resume.json` | optional resume history; `failure.previous.json` keeps an earlier failure record |
 
 Measured throughput on the development machine (CPU-only, no CUDA device available): **≈273 agent steps/s**.
 At that rate a 2.5M-step run would take **≈2.3 h per seed**; three seeds ≈ 7 h. A 5k-step smoke run takes under a minute.
 
 Memory: the replay buffer stores one `uint8` array of shape `(capacity, 4, 84, 84)`, i.e. **≈5.6 GB at 200k**. The paper's 1M capacity would need ≈28 GB and is not feasible here.
+
+### Checkpoint and exact resume
+
+`--save-checkpoints` keeps its historical behavior: it writes only the final
+weights/optimizer/RNG `agent.pt`. Full training state is explicit:
+
+```bash
+python -m miae01_dqn.runner --seed 1 --device cpu --replay-capacity 200000 \
+  --total-agent-steps 2500000 --checkpoint-every-steps 50000 --save-checkpoints
+python -m miae01_dqn.runner --resume-from runs/<run-directory>
+```
+
+`--checkpoint-every-steps` writes an atomic, validated `checkpoint.pt` containing
+the agent, replay ring and sampling RNG, trainer counters (including the bounded
+recent-100 returns), current observation, complete ALE/wrapper state with its
+RNG, evaluator seed stream, global RNGs and the exact `metrics.jsonl` prefix.
+`--resume` is an alias for `--resume-from`. Resume requires the same runtime
+versions and device, and the checkpoint must travel with the same run's
+`metrics.jsonl`. See [docs/checkpoint-resume.md](docs/checkpoint-resume.md) for
+the format, exactness conditions, interruption rules and local verification.
 
 ### Aggregate completed runs
 
@@ -213,8 +239,9 @@ Full license texts and per-file provenance: **`THIRD_PARTY_NOTICES.md`**.
 
 | Our file | Derived from | What we changed |
 |---|---|---|
-| `miae01_dqn/envs.py` | cleanrl `atari_wrappers.py` (adapted from SB3) | wrapped into an `EnvFactory`; evaluation env disables life-loss truncation; `frameskip=1` |
+| `miae01_dqn/envs.py` | cleanrl `atari_wrappers.py` (adapted from SB3) | wrapped into an `EnvFactory`; evaluation env disables life-loss termination; `frameskip=1` |
 | `miae01_dqn/buffer.py` | cleanrl `buffers.py` (adapted from SB3) | reduced to a single `uint8` ring array; removed `n_envs` and timeout branches |
 | `miae01_dqn/agent.py` | paper, Methods | written for this replication: RMSProp, TD-error clipping, target sync counted in updates |
 | `miae01_dqn/trainer.py` | paper, Algorithm 1 | written for this replication: step-driven loop, truncation handling |
-| `miae01_dqn/{config,network,evaluator,runner}.py` | paper | written for this replication |
+| `miae01_dqn/network.py` | Nature DQN architecture and SB3 `NatureCNN` | implements the paper's convolutional Q-network, with SB3 `NatureCNN` as an architectural reference |
+| `miae01_dqn/{config,evaluator,runner}.py` | paper | written for this replication |

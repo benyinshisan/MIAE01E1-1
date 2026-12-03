@@ -1,0 +1,4 @@
+seed,run_dir,capacity,status,duplicate_seed,device,device_name,first_frame,first_games,first_mean,first_population_std,second_frame,second_games,second_mean,second_population_std,paired_difference,missing_points,notes
+1,runs/pong-budget-5m-seed1,200000,complete,False,cuda,NVIDIA GeForce RTX 4070 Ti SUPER,10000000,30,-14.866666666666667,4.793977703559146,20000000,30,17.933333333333334,1.8607047649270483,32.8,,
+2,runs/pong-budget-5m-seed2,200000,complete,False,cuda,NVIDIA GeForce RTX 4070 Ti SUPER,10000000,30,-13.766666666666667,4.152776848755005,20000000,30,18.1,1.6196707484341792,31.866666666666667,,
+3,runs/pong-budget-5m-seed3,200000,complete,False,cuda,NVIDIA GeForce RTX 4070 Ti SUPER,10000000,30,-14.866666666666667,3.2427697352040825,20000000,30,10.033333333333333,3.229895079135269,24.9,,

@@ -1,0 +1,21 @@
+{
+  "source_commit_at_launch": "fdce4dbadb07d875a6e2941a0e0e4926a87209ec",
+  "execution_environment": "local WSL RTX 4070 Ti SUPER",
+  "driver": "621.24",
+  "cuda": "12.1",
+  "cudnn": 90100,
+  "seed": 1,
+  "agent_steps": 5000000,
+  "evaluation_rounds": 20,
+  "games_per_round": 30,
+  "checkpoint_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "checkpoint_in_git": false,
+  "checkpoint_retrieval": "Weights are retained outside Git in the original training worktree. Ask the training run custodian for agent.pt and verify its SHA-256.",
+  "rss_bytes_at_completion": 6720684032,
+  "wall_clock_s": 7535.286439775002,
+  "early_at_frame": 10000000,
+  "later_at_frame": 20000000,
+  "early_mean": -14.866666666666667,
+  "later_mean": 17.933333333333334,
+  "paired_difference": 32.8
+}

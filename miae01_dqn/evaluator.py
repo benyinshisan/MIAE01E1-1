@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import NamedTuple, Sequence
+from copy import deepcopy
+from typing import Any, Mapping, NamedTuple, Sequence
 
 import numpy as np
 import torch
@@ -74,6 +75,26 @@ class Evaluator:
         self._human_score = human_score
         self._action_repeat = action_repeat
 
+    def state_dict(self) -> dict[str, Any]:
+        """Checkpoint the evaluation seed stream.
+
+        Evaluations are deterministic given this generator and the agent
+        weights. Restoring it makes the post-resume evaluation scores match an
+        uninterrupted run exactly.
+        """
+        return {
+            "action_repeat": self._action_repeat,
+            "rng": deepcopy(self._rng.bit_generator.state),
+        }
+
+    def load_state_dict(self, state: Mapping[str, Any]) -> None:
+        if int(state["action_repeat"]) != self._action_repeat:
+            raise ValueError(
+                "checkpoint evaluator action_repeat does not match: "
+                f"{state['action_repeat']} vs {self._action_repeat}"
+            )
+        self._rng.bit_generator.state = deepcopy(state["rng"])
+
     def evaluate(self, at_frame: int) -> EvalResult:
         """Return per-game raw returns, population mean/std, and frame label.
 
@@ -105,7 +126,10 @@ class Evaluator:
                             int(frame_counter()) if frame_counter
                             else frames + self._action_repeat
                         )
-                        if not 0 < next_frames - frames <= self._action_repeat:
+                        advanced = next_frames - frames
+                        if not 0 < advanced <= self._action_repeat or (
+                            not (terminated or truncated) and advanced != self._action_repeat
+                        ):
                             raise ValueError("ALE frame advance does not match action_repeat")
                         frames = next_frames
                         if terminated or truncated:
