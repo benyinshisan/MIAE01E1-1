@@ -22,6 +22,13 @@ paper and SB3 `NatureCNN` as architectural references.
 | `torch` | 2.4.1 | BSD-3-Clause |
 | `opencv-python-headless` | 5.0.0.93 | Apache-2.0 |
 | `tensorboard` | 2.21.0 | Apache-2.0 |
+| `PyYAML` | 6.0.3 | MIT |
+| `psutil` | 7.2.2 | BSD-3-Clause |
+| [Matplotlib](https://matplotlib.org/stable/project/license.html) | 3.11.2 | Matplotlib license (based on the PSF license) |
+| `pettingzoo` | 1.28.0 | MIT |
+| `multi-agent-ale-py` | 0.1.12 | GPL |
+| `pygame-ce` | 2.5.7 | LGPL v2.1 |
+| `pytest` (test suite) | 9.2.0 | MIT |
 
 ## Licence texts
 
