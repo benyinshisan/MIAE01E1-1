@@ -44,7 +44,7 @@
     "seed": 2,
     "device": "cuda",
     "run_name": "pong-budget-5m-seed2",
-    "log_dir": "/home/benyinshisan/miae01-readiness/issue-41-budget-5m/runs",
+    "log_dir": "runs",
     "save_checkpoints": true,
     "checkpoint_every_steps": 250000
   }

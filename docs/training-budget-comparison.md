@@ -110,4 +110,6 @@ matched all 53 comparable training metric rows from the first 16,000
 decisions of the seed 1 archive, including the window covering 875 updates.
 Seeds 2 and 3 finished without resuming. Their final weights and full replay
 checkpoints are stored outside Git, with weight SHA-256 values in the run
-verification records. [Frozen plan](evidence/issue-41/plan.json) · [Runtime check](evidence/issue-41/compatibility.json) · [Archive checksums](evidence/issue-41/SHA256SUMS)
+verification records. For these two runs, the archived config uses a relative
+log directory for reproduction. Each verification record preserves the
+SHA-256 of its original runtime config. [Frozen plan](evidence/issue-41/plan.json) · [Runtime check](evidence/issue-41/compatibility.json) · [Archive checksums](evidence/issue-41/SHA256SUMS)

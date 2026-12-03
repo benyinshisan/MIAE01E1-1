@@ -3,6 +3,7 @@
   "agent_steps": 5000000,
   "updates": 1246875,
   "checkpoint_sha256": "b0f661acce47cb89d1a77097d4de2d81f7878df209bf5f7f043475789dbeeae1",
+  "runtime_config_sha256": "643034aa6e519d51fc62c926bcb9469234a8d88c69aa2f749dc5465bdc6ca1e0",
   "checkpoint_in_git": false,
   "early_at_frame": 10000000,
   "later_at_frame": 20000000,
