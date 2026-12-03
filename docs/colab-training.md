@@ -154,34 +154,63 @@ T4 or Drive resume.
 
 ### Bounded handoff: exact resume across sessions
 
-Run this after the setup section above, in a GPU runtime, and keep the active run
-on VM-local disk. The smoke uses a 20,000-entry replay ring (about 0.56 GB per
-checkpoint), 20,000 decisions and a checkpoint every 2,000 decisions; at the
-observed ~250 decisions/s it finishes well inside 15 minutes including startup
-and one checkpoint write. It is deliberately too small to reach a scheduled
-1M-frame evaluation; the local regression covers evaluation history.
+Run this after the setup section above in each GPU runtime. The smoke uses a
+20,000-entry replay ring (about 0.56 GB per checkpoint), 20,000 decisions and a
+checkpoint every 2,000 decisions. It reaches one end-of-run evaluation. Mount
+the same Drive in a Python cell in each session:
+
+```python
+from google.colab import drive
+
+drive.mount('/content/drive')
+```
+
+Choose a fresh trial ID and use the same ID in both Bash cells. All active
+training stays on VM-local disk.
 
 Session A, interrupt after the first complete checkpoint:
 
 ```bash
-export RUN=/content/runs/resume-drive-smoke-seed1
+set -euo pipefail
+TRIAL=resume-drive-smoke-01
+RUN=/content/runs/resume-drive-smoke-seed1
+ARCHIVE=/content/drive/MyDrive/miae01-checkpoints/$TRIAL.tgz
+test ! -e "$RUN"
+test ! -e "$ARCHIVE"
 mkdir -p /content/runs
 python -m miae01_dqn.runner --device cuda --seed 1 \
   --replay-capacity 20000 --total-agent-steps 20000 \
   --checkpoint-every-steps 2000 --save-checkpoints \
   --log-dir /content/runs --run-name resume-drive-smoke-seed1 &
 pid=$!
-while [ ! -s "$RUN/checkpoint.pt" ]; do sleep 1; done
-kill -9 "$pid"; wait "$pid" 2>/dev/null || true
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+deadline=$((SECONDS + 600))
+while [ ! -s "$RUN/checkpoint.pt" ]; do
+  kill -0 "$pid" 2>/dev/null || { wait "$pid"; exit 1; }
+  [ "$SECONDS" -lt "$deadline" ] || { echo 'Checkpoint wait timed out'; exit 1; }
+  sleep 1
+done
+kill -9 "$pid"
+wait "$pid" 2>/dev/null || true
+trap - EXIT
 test ! -e "$RUN/result.json"
 python tools/check_training_resume.py "$RUN/checkpoint.pt" --trusted-full
 tar -C /content/runs -czf /content/resume-smoke.tgz resume-drive-smoke-seed1
+mkdir -p "$(dirname "$ARCHIVE")"
+time cp /content/resume-smoke.tgz "$ARCHIVE"
+sha256sum /content/resume-smoke.tgz | cut -d' ' -f1 > "$ARCHIVE.sha256"
 ```
 
-Upload `/content/resume-smoke.tgz` to Drive through the Files pane (the notebook
-has no Drive mount). In a new runtime, restore it and resume:
+In a new runtime, verify the download before extracting it and resuming:
 
 ```bash
+set -euo pipefail
+TRIAL=resume-drive-smoke-01
+ARCHIVE=/content/drive/MyDrive/miae01-checkpoints/$TRIAL.tgz
+test ! -e /content/runs/resume-drive-smoke-seed1
+mkdir -p /content/runs
+time cp "$ARCHIVE" /content/resume-smoke.tgz
+test "$(sha256sum /content/resume-smoke.tgz | cut -d' ' -f1)" = "$(cat "$ARCHIVE.sha256")"
 tar -C /content/runs -xzf /content/resume-smoke.tgz
 python -m miae01_dqn.runner --resume /content/runs/resume-drive-smoke-seed1
 test -e /content/runs/resume-drive-smoke-seed1/result.json
