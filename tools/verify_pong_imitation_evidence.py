@@ -62,9 +62,30 @@ def verify_search(root, formal):
     return stats
 
 
+def plot_matched_search(record, output):
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+
+    window = record["matched_spend"]["minimum_cumulative_actual_window"]
+    budget = window["arms"]["uniform"]["frame_window"]
+    counts = [window["arms"][name]["unique_first_failures"] for name in ("uniform", "top_k")]
+    fig, ax = plt.subplots(figsize=(6.5, 3.8), layout="constrained")
+    bars = ax.bar(["Uniform", "Proxy-ranked"], counts, color=["#51647a", "#167667"], width=0.55)
+    ax.bar_label(bars, padding=4)
+    ax.set(ylim=(0, max(counts) + 6), ylabel="Unique confirmed first-point failures",
+           title=f"Search at a shared {budget:,}-frame budget")
+    ax.yaxis.grid(True, alpha=0.2)
+    ax.set_axisbelow(True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output, dpi=180)
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("docs/evidence/pong-imitation"))
+    parser.add_argument("--search-plot", type=Path, help="write a matched-budget search chart")
     args = parser.parse_args()
     verify_checksums(args.root)
     development = args.root / "development"
@@ -83,6 +104,8 @@ def main():
             or sha256_file(demo_dir / demo["path"]) != demo["sha256"]):
         raise ValueError("video metadata differs from the formal game record")
     search = verify_search(args.root / "search", formal)
+    if args.search_plot is not None:
+        plot_matched_search(read(args.root / "search" / "search.json"), args.search_plot)
     print(json.dumps({"formal_win_rate": result["mean_win_rate"], "formal_gate": result["passed"],
                       "search": search, "demo_case": demo["case_id"]}, indent=2))
 

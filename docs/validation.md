@@ -207,6 +207,16 @@ counts. The archive also passes `sha256sum -c SHA256SUMS`, including the
 [failure pools](evidence/pong-imitation/search/failure-pools.json) and
 [nine-game replay check](evidence/pong-imitation/formal/formal-replay-check.json).
 
-Still deferred: the capacity ablation needs the #27 paired 50k/100k runs, the
-summary's `failure_search` field remains explicitly unavailable, and #50
-provides an equal-budget table rather than the chart requested by #28.
+The [matched-budget chart](evidence/issue-28/pong-search-matched-budget.png)
+shows 24 unique failures from uniform search and 37 from proxy-ranked search
+at the shared budget of 19,172 frames. Only trials that finish within the budget
+count. The two arms share development and candidate-generation costs. To
+regenerate the chart from the verified archive:
+
+```bash
+python -m tools.verify_pong_imitation_evidence --search-plot docs/evidence/issue-28/pong-search-matched-budget.png
+```
+
+The default summary continues to report the baseline and marks its integrated
+`failure_search` field unavailable. The capacity ablation depends on the paired
+50k/100k runs in #27.
