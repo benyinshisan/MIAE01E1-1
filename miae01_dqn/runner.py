@@ -341,6 +341,11 @@ def run_experiment(
                 raise ValueError('pass either resume_overrides or an explicit RunConfig')
             start_step = int(checkpoint['step'])
             cfg = _merge_resume_config(cfg, stored_cfg, start_step)
+            if cfg.run.run_dir.resolve() != run_dir.resolve():
+                cfg = cfg.with_overrides(**{
+                    'run.log_dir': run_dir.parent,
+                    'run.run_name': run_dir.name,
+                })
             _validate_runtime(cfg)
             return _run_experiment(cfg, run_dir, checkpoint, start_step)
 
@@ -486,12 +491,18 @@ def _run_experiment(
                 f"training ended at step {trained.agent_steps}, "
                 f"expected {cfg.algo.total_agent_steps}"
             )
-        if not evaluations or evaluations[-1]['at_frame'] != trained.frames:
+        final_evaluation_pending = not evaluations or evaluations[-1]['at_frame'] != trained.frames
+        if final_evaluation_pending:
             evaluate(trained.agent_steps)
         if not evaluations or evaluations[-1]['at_frame'] != trained.frames:
             raise RuntimeError('final evaluation is missing; refusing to mark run complete')
 
-        if save_enabled:
+        final_checkpoint_current = (
+            saved_step[0] == trained.agent_steps
+            and trained.agent_steps > start_step
+            and not final_evaluation_pending
+        )
+        if save_enabled and not final_checkpoint_current:
             save_checkpoint(trained.agent_steps)
         if cfg.run.save_checkpoints:
             # Historical, backwards-compatible final artifact: weights only.

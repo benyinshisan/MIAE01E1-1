@@ -247,12 +247,20 @@ def _assert_equivalent(full_run: Path, resumed_run: Path):
 
 def test_interrupted_after_atomic_save_resumes_latest_exactly(tmp_path, monkeypatch):
     full_root = tmp_path / "full"
+    real_save = runner.atomic_save_checkpoint
+    saved_steps = []
+
+    def record_save(path, payload):
+        saved_steps.append(payload["step"])
+        real_save(path, payload)
+
+    monkeypatch.setattr(runner, "atomic_save_checkpoint", record_save)
     full = runner.run_experiment(_runner_config(full_root, "run", total_agent_steps=256))
     assert full["status"] == "complete"
+    assert saved_steps == list(range(16, 257, 16))
 
     interrupted_root = tmp_path / "interrupted"
     cfg = _runner_config(interrupted_root, "run", total_agent_steps=256)
-    real_save = runner.atomic_save_checkpoint
 
     def interrupt_after_save(path, payload):
         real_save(path, payload)
@@ -366,6 +374,11 @@ def test_cli_resume_from_copied_directory(tmp_path, monkeypatch):
     assert result["resumed_from_step"] == 16
     assert result["train"]["agent_steps"] == 32
     assert (copied / "failure.previous.json").is_file()
+    copied_config = json.loads((copied / "config.json").read_text())
+    copied_run = copied_config["run"]
+    assert Path(copied_run["log_dir"]) / copied_run["run_name"] == copied
+    initial_config = json.loads((copied / "config.initial.json").read_text())
+    assert initial_config["run"]["run_name"] == "run"
     # The failed original is preserved for local retest rather than moved.
     assert (original / "failure.json").is_file()
     assert (original / "checkpoint.pt").is_file()

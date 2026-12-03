@@ -61,9 +61,10 @@ Use `python tools/check_training_resume.py` to list the runner's options. Add an
 `agent.pt` path to inspect saved agent fields, or pass a trusted full
 `checkpoint.pt` with `--trusted-full` to validate its runtime and read the step.
 
-The effective configuration is written back to `config.json`; the pre-resume
-copy is retained once as `config.initial.json`. This keeps `summary.py` from
-rejecting a completed run whose actual steps differ from the original total.
+The runner writes the effective budget and run directory back to `config.json`
+and retains the previous configuration once as `config.initial.json`. This
+records the new location when resuming from a copy and lets `summary.py`
+validate the actual step count after a budget change.
 
 ## 3. Atomic, validated saves
 
