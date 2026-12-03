@@ -149,10 +149,8 @@ python -m pytest -q tests/test_config_network_runner.py
 
 ## 五、失敗用例回放（#50，PR #50）
 
-本節命令只存在於 `feat/pong-pixel-challenger` 分支的提交 `f369ba8`，也就是尚未
-合併的 PR #50；`main` 與目前這份指引所在的分支沒有
-`miae01_dqn.pong_challenger`、`tools/replay_pong_imitation_formal.py` 等檔案。
-請在該分支的獨立工作樹執行，並先安裝挑戰者依賴：
+本節可在包含 [PR #50](https://github.com/benyinshisan/MIAE01E1-1/pull/50)
+的工作樹執行，原始審核版本為 `f369ba8`。先安裝挑戰者依賴：
 
 ```powershell
 python -m pip install -r requirements-pong-challenger.txt
@@ -209,10 +207,24 @@ python -m miae01_dqn.pong_challenger verify-manifest --manifest 'docs/evidence/p
 $studentSha = (Get-Content -Raw 'docs/evidence/pong-imitation/formal/formal-freeze.json' | ConvertFrom-Json).students.'29102'.sha256
 ```
 
-再執行完整搜尋；正式門檻必須已通過，否則工具只印計畫、不寫結果：
+將原搜索的歷史排除清單解壓到新的搜索目錄，再執行完整搜尋：
 
 ```powershell
-python tools/run_pong_policy_conditioned_search.py --target "$target" --out "$out/search" --opponent student --student "$weights/agent-29102.pt" --student-sha "$studentSha" --formal-gate 'docs/evidence/pong-imitation/formal/formal-gate.json' --execute
+$searchOut = Join-Path $out 'search'
+New-Item -ItemType Directory -Path $searchOut -ErrorAction Stop | Out-Null
+@'
+import gzip
+import shutil
+import sys
+from pathlib import Path
+
+source = Path('docs/evidence/pong-imitation/search/history.json.gz')
+target = Path(sys.argv[1])
+with gzip.open(source, 'rb') as compressed, target.open('xb') as expanded:
+    shutil.copyfileobj(compressed, expanded)
+'@ | python - (Join-Path $searchOut 'history.json')
+if ($LASTEXITCODE -ne 0) { throw '解壓歷史排除清單失敗' }
+python tools/run_pong_policy_conditioned_search.py --target "$target" --out "$searchOut" --opponent student --student "$weights/agent-29102.pt" --student-sha "$studentSha" --formal-gate 'docs/evidence/pong-imitation/formal/formal-gate.json' --execute
 ```
 
 輸出目錄會包含 `plan.json`、`development-collection.json`、

@@ -17,7 +17,7 @@ Seed 1 cross-platform follow-up: [RTX 5880 training and fixed-input diagnosis](d
 | Part | State |
 |---|---|
 | Environment — conda (`environment.yml`) | ✅ verified from a clean environment (Python 3.12.16, Windows, CPU build) |
-| Environment — Colab (`requirements.txt`) | ⚠️ prepared, **not verified** |
+| Environment — Colab (`requirements.txt`) | Single-session 2.5M run archived on T4. The current setup and Drive resume await hosted validation. See the [Colab runbook](docs/colab-training.md). |
 | Package skeleton (`miae01_dqn/`, `pyproject.toml`) | ✅ done — importable, `pytest` green |
 | Architecture & invariants (`docs/architecture.md`) | ✅ done |
 | Module implementation (`miae01_dqn/`) | Implemented; submitted for team review |
@@ -100,17 +100,17 @@ python -c "import miae01_dqn; print(miae01_dqn.__file__)"
 # the path must be inside this repository, not under site-packages/
 ```
 
-### Colab — prepared, **not verified**
+### Colab
 
-> The Colab path has **not** been tested. Only the conda path above is verified.
-> Treat the commands below as a starting point, not a guarantee.
+The [Colab runbook](docs/colab-training.md) records the completed single-session
+T4 run at `d3b95ba` and the remaining checks for the current version.
 
 ```python
 !git clone https://github.com/benyinshisan/MIAE01E1-1.git
 %cd MIAE01E1-1
 !pip install -q -r requirements.txt
 !pip install -q -e .
-!python -m pytest -q
+!python -m miae01_dqn.runner --smoke --device cuda --run-name colab-smoke
 ```
 
 `requirements.txt` omits PyTorch because Colab already ships a CUDA build.
@@ -212,8 +212,9 @@ runner → trainer → agent → network
 
 ## 5. Reproducibility notes
 
-- **Package versions are pinned** in `environment.yml` and `requirements.txt`; PyTorch is installed
-  separately because the build depends on the hardware.
+- `environment.yml` pins NumPy 2.5.4. `requirements.txt` allows NumPy 2.x and
+  pins the other listed packages. Install the PyTorch build for your hardware
+  and record the installed versions with each experiment.
 - **No hard-coded paths**: all paths are derived from `RunConfig.log_dir` and relative paths; the
   repository is checked for absolute paths in the cross-validation tests.
 - **Seeds are fixed** per run and recorded in `config.json`.
@@ -235,7 +236,7 @@ The original Torch7 implementation is publicly available at [google-deepmind/dqn
 
 Full license texts and per-file provenance: **`THIRD_PARTY_NOTICES.md`**.
 
-**Files modified / adapted from upstream** (updated as implementation proceeds):
+**Implementation and source references**
 
 | Our file | Derived from | What we changed |
 |---|---|---|
