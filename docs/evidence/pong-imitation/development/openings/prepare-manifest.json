@@ -1,0 +1,581 @@
+{
+  "excluded_observations": 1845,
+  "files": {
+    "dagger-openings.json": {
+      "candidates_tried": 48,
+      "cases": 48,
+      "prefix_length": 12,
+      "seed_range_inclusive": [
+        70400,
+        70447
+      ],
+      "sha256": "95389ab3661f1c34bf2adde5ba7fe58c823ed84e1430e6884786a3274df23cbf",
+      "unique_start_observations": 48
+    },
+    "diagnostic-openings.json": {
+      "candidates_tried": 20,
+      "cases": 20,
+      "prefix_length": 12,
+      "seed_range_inclusive": [
+        70100,
+        70119
+      ],
+      "sha256": "3951bf720317d98c7db41d5507104af97b2aba630a9389714ec9b7c906a6dec6",
+      "unique_start_observations": 20
+    },
+    "formal-openings.json": {
+      "candidates_tried": 101,
+      "cases": 100,
+      "prefix_length": 12,
+      "seed_range_inclusive": [
+        70300,
+        70399
+      ],
+      "sha256": "6cdcb876cef7d043b17999dc49f98e17a6305c1ac10c0423fcac5c98fff33a8e",
+      "unique_start_observations": 100
+    },
+    "pilot-openings.json": {
+      "candidates_tried": 21,
+      "cases": 20,
+      "prefix_length": 12,
+      "seed_range_inclusive": [
+        70200,
+        70219
+      ],
+      "sha256": "7eccb6fecb9f4190a83cb100bff13b1f20b1f58a7e48dc8db092fc8032a1b19b",
+      "unique_start_observations": 20
+    },
+    "train-openings.json": {
+      "candidates_tried": 40,
+      "cases": 40,
+      "prefix_length": 12,
+      "seed_range_inclusive": [
+        70000,
+        70039
+      ],
+      "sha256": "4f03263d634a4bddfaa1e0a7a60c96e6d8ca9df5af624349e44d4af611d7f47d",
+      "unique_start_observations": 40
+    },
+    "validation-openings.json": {
+      "candidates_tried": 8,
+      "cases": 8,
+      "prefix_length": 12,
+      "seed_range_inclusive": [
+        70040,
+        70047
+      ],
+      "sha256": "b8c3eeae7622c71dd315ddf4c1bd9375e145d27d3c77ee782efac490521ea721",
+      "unique_start_observations": 8
+    }
+  },
+  "max_frames": 18000,
+  "prefix_length": 12,
+  "rom_sha256": "41623e3c26148f96cbe77d56512845d224a63c8fe5bf90e38527155e39ec96d3",
+  "schema_version": 1,
+  "sources": [
+    {
+      "observations": 128,
+      "path": "search/confirmation-01-collection.json",
+      "root": "formal",
+      "sha256": "e76db6f0dab9d6a033b66b15555e834a367f4d03d2eb3f2cf8d33b2e1f6b5a93"
+    },
+    {
+      "observations": 128,
+      "path": "search/confirmation-02-collection.json",
+      "root": "formal",
+      "sha256": "d8a97cdb6f2987aa3bb3220ce9b58904f3cd3eafc180c4b6ae76515af8895fa3"
+    },
+    {
+      "observations": 128,
+      "path": "search/confirmation-03-collection.json",
+      "root": "formal",
+      "sha256": "931763378caf61fadb86b410186371fa471e47c7d10d179226543961fa196060"
+    },
+    {
+      "observations": 128,
+      "path": "search/confirmation-04-collection.json",
+      "root": "formal",
+      "sha256": "9e5902f56962c333c6e32235abadf8a1951957a625ae501b57222d470fe36bf0"
+    },
+    {
+      "observations": 128,
+      "path": "search/confirmation-05-collection.json",
+      "root": "formal",
+      "sha256": "1d5bc2271db2e7e160dc4b3636b7a38f36808eb9b35e31ab57707246d993cdd4"
+    },
+    {
+      "observations": 128,
+      "path": "search/confirmation-06-collection.json",
+      "root": "formal",
+      "sha256": "0501cbaf4a6cbcf06201b04e7997fa899768f6c40800a98c20fb8b14f8c32e55"
+    },
+    {
+      "observations": 128,
+      "path": "search/confirmation-07-collection.json",
+      "root": "formal",
+      "sha256": "c6c964100e523bc4cefaf836debc7e32ba9e626b2a81b8f4c68f1a921764aaec"
+    },
+    {
+      "observations": 128,
+      "path": "search/confirmation-08-collection.json",
+      "root": "formal",
+      "sha256": "9633968e8fbf4a8eb881ad92f6e81839052d5bd85c69803f014aa72ba5ebe04e"
+    },
+    {
+      "observations": 256,
+      "path": "search/development-collection.json",
+      "root": "formal",
+      "sha256": "29536209cc82904af4bc2532ff2cb7a22344c67b87ee7b9a7f38dfee04116104"
+    },
+    {
+      "observations": 65,
+      "path": "search-deduplicated/block-01.json",
+      "root": "formal",
+      "sha256": "f56e92d08dca37306d79f87db5d8315094a8ff582e0659da6c2da62a3fc6310e"
+    },
+    {
+      "observations": 59,
+      "path": "search-deduplicated/block-02.json",
+      "root": "formal",
+      "sha256": "fb32690a33d57f0e18cab1b7a6f8fca97a625004518c726e2f17efd83af1ff53"
+    },
+    {
+      "observations": 64,
+      "path": "search-deduplicated/block-03.json",
+      "root": "formal",
+      "sha256": "cfcbbc94cba2a09e4e78254a6740d483b8253be93c6b151c62476597f8b00954"
+    },
+    {
+      "observations": 63,
+      "path": "search-deduplicated/block-04.json",
+      "root": "formal",
+      "sha256": "584537cb5dabebb33c0d34ba0fb017c99ccd6573ebc28f6610e4fe65d299592d"
+    },
+    {
+      "observations": 62,
+      "path": "search-deduplicated/block-05.json",
+      "root": "formal",
+      "sha256": "4b09887761ffa1c05ce207d83ce5c65149c5af8534a53578bfd57b1798d4c609"
+    },
+    {
+      "observations": 61,
+      "path": "search-deduplicated/block-06.json",
+      "root": "formal",
+      "sha256": "f3842dfa15bbb9df0d01f8c9eeada3a4b467a0882de831a3cd34caebd78f042f"
+    },
+    {
+      "observations": 60,
+      "path": "search-deduplicated/block-07.json",
+      "root": "formal",
+      "sha256": "5ff3c19b28143f949050d37d1cbb6ecfdf8a5c7da1d71e1b0bd7e43154af56db"
+    },
+    {
+      "observations": 66,
+      "path": "search-deduplicated/block-08.json",
+      "root": "formal",
+      "sha256": "a4ba0016d83d5f2b1a535256f8964464cca26e0e969ea924932b6cf5f5d7dd8a"
+    },
+    {
+      "observations": 16,
+      "path": "search-deduplicated/reserve-03-collection.json",
+      "root": "formal",
+      "sha256": "23037b959336983ef4d3e2486bccdcbce8fc2b3cf00ff694f90a561a4db4113b"
+    },
+    {
+      "observations": 16,
+      "path": "search-deduplicated/reserve-04-collection.json",
+      "root": "formal",
+      "sha256": "3b8e093f096bfc8ca9584b0cedc288f186f553867b92d084d58daf27cb6bee02"
+    },
+    {
+      "observations": 16,
+      "path": "search-deduplicated/reserve-05-collection.json",
+      "root": "formal",
+      "sha256": "304fc12f3a3fc4ac736198dc07f7439e055c4b14341d730650c2454cfd799d12"
+    },
+    {
+      "observations": 1280,
+      "path": "search-deduplicated/scenarios.json",
+      "root": "formal",
+      "sha256": "d80ad8cbcb060009a1f8c8b7f4bd987ee516bd7f3ad70f46bd8b50c3b4bf8eb8"
+    },
+    {
+      "observations": 57,
+      "path": "study/hard-selection.json",
+      "root": "formal",
+      "sha256": "37d4bcbd616d3ff0859f40de751bda660abcadb667bb30e5381ac435d8be24f0"
+    },
+    {
+      "observations": 100,
+      "path": "study/normal-holdout.json",
+      "root": "formal",
+      "sha256": "89bf8ece2d09933a8076520522260d46bd270152b7ab08424f16435b0cac8141"
+    },
+    {
+      "observations": 124,
+      "path": "study/seed-2801/guided_evaluation.json",
+      "root": "formal",
+      "sha256": "420fec606329dc0575e67bca24b05e890db5e0d20a2b1db78030be5658c86911"
+    },
+    {
+      "observations": 124,
+      "path": "study/seed-2801/uniform_evaluation.json",
+      "root": "formal",
+      "sha256": "cb3cd53d9da59c0598db25b44b74793c4dbe294837564ac571f5e154dc387538"
+    },
+    {
+      "observations": 124,
+      "path": "study/seed-2802/guided_evaluation.json",
+      "root": "formal",
+      "sha256": "60ff252ebd5901baef6000647bfa50a835cdde4f1ec99dc2ae1b823279f044a8"
+    },
+    {
+      "observations": 124,
+      "path": "study/seed-2802/uniform_evaluation.json",
+      "root": "formal",
+      "sha256": "7196ae74c91849124a3b5350caf977ddddafb4db36bb9ef71f24aa53a5ce0b97"
+    },
+    {
+      "observations": 124,
+      "path": "study/seed-2803/guided_evaluation.json",
+      "root": "formal",
+      "sha256": "17fb0f1e655ddf0acffa238fc15b105f26d030301fa5d5bedfb1858d08f1e58d"
+    },
+    {
+      "observations": 124,
+      "path": "study/seed-2803/uniform_evaluation.json",
+      "root": "formal",
+      "sha256": "a885cf0ff03eb565ec80b787071e7b42bbb67f6f098429d030fc64338fd05f80"
+    },
+    {
+      "observations": 1304,
+      "path": "study/training-manifest.json",
+      "root": "formal",
+      "sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026"
+    },
+    {
+      "observations": 1304,
+      "path": "study/verify-manifest.json",
+      "root": "formal",
+      "sha256": "5b2d096d00a3afb2f0e756bedcc87f46fa0db9763c683286e713b0cadbca5e51"
+    },
+    {
+      "observations": 44,
+      "path": "search-training-pools/summary.json",
+      "root": "followup",
+      "sha256": "53e24069cef5aba3c82a8edc579e99a551fc14b0806b78c036c88396b2fd5f26"
+    },
+    {
+      "observations": 64,
+      "path": "search-training-pools/top_k-confirmations.json",
+      "root": "followup",
+      "sha256": "602b5835b6aac96bed33b72aa5e5e9bd0aca6609a2fdae79b426f21b0e4dd5e0"
+    },
+    {
+      "observations": 24,
+      "path": "search-training-pools/top_k-training-pool.json",
+      "root": "followup",
+      "sha256": "19a22eae807fb634a6f57eb8948671737ae4b4b826bf9bc08aa16c1de99ee711"
+    },
+    {
+      "observations": 44,
+      "path": "search-training-pools/transfer-500k.json",
+      "root": "followup",
+      "sha256": "c8267af17f15ecbe4311f28f5fe1ac5e69a38f5d6d1ba864991a8536b1dfc09d"
+    },
+    {
+      "observations": 44,
+      "path": "search-training-pools/transfer.json",
+      "root": "followup",
+      "sha256": "5c6c3e67b8bcbaf4a6b1b4fd510d68af9faf7c31a38f099be8c77f3b704d38b2"
+    },
+    {
+      "observations": 64,
+      "path": "search-training-pools/uniform-confirmations.json",
+      "root": "followup",
+      "sha256": "95b4708763c01a69da8c2cdd5214a64d78c31ce6cfa74f7b98fe4ea2bfb6ab28"
+    },
+    {
+      "observations": 24,
+      "path": "search-training-pools/uniform-training-pool.json",
+      "root": "followup",
+      "sha256": "e2738f7691fd9728616e6663850b6efb4545b6c74315821ac7dd66fe0c4aedf5"
+    },
+    {
+      "observations": 255,
+      "path": "search-training-pools/unlabeled-candidates.json",
+      "root": "followup",
+      "sha256": "2e399806f8343da264982313a3ca9420ac37e0d01f321fb29aa46a76573cbb97"
+    },
+    {
+      "observations": 20,
+      "path": "uniform-learning-curve/eval-250000.json",
+      "root": "followup",
+      "sha256": "76d6b6719534feae4cbb2f3cb2042aead4b44ab998d1237477796134a857d244"
+    },
+    {
+      "observations": 20,
+      "path": "uniform-learning-curve/eval-500000.json",
+      "root": "followup",
+      "sha256": "4d484c18f5bbaf48b00df2708e0b4d2053c874b38e7319c02ed19dbaa826b5a8"
+    },
+    {
+      "observations": 20,
+      "path": "uniform-learning-curve/tracker-reference.json",
+      "root": "followup",
+      "sha256": "4d5aeee9a8c8c4c8ae3abf8a597a655dd0cd1dd5b5c6d835e0a46a8fb5cc67a1"
+    }
+  ],
+  "split_seeds": {
+    "dagger": [
+      70400,
+      70401,
+      70402,
+      70403,
+      70404,
+      70405,
+      70406,
+      70407,
+      70408,
+      70409,
+      70410,
+      70411,
+      70412,
+      70413,
+      70414,
+      70415,
+      70416,
+      70417,
+      70418,
+      70419,
+      70420,
+      70421,
+      70422,
+      70423,
+      70424,
+      70425,
+      70426,
+      70427,
+      70428,
+      70429,
+      70430,
+      70431,
+      70432,
+      70433,
+      70434,
+      70435,
+      70436,
+      70437,
+      70438,
+      70439,
+      70440,
+      70441,
+      70442,
+      70443,
+      70444,
+      70445,
+      70446,
+      70447
+    ],
+    "diagnostic": [
+      70100,
+      70101,
+      70102,
+      70103,
+      70104,
+      70105,
+      70106,
+      70107,
+      70108,
+      70109,
+      70110,
+      70111,
+      70112,
+      70113,
+      70114,
+      70115,
+      70116,
+      70117,
+      70118,
+      70119
+    ],
+    "formal": [
+      70300,
+      70301,
+      70302,
+      70303,
+      70304,
+      70305,
+      70306,
+      70307,
+      70308,
+      70309,
+      70310,
+      70311,
+      70312,
+      70313,
+      70314,
+      70315,
+      70316,
+      70317,
+      70318,
+      70319,
+      70320,
+      70321,
+      70322,
+      70323,
+      70324,
+      70325,
+      70326,
+      70327,
+      70328,
+      70329,
+      70330,
+      70331,
+      70332,
+      70333,
+      70334,
+      70335,
+      70336,
+      70337,
+      70338,
+      70339,
+      70340,
+      70341,
+      70342,
+      70343,
+      70344,
+      70345,
+      70346,
+      70347,
+      70348,
+      70349,
+      70350,
+      70351,
+      70352,
+      70353,
+      70354,
+      70355,
+      70356,
+      70357,
+      70358,
+      70359,
+      70360,
+      70361,
+      70362,
+      70363,
+      70364,
+      70365,
+      70366,
+      70367,
+      70368,
+      70369,
+      70370,
+      70371,
+      70372,
+      70373,
+      70374,
+      70375,
+      70376,
+      70377,
+      70378,
+      70379,
+      70380,
+      70381,
+      70382,
+      70383,
+      70384,
+      70385,
+      70386,
+      70387,
+      70388,
+      70389,
+      70390,
+      70391,
+      70392,
+      70393,
+      70394,
+      70395,
+      70396,
+      70397,
+      70398,
+      70399
+    ],
+    "pilot": [
+      70200,
+      70201,
+      70202,
+      70203,
+      70204,
+      70205,
+      70206,
+      70207,
+      70208,
+      70209,
+      70210,
+      70211,
+      70212,
+      70213,
+      70214,
+      70215,
+      70216,
+      70217,
+      70218,
+      70219
+    ],
+    "train": [
+      70000,
+      70001,
+      70002,
+      70003,
+      70004,
+      70005,
+      70006,
+      70007,
+      70008,
+      70009,
+      70010,
+      70011,
+      70012,
+      70013,
+      70014,
+      70015,
+      70016,
+      70017,
+      70018,
+      70019,
+      70020,
+      70021,
+      70022,
+      70023,
+      70024,
+      70025,
+      70026,
+      70027,
+      70028,
+      70029,
+      70030,
+      70031,
+      70032,
+      70033,
+      70034,
+      70035,
+      70036,
+      70037,
+      70038,
+      70039
+    ],
+    "validation": [
+      70040,
+      70041,
+      70042,
+      70043,
+      70044,
+      70045,
+      70046,
+      70047
+    ]
+  },
+  "target_epsilon": 0.05,
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2"
+}

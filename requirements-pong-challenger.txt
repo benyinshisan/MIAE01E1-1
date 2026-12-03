@@ -1,0 +1,4 @@
+-r requirements.txt
+pettingzoo==1.28.0
+multi-agent-ale-py==0.1.12
+pygame-ce==2.5.7

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "purpose": "Integration pilot; results are exploratory",
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "rom_sha256": "41623e3c26148f96cbe77d56512845d224a63c8fe5bf90e38527155e39ec96d3",
+  "target_epsilon": 0.05,
+  "opening_seed_ranges_inclusive": {
+    "calibration_excluded": [61000, 61063],
+    "baseline_probe_excluded": [61100, 61102],
+    "development": [62000, 62255],
+    "search": [63000, 63255],
+    "reserved_formal_holdout": [64000, 64099],
+    "pilot_only_holdout": [65000, 65015]
+  },
+  "pilot_training_seed": 2701,
+  "guided_probability": 0.5,
+  "selection": "Use the fixed warm-up and final step shared by both arms. Consume only development cases during training. Use the pilot-only holdout for dry-run evaluation, then freeze a separate formal configuration before opening the reserved formal holdout."
+}

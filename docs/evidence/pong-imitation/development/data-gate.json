@@ -1,0 +1,27 @@
+{
+  "checked": {
+    "train": {
+      "decisions": 20000,
+      "families": 40,
+      "sha256": "a3072679cfb4d2df8483ee3f5c3f64a2cb48e58521ba98933d00a765ec687615"
+    },
+    "validation": {
+      "decisions": 4000,
+      "families": 8,
+      "sha256": "6b5cd6c5b9dc055aeb28eb3ca6d0c1fe8b53dd4722f65a49191f6d9c58fad12d"
+    }
+  },
+  "minima": {
+    "rally_recall": 0.8,
+    "training_exact_action_majority_ceiling": 0.99,
+    "validation_left_waiting_fire_labels": 20,
+    "waiting_recall": 0.8
+  },
+  "observed": {
+    "rally_recall": 0.9592549204826355,
+    "training_exact_action_majority_ceiling": 1.0,
+    "validation_left_waiting_fire_labels": 372,
+    "waiting_recall": 0.06736841797828674
+  },
+  "passed": false
+}

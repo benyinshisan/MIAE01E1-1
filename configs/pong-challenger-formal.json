@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "training_seeds": [2801, 2802, 2803],
+  "decisions_per_arm": 250000,
+  "replay_capacity": 50000,
+  "replay_start_frames": 4000,
+  "epsilon_decay_frames": 1000000,
+  "target_update_every_updates": 2500,
+  "checkpoint_every_episodes": 10,
+  "target_epsilon": 0.05,
+  "challenge_epsilon_evaluation": 0.0,
+  "normal_games_per_arm_seed": 100,
+  "hard_games_per_arm_seed": 24,
+  "normal_seed_range_inclusive": [64000, 64099],
+  "hard_candidate_range_inclusive": [67000, 67095],
+  "selection": "Use the final fixed decision step. Only development cases may be sampled in training. Reserve the 100 normal openings for the primary result and use the 24 confirmed difficult openings for diagnostics."
+}

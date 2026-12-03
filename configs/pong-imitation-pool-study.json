@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "design": "Compare three equal-size supplements to the same verified pixel imitation data. Selected failures are discovered with the local Indago-inspired surrogate and the frozen primary student as left continuation policy.",
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "target_epsilon": 0.05,
+  "architecture": "pixel-geometry",
+  "training_seeds": [29201, 29202, 29203],
+  "epochs": 12,
+  "batch_size": 128,
+  "training_pool_arms": ["uniform", "random-failure", "ranked-failure"],
+  "maximum_openings_per_arm": 20,
+  "minimum_openings_per_arm": 10,
+  "decision_cap_per_opening": 400,
+  "neutral_families_start": 71200,
+  "test_opening_seeds_inclusive": [71400, 71499],
+  "bootstrap_replicates": 30000,
+  "bootstrap_seed": 29204,
+  "primary_comparison": "Ranked-failure minus random-failure win rate across a paired training-seed by unseen normal opening matrix. Positive evidence requires lower bound of the crossed bootstrap 95% interval above zero. Compare each failure arm with uniform as secondary contrasts.",
+  "rule": "Run only after a frozen student passes the independent normal-opening acceptance. Freeze equal-size disjoint neutral and paired failure pools before labeling or training. Start each arm from the same network initialization within a seed and match demonstration rows and optimizer updates. Score by completion and native scoreboard, counting timeouts and ties as non-wins. Use a fresh holdout for this training comparison."
+}

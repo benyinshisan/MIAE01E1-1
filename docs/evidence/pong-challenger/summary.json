@@ -1,0 +1,2121 @@
+{
+  "artifact_verification": {
+    "artifacts": {
+      "2801/guided": {
+        "agent_sha256": "2125873a6965e28b5b0c8da62f6355f01afc788ed47f95bc7ae9516256041446",
+        "checkpoint_sha256": "cdf1663b8618aad7a190f8e907dd6e63913f2bffe3958b35e685dbc80517e84a",
+        "episodes": 222
+      },
+      "2801/uniform": {
+        "agent_sha256": "39bcf7a046ac967d5a0efc23efa69557603800b34040a09621697e595e11f270",
+        "checkpoint_sha256": "bd8abfcebd14873470c04cc0d38893c74a911ba646fc3380c911d5c9142bb8a7",
+        "episodes": 224
+      },
+      "2802/guided": {
+        "agent_sha256": "dfc9f16e25e134fd469552c486fd21d4ccd879309dbaa6dba5238323c04e674a",
+        "checkpoint_sha256": "440fb163667fb8357a72007b5bd1d8b54d0ebf58597b015f5680f59a3c01f6fd",
+        "episodes": 225
+      },
+      "2802/uniform": {
+        "agent_sha256": "d35e17168a426ed0be6eb43ca2cb2efda1ce2ddf535b061fb2f4f498ecaa3687",
+        "checkpoint_sha256": "0c8449e5dd07c0381d6f151b02d6a86d44bcc8c5e33f78725cd69d1e38e14544",
+        "episodes": 222
+      },
+      "2803/guided": {
+        "agent_sha256": "c1403760f816708e7bfae9c54838dc539a78151d13214227ed253e4a7385bf39",
+        "checkpoint_sha256": "c9a3f96019bf446dec7960a690cd54293c7b9074c943ce2c1a35d3ad3d186183",
+        "episodes": 230
+      },
+      "2803/uniform": {
+        "agent_sha256": "8ae2713ecd26aeaf4c2e363a5575928faea76c5576862954b38b758bbd2da7b0",
+        "checkpoint_sha256": "e3b434b483dc00fb936ea6ce11c57024876e537bef4ac10f7242d68eff41cf66",
+        "episodes": 225
+      }
+    },
+    "hard_openings": 24,
+    "hard_selection_trials": 57,
+    "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+    "normal_holdout_sha256": "89bf8ece2d09933a8076520522260d46bd270152b7ab08424f16435b0cac8141",
+    "normal_openings": 100,
+    "training_cases": 256
+  },
+  "completed_utc": "2026-11-30T11:31:45Z",
+  "evaluation_conditions": {
+    "2801/guided": {
+      "arm": "guided",
+      "challenger_epsilon": 0.0,
+      "challenger_sha256": "2125873a6965e28b5b0c8da62f6355f01afc788ed47f95bc7ae9516256041446",
+      "challenger_side": "left",
+      "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+      "max_frames": 18000,
+      "per_episode_rng": true,
+      "target_epsilon": 0.05,
+      "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "target_side": "right",
+      "training_seed": 2801,
+      "trial_id": "seed2801-guided",
+      "win_rule": "left > right and terminated"
+    },
+    "2801/uniform": {
+      "arm": "uniform",
+      "challenger_epsilon": 0.0,
+      "challenger_sha256": "39bcf7a046ac967d5a0efc23efa69557603800b34040a09621697e595e11f270",
+      "challenger_side": "left",
+      "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+      "max_frames": 18000,
+      "per_episode_rng": true,
+      "target_epsilon": 0.05,
+      "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "target_side": "right",
+      "training_seed": 2801,
+      "trial_id": "seed2801-uniform",
+      "win_rule": "left > right and terminated"
+    },
+    "2802/guided": {
+      "arm": "guided",
+      "challenger_epsilon": 0.0,
+      "challenger_sha256": "dfc9f16e25e134fd469552c486fd21d4ccd879309dbaa6dba5238323c04e674a",
+      "challenger_side": "left",
+      "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+      "max_frames": 18000,
+      "per_episode_rng": true,
+      "target_epsilon": 0.05,
+      "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "target_side": "right",
+      "training_seed": 2802,
+      "trial_id": "seed2802-guided",
+      "win_rule": "left > right and terminated"
+    },
+    "2802/uniform": {
+      "arm": "uniform",
+      "challenger_epsilon": 0.0,
+      "challenger_sha256": "d35e17168a426ed0be6eb43ca2cb2efda1ce2ddf535b061fb2f4f498ecaa3687",
+      "challenger_side": "left",
+      "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+      "max_frames": 18000,
+      "per_episode_rng": true,
+      "target_epsilon": 0.05,
+      "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "target_side": "right",
+      "training_seed": 2802,
+      "trial_id": "seed2802-uniform",
+      "win_rule": "left > right and terminated"
+    },
+    "2803/guided": {
+      "arm": "guided",
+      "challenger_epsilon": 0.0,
+      "challenger_sha256": "c1403760f816708e7bfae9c54838dc539a78151d13214227ed253e4a7385bf39",
+      "challenger_side": "left",
+      "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+      "max_frames": 18000,
+      "per_episode_rng": true,
+      "target_epsilon": 0.05,
+      "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "target_side": "right",
+      "training_seed": 2803,
+      "trial_id": "seed2803-guided",
+      "win_rule": "left > right and terminated"
+    },
+    "2803/uniform": {
+      "arm": "uniform",
+      "challenger_epsilon": 0.0,
+      "challenger_sha256": "8ae2713ecd26aeaf4c2e363a5575928faea76c5576862954b38b758bbd2da7b0",
+      "challenger_side": "left",
+      "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+      "max_frames": 18000,
+      "per_episode_rng": true,
+      "target_epsilon": 0.05,
+      "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "target_side": "right",
+      "training_seed": 2803,
+      "trial_id": "seed2803-uniform",
+      "win_rule": "left > right and terminated"
+    }
+  },
+  "export_sha256": {
+    "evaluation-games.jsonl": "fa6e2d49a76e968c5e4eab64f542294a704b94978eaf1215c5154cec27f64d10",
+    "normal-holdout.json": "89bf8ece2d09933a8076520522260d46bd270152b7ab08424f16435b0cac8141",
+    "search-trials.jsonl": "7d7ed747152d8cd942a996316a77ea9bb8e54cc95b47d6af107cd32f4d10c20a",
+    "training-episodes.jsonl": "bcb486b69c79e9833fc20585829338fc5714f219c01420a12f4fcf380030662a",
+    "training-manifest.json": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026"
+  },
+  "holdout_protocol": {
+    "exclude_observations_from_all_prior_splits": true,
+    "hard_candidate_seed_range": [
+      67000,
+      67095
+    ],
+    "hard_case_selection": "first 24 legal unique cases with a left normal point against the frozen target and ball tracker",
+    "hard_cases": 24,
+    "hard_continuation_seed": 27001,
+    "normal_seed_range": [
+      64000,
+      64099
+    ],
+    "search_summary_sha256": "8b62a5db3d68bdb1b8f815698f6bcac2479ec131a1dcd047573eacf8e5a913aa",
+    "source_scenarios_sha256": "d80ad8cbcb060009a1f8c8b7f4bd987ee516bd7f3ad70f46bd8b50c3b4bf8eb8",
+    "target_epsilon": 0.05,
+    "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2"
+  },
+  "schema_version": 1,
+  "score_analysis": {
+    "holdout": {
+      "per_seed": {
+        "2801": {
+          "all": {
+            "guided": {
+              "challenger_score": 5,
+              "serve_penalties": 100,
+              "target_score": 504,
+              "timeout": 0
+            },
+            "pairs": 24,
+            "pairwise_points": {
+              "equal": 1,
+              "guided_higher": 1,
+              "uniform_higher": 22
+            },
+            "uniform": {
+              "challenger_score": 117,
+              "serve_penalties": 382,
+              "target_score": 488,
+              "timeout": 2
+            }
+          },
+          "both_finished": {
+            "guided": {
+              "challenger_score": 5,
+              "serve_penalties": 91,
+              "target_score": 462,
+              "timeout": 0
+            },
+            "pairs": 22,
+            "pairwise_points": {
+              "equal": 1,
+              "guided_higher": 1,
+              "uniform_higher": 20
+            },
+            "uniform": {
+              "challenger_score": 107,
+              "serve_penalties": 144,
+              "target_score": 462,
+              "timeout": 0
+            }
+          },
+          "both_finished_without_serve_penalties": {
+            "guided": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 0,
+              "timeout": 0
+            },
+            "pairs": 0,
+            "pairwise_points": {
+              "equal": 0,
+              "guided_higher": 0,
+              "uniform_higher": 0
+            },
+            "uniform": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 0,
+              "timeout": 0
+            }
+          }
+        },
+        "2802": {
+          "all": {
+            "guided": {
+              "challenger_score": 78,
+              "serve_penalties": 1196,
+              "target_score": 372,
+              "timeout": 9
+            },
+            "pairs": 24,
+            "pairwise_points": {
+              "equal": 6,
+              "guided_higher": 7,
+              "uniform_higher": 11
+            },
+            "uniform": {
+              "challenger_score": 81,
+              "serve_penalties": 4,
+              "target_score": 504,
+              "timeout": 0
+            }
+          },
+          "both_finished": {
+            "guided": {
+              "challenger_score": 44,
+              "serve_penalties": 4,
+              "target_score": 315,
+              "timeout": 0
+            },
+            "pairs": 15,
+            "pairwise_points": {
+              "equal": 3,
+              "guided_higher": 3,
+              "uniform_higher": 9
+            },
+            "uniform": {
+              "challenger_score": 53,
+              "serve_penalties": 2,
+              "target_score": 315,
+              "timeout": 0
+            }
+          },
+          "both_finished_without_serve_penalties": {
+            "guided": {
+              "challenger_score": 36,
+              "serve_penalties": 0,
+              "target_score": 252,
+              "timeout": 0
+            },
+            "pairs": 12,
+            "pairwise_points": {
+              "equal": 2,
+              "guided_higher": 3,
+              "uniform_higher": 7
+            },
+            "uniform": {
+              "challenger_score": 42,
+              "serve_penalties": 0,
+              "target_score": 252,
+              "timeout": 0
+            }
+          }
+        },
+        "2803": {
+          "all": {
+            "guided": {
+              "challenger_score": 23,
+              "serve_penalties": 3201,
+              "target_score": 165,
+              "timeout": 23
+            },
+            "pairs": 24,
+            "pairwise_points": {
+              "equal": 1,
+              "guided_higher": 23,
+              "uniform_higher": 0
+            },
+            "uniform": {
+              "challenger_score": 0,
+              "serve_penalties": 108,
+              "target_score": 504,
+              "timeout": 0
+            }
+          },
+          "both_finished": {
+            "guided": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 21,
+              "timeout": 0
+            },
+            "pairs": 1,
+            "pairwise_points": {
+              "equal": 1,
+              "guided_higher": 0,
+              "uniform_higher": 0
+            },
+            "uniform": {
+              "challenger_score": 0,
+              "serve_penalties": 10,
+              "target_score": 21,
+              "timeout": 0
+            }
+          },
+          "both_finished_without_serve_penalties": {
+            "guided": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 0,
+              "timeout": 0
+            },
+            "pairs": 0,
+            "pairwise_points": {
+              "equal": 0,
+              "guided_higher": 0,
+              "uniform_higher": 0
+            },
+            "uniform": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 0,
+              "timeout": 0
+            }
+          }
+        }
+      },
+      "pooled": {
+        "all": {
+          "guided": {
+            "challenger_score": 106,
+            "serve_penalties": 4497,
+            "target_score": 1041,
+            "timeout": 32
+          },
+          "pairs": 72,
+          "pairwise_points": {
+            "equal": 8,
+            "guided_higher": 31,
+            "uniform_higher": 33
+          },
+          "uniform": {
+            "challenger_score": 198,
+            "serve_penalties": 494,
+            "target_score": 1496,
+            "timeout": 2
+          }
+        },
+        "both_finished": {
+          "guided": {
+            "challenger_score": 49,
+            "serve_penalties": 95,
+            "target_score": 798,
+            "timeout": 0
+          },
+          "pairs": 38,
+          "pairwise_points": {
+            "equal": 5,
+            "guided_higher": 4,
+            "uniform_higher": 29
+          },
+          "uniform": {
+            "challenger_score": 160,
+            "serve_penalties": 156,
+            "target_score": 798,
+            "timeout": 0
+          }
+        },
+        "both_finished_without_serve_penalties": {
+          "guided": {
+            "challenger_score": 36,
+            "serve_penalties": 0,
+            "target_score": 252,
+            "timeout": 0
+          },
+          "pairs": 12,
+          "pairwise_points": {
+            "equal": 2,
+            "guided_higher": 3,
+            "uniform_higher": 7
+          },
+          "uniform": {
+            "challenger_score": 42,
+            "serve_penalties": 0,
+            "target_score": 252,
+            "timeout": 0
+          }
+        }
+      }
+    },
+    "normal": {
+      "per_seed": {
+        "2801": {
+          "all": {
+            "guided": {
+              "challenger_score": 29,
+              "serve_penalties": 413,
+              "target_score": 2100,
+              "timeout": 0
+            },
+            "pairs": 100,
+            "pairwise_points": {
+              "equal": 11,
+              "guided_higher": 2,
+              "uniform_higher": 87
+            },
+            "uniform": {
+              "challenger_score": 450,
+              "serve_penalties": 913,
+              "target_score": 2065,
+              "timeout": 4
+            }
+          },
+          "both_finished": {
+            "guided": {
+              "challenger_score": 28,
+              "serve_penalties": 395,
+              "target_score": 2016,
+              "timeout": 0
+            },
+            "pairs": 96,
+            "pairwise_points": {
+              "equal": 11,
+              "guided_higher": 2,
+              "uniform_higher": 83
+            },
+            "uniform": {
+              "challenger_score": 413,
+              "serve_penalties": 444,
+              "target_score": 2016,
+              "timeout": 0
+            }
+          },
+          "both_finished_without_serve_penalties": {
+            "guided": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 21,
+              "timeout": 0
+            },
+            "pairs": 1,
+            "pairwise_points": {
+              "equal": 0,
+              "guided_higher": 0,
+              "uniform_higher": 1
+            },
+            "uniform": {
+              "challenger_score": 6,
+              "serve_penalties": 0,
+              "target_score": 21,
+              "timeout": 0
+            }
+          }
+        },
+        "2802": {
+          "all": {
+            "guided": {
+              "challenger_score": 318,
+              "serve_penalties": 5477,
+              "target_score": 1547,
+              "timeout": 38
+            },
+            "pairs": 100,
+            "pairwise_points": {
+              "equal": 12,
+              "guided_higher": 43,
+              "uniform_higher": 45
+            },
+            "uniform": {
+              "challenger_score": 325,
+              "serve_penalties": 21,
+              "target_score": 2100,
+              "timeout": 0
+            }
+          },
+          "both_finished": {
+            "guided": {
+              "challenger_score": 204,
+              "serve_penalties": 365,
+              "target_score": 1302,
+              "timeout": 0
+            },
+            "pairs": 62,
+            "pairwise_points": {
+              "equal": 7,
+              "guided_higher": 29,
+              "uniform_higher": 26
+            },
+            "uniform": {
+              "challenger_score": 199,
+              "serve_penalties": 3,
+              "target_score": 1302,
+              "timeout": 0
+            }
+          },
+          "both_finished_without_serve_penalties": {
+            "guided": {
+              "challenger_score": 115,
+              "serve_penalties": 0,
+              "target_score": 966,
+              "timeout": 0
+            },
+            "pairs": 46,
+            "pairwise_points": {
+              "equal": 5,
+              "guided_higher": 18,
+              "uniform_higher": 23
+            },
+            "uniform": {
+              "challenger_score": 159,
+              "serve_penalties": 0,
+              "target_score": 966,
+              "timeout": 0
+            }
+          }
+        },
+        "2803": {
+          "all": {
+            "guided": {
+              "challenger_score": 99,
+              "serve_penalties": 14027,
+              "target_score": 456,
+              "timeout": 99
+            },
+            "pairs": 100,
+            "pairwise_points": {
+              "equal": 5,
+              "guided_higher": 95,
+              "uniform_higher": 0
+            },
+            "uniform": {
+              "challenger_score": 4,
+              "serve_penalties": 982,
+              "target_score": 2050,
+              "timeout": 4
+            }
+          },
+          "both_finished": {
+            "guided": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 21,
+              "timeout": 0
+            },
+            "pairs": 1,
+            "pairwise_points": {
+              "equal": 1,
+              "guided_higher": 0,
+              "uniform_higher": 0
+            },
+            "uniform": {
+              "challenger_score": 0,
+              "serve_penalties": 6,
+              "target_score": 21,
+              "timeout": 0
+            }
+          },
+          "both_finished_without_serve_penalties": {
+            "guided": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 0,
+              "timeout": 0
+            },
+            "pairs": 0,
+            "pairwise_points": {
+              "equal": 0,
+              "guided_higher": 0,
+              "uniform_higher": 0
+            },
+            "uniform": {
+              "challenger_score": 0,
+              "serve_penalties": 0,
+              "target_score": 0,
+              "timeout": 0
+            }
+          }
+        }
+      },
+      "pooled": {
+        "all": {
+          "guided": {
+            "challenger_score": 446,
+            "serve_penalties": 19917,
+            "target_score": 4103,
+            "timeout": 137
+          },
+          "pairs": 300,
+          "pairwise_points": {
+            "equal": 28,
+            "guided_higher": 140,
+            "uniform_higher": 132
+          },
+          "uniform": {
+            "challenger_score": 779,
+            "serve_penalties": 1916,
+            "target_score": 6215,
+            "timeout": 8
+          }
+        },
+        "both_finished": {
+          "guided": {
+            "challenger_score": 232,
+            "serve_penalties": 760,
+            "target_score": 3339,
+            "timeout": 0
+          },
+          "pairs": 159,
+          "pairwise_points": {
+            "equal": 19,
+            "guided_higher": 31,
+            "uniform_higher": 109
+          },
+          "uniform": {
+            "challenger_score": 612,
+            "serve_penalties": 453,
+            "target_score": 3339,
+            "timeout": 0
+          }
+        },
+        "both_finished_without_serve_penalties": {
+          "guided": {
+            "challenger_score": 115,
+            "serve_penalties": 0,
+            "target_score": 987,
+            "timeout": 0
+          },
+          "pairs": 47,
+          "pairwise_points": {
+            "equal": 5,
+            "guided_higher": 18,
+            "uniform_higher": 24
+          },
+          "uniform": {
+            "challenger_score": 165,
+            "serve_penalties": 0,
+            "target_score": 987,
+            "timeout": 0
+          }
+        }
+      }
+    }
+  },
+  "search": {
+    "block_distinct_hits": {
+      "failure_mutation": [
+        15,
+        12,
+        9,
+        14,
+        18,
+        7,
+        9,
+        15
+      ],
+      "top_k": [
+        14,
+        11,
+        12,
+        14,
+        17,
+        13,
+        19,
+        17
+      ],
+      "uniform": [
+        11,
+        9,
+        13,
+        12,
+        15,
+        13,
+        13,
+        14
+      ]
+    },
+    "development": {
+      "cases": 256,
+      "failures": 129
+    },
+    "effects": {
+      "failure_mutation": {
+        "block_bootstrap_95_percent_interval": [
+          -0.11458333333333333,
+          0.09375
+        ],
+        "frame_budget_block_bootstrap_95_percent_interval": [
+          -1.0,
+          1.75
+        ],
+        "mean_paired_distinct_hits_at_matched_frame_budget": 0.375,
+        "mean_paired_hit_rate_difference": -0.005208333333333336
+      },
+      "top_k": {
+        "block_bootstrap_95_percent_interval": [
+          0.03125,
+          0.14583333333333331
+        ],
+        "frame_budget_block_bootstrap_95_percent_interval": [
+          -0.25,
+          3.0
+        ],
+        "mean_paired_distinct_hits_at_matched_frame_budget": 1.375,
+        "mean_paired_hit_rate_difference": 0.08854166666666666
+      }
+    },
+    "frame_budget_distinct_hits": {
+      "failure_mutation": [
+        {
+          "distinct_failures": 8,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 6,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 6,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 9,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 10,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 4,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 4,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 7,
+          "frame_cap_reached": true
+        }
+      ],
+      "top_k": [
+        {
+          "distinct_failures": 6,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 7,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 7,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 8,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 9,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 4,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 10,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 11,
+          "frame_cap_reached": true
+        }
+      ],
+      "uniform": [
+        {
+          "distinct_failures": 7,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 4,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 6,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 5,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 11,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 5,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 7,
+          "frame_cap_reached": true
+        },
+        {
+          "distinct_failures": 6,
+          "frame_cap_reached": true
+        }
+      ]
+    },
+    "manifest_sha256": "d80ad8cbcb060009a1f8c8b7f4bd987ee516bd7f3ad70f46bd8b50c3b4bf8eb8",
+    "protocol": {
+      "blocks": 8,
+      "budget_basis": "matched trial count; secondary distinct hits within a matched frame cap and the same trial limit",
+      "development_family_range": [
+        62000,
+        62255
+      ],
+      "epsilon": 0.05,
+      "git_commit": "90116ac98c05b4d505c325b8d93881c1a6d02d4e",
+      "holdout_reserved": [
+        64000,
+        64099
+      ],
+      "matched_frame_budget_per_block": 4096,
+      "pool_per_block": 128,
+      "primary_metric": "distinct target next-point losses per scheduled continuation trial",
+      "protocol_seed": 27001,
+      "reserve_family_policy": "ascending four families per block, only for observation collisions",
+      "reserve_family_start": 66600,
+      "rom_sha256": "41623e3c26148f96cbe77d56512845d224a63c8fe5bf90e38527155e39ec96d3",
+      "search_family_range": [
+        66000,
+        66255
+      ],
+      "smoke": false,
+      "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "trials_per_arm_block": 24
+    },
+    "trial_frames_including_prefix": {
+      "failure_mutation": 57728,
+      "top_k": 57604,
+      "uniform": 58696
+    },
+    "wall_seconds_this_invocation": 653.227387470004
+  },
+  "search_blocks": [
+    {
+      "block": 1,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1420,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 5048,
+          "mutation_rollout_steps": 1024,
+          "mutation_trials": 16,
+          "prefix_frames": 1420,
+          "prefix_steps": 355,
+          "proposal_attempts": 27,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7516,
+          "rollout_steps": 1524,
+          "screening_rollout_frames": 2468,
+          "screening_rollout_steps": 500,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1368,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1368,
+          "prefix_steps": 342,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7064,
+          "rollout_steps": 1424,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1400,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1400,
+          "prefix_steps": 350,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7376,
+          "rollout_steps": 1494,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    },
+    {
+      "block": 2,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1404,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 4504,
+          "mutation_rollout_steps": 895,
+          "mutation_trials": 16,
+          "prefix_frames": 1404,
+          "prefix_steps": 351,
+          "proposal_attempts": 29,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7056,
+          "rollout_steps": 1413,
+          "screening_rollout_frames": 2552,
+          "screening_rollout_steps": 518,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1404,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1404,
+          "prefix_steps": 351,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7224,
+          "rollout_steps": 1455,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1412,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1412,
+          "prefix_steps": 353,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7240,
+          "rollout_steps": 1457,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    },
+    {
+      "block": 3,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1272,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 5152,
+          "mutation_rollout_steps": 1077,
+          "mutation_trials": 16,
+          "prefix_frames": 1272,
+          "prefix_steps": 318,
+          "proposal_attempts": 26,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7432,
+          "rollout_steps": 1540,
+          "screening_rollout_frames": 2280,
+          "screening_rollout_steps": 463,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1380,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1380,
+          "prefix_steps": 345,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7420,
+          "rollout_steps": 1510,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1340,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1340,
+          "prefix_steps": 335,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7232,
+          "rollout_steps": 1473,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    },
+    {
+      "block": 4,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1408,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 4492,
+          "mutation_rollout_steps": 886,
+          "mutation_trials": 16,
+          "prefix_frames": 1408,
+          "prefix_steps": 352,
+          "proposal_attempts": 27,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 6928,
+          "rollout_steps": 1380,
+          "screening_rollout_frames": 2436,
+          "screening_rollout_steps": 494,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1396,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1396,
+          "prefix_steps": 349,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 6952,
+          "rollout_steps": 1389,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1360,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1360,
+          "prefix_steps": 340,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7244,
+          "rollout_steps": 1471,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    },
+    {
+      "block": 5,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1432,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 4564,
+          "mutation_rollout_steps": 899,
+          "mutation_trials": 16,
+          "prefix_frames": 1432,
+          "prefix_steps": 358,
+          "proposal_attempts": 27,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 6728,
+          "rollout_steps": 1324,
+          "screening_rollout_frames": 2164,
+          "screening_rollout_steps": 425,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1376,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1376,
+          "prefix_steps": 344,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 6968,
+          "rollout_steps": 1398,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1352,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1352,
+          "prefix_steps": 338,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7228,
+          "rollout_steps": 1469,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    },
+    {
+      "block": 6,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1508,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 4872,
+          "mutation_rollout_steps": 954,
+          "mutation_trials": 16,
+          "prefix_frames": 1508,
+          "prefix_steps": 377,
+          "proposal_attempts": 29,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7444,
+          "rollout_steps": 1484,
+          "screening_rollout_frames": 2572,
+          "screening_rollout_steps": 530,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1424,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1424,
+          "prefix_steps": 356,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7716,
+          "rollout_steps": 1573,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1340,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1340,
+          "prefix_steps": 335,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7440,
+          "rollout_steps": 1525,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    },
+    {
+      "block": 7,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1484,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 4724,
+          "mutation_rollout_steps": 928,
+          "mutation_trials": 16,
+          "prefix_frames": 1484,
+          "prefix_steps": 371,
+          "proposal_attempts": 31,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7108,
+          "rollout_steps": 1406,
+          "screening_rollout_frames": 2384,
+          "screening_rollout_steps": 478,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1380,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1380,
+          "prefix_steps": 345,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7588,
+          "rollout_steps": 1552,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1360,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1360,
+          "prefix_steps": 340,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7856,
+          "rollout_steps": 1624,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    },
+    {
+      "block": 8,
+      "classifier": {
+        "accuracy_at_0.5": 0.65625,
+        "brier": 0.24047618536959844,
+        "calibration_rows": 64,
+        "final": {
+          "epochs": 200,
+          "l2": 0.001,
+          "learning_rate": 0.5,
+          "n_negative": 127,
+          "n_positive": 129,
+          "n_train": 256
+        },
+        "log_loss": 0.6764069407117422,
+        "n": 64,
+        "n_positive": 39,
+        "train_rows": 192
+      },
+      "costs": {
+        "failure_mutation": {
+          "actual_prefix_frames": 1344,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 5240,
+          "mutation_rollout_steps": 1086,
+          "mutation_trials": 16,
+          "prefix_frames": 1344,
+          "prefix_steps": 336,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7516,
+          "rollout_steps": 1543,
+          "screening_rollout_frames": 2276,
+          "screening_rollout_steps": 457,
+          "screening_trials": 8,
+          "selection_trials": 0
+        },
+        "top_k": {
+          "actual_prefix_frames": 1412,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1412,
+          "prefix_steps": 353,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 6672,
+          "rollout_steps": 1315,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        },
+        "uniform": {
+          "actual_prefix_frames": 1348,
+          "max_frames_per_trial": 18000,
+          "mutation_rollout_frames": 0,
+          "mutation_rollout_steps": 0,
+          "mutation_trials": 0,
+          "prefix_frames": 1348,
+          "prefix_steps": 337,
+          "proposal_attempts": 24,
+          "proposal_cap": 128,
+          "proposed": 24,
+          "real_trials": 24,
+          "rollout_frames": 7080,
+          "rollout_steps": 1433,
+          "screening_rollout_frames": 0,
+          "screening_rollout_steps": 0,
+          "screening_trials": 0,
+          "selection_trials": 24
+        }
+      },
+      "counts": {
+        "confirmation_pool": {
+          "duplicates": 0,
+          "input_search_cases": 128,
+          "pool_cases": 128
+        },
+        "development_cases": 256,
+        "development_failures": 129,
+        "development_non_failures": 127,
+        "holdout_cases": 0,
+        "k_real_trials_per_arm": 24,
+        "manifest_cases": 384,
+        "proposal_cap": 128,
+        "search_cases": 128
+      }
+    }
+  ],
+  "search_deduplication": {
+    "duplicates": [
+      {
+        "block": 3,
+        "first": "search-66046-3:3",
+        "rejected": "search-66083-1:0"
+      },
+      {
+        "block": 4,
+        "first": "search-66046-3:0",
+        "rejected": "search-66098-3:0"
+      },
+      {
+        "block": 4,
+        "first": "search-66083-1:1",
+        "rejected": "search-66098-3:1"
+      },
+      {
+        "block": 5,
+        "first": "search-66046-3:1",
+        "rejected": "search-66131-0:1"
+      },
+      {
+        "block": 5,
+        "first": "search-66046-3:0",
+        "rejected": "search-66131-0:2"
+      }
+    ],
+    "replacements": [
+      {
+        "accepted": "search-66608-2:0",
+        "block": 3
+      },
+      {
+        "accepted": "search-66612-2:0",
+        "block": 4
+      },
+      {
+        "accepted": "search-66612-2:1",
+        "block": 4
+      },
+      {
+        "accepted": "search-66616-1:0",
+        "block": 5
+      },
+      {
+        "accepted": "search-66616-1:1",
+        "block": 5
+      }
+    ]
+  },
+  "search_replay_verification": {
+    "arms": {
+      "failure_mutation": {
+        "distinct_losses_by_block": 99,
+        "frames_including_prefix": 57728,
+        "matches_at_frame_cap": 54,
+        "trials": 192
+      },
+      "top_k": {
+        "distinct_losses_by_block": 117,
+        "frames_including_prefix": 57604,
+        "matches_at_frame_cap": 62,
+        "trials": 192
+      },
+      "uniform": {
+        "distinct_losses_by_block": 100,
+        "frames_including_prefix": 58696,
+        "matches_at_frame_cap": 51,
+        "trials": 192
+      }
+    },
+    "distinct_trial_configurations": 516,
+    "manifest_sha256": "d80ad8cbcb060009a1f8c8b7f4bd987ee516bd7f3ad70f46bd8b50c3b4bf8eb8",
+    "repeat_verified_trials": 24
+  },
+  "search_runtime_commit": "90116ac98c05b4d505c325b8d93881c1a6d02d4e",
+  "serve_replays": {
+    "2802/guided": {
+      "case_id": "normal-64000",
+      "challenger_action_counts": {
+        "0": 4188,
+        "4": 300
+      },
+      "decisions": 4488,
+      "score_right_left": [
+        20,
+        3
+      ],
+      "serve_penalties": {
+        "left": 118
+      },
+      "status": "timeout",
+      "target_action_counts": {
+        "0": 87,
+        "1": 61,
+        "2": 3617,
+        "3": 149,
+        "4": 158,
+        "5": 416
+      }
+    },
+    "2802/uniform": {
+      "case_id": "normal-64000",
+      "challenger_action_counts": {
+        "1": 15,
+        "4": 1213
+      },
+      "decisions": 1228,
+      "score_right_left": [
+        21,
+        2
+      ],
+      "serve_penalties": {
+        "right": 3
+      },
+      "status": "loss",
+      "target_action_counts": {
+        "0": 83,
+        "1": 34,
+        "2": 376,
+        "3": 159,
+        "4": 150,
+        "5": 426
+      }
+    },
+    "2803/guided": {
+      "case_id": "normal-64000",
+      "challenger_action_counts": {
+        "2": 4488
+      },
+      "decisions": 4488,
+      "score_right_left": [
+        5,
+        1
+      ],
+      "serve_penalties": {
+        "left": 142
+      },
+      "status": "timeout",
+      "target_action_counts": {
+        "0": 68,
+        "1": 55,
+        "2": 2948,
+        "3": 306,
+        "4": 406,
+        "5": 705
+      }
+    },
+    "2803/uniform": {
+      "case_id": "normal-64000",
+      "challenger_action_counts": {
+        "3": 786,
+        "4": 20
+      },
+      "decisions": 806,
+      "score_right_left": [
+        21,
+        0
+      ],
+      "serve_penalties": {
+        "right": 3
+      },
+      "status": "loss",
+      "target_action_counts": {
+        "0": 46,
+        "1": 19,
+        "2": 150,
+        "3": 224,
+        "4": 68,
+        "5": 299
+      }
+    }
+  },
+  "training_and_evaluation": {
+    "hard_openings": 24,
+    "interpretation": "Bootstrap resamples whole training seeds and shared openings. With few seeds or no wins, estimates at the boundary can produce degenerate intervals.",
+    "manifest_sha256": "37164f77adc5c5b6e79917b2f8a9da2889bc0712343811fb42d80d221fe5f026",
+    "normal_openings": 100,
+    "normal_win_rate": {
+      "guided": {
+        "crossed_bootstrap_95_percent_interval": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "per_training_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "guided_minus_uniform": {
+        "crossed_bootstrap_95_percent_interval": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "per_training_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "uniform": {
+        "crossed_bootstrap_95_percent_interval": [
+          0.0,
+          0.0
+        ],
+        "estimate": 0.0,
+        "per_training_seed": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "per_seed": [
+      {
+        "arms": {
+          "guided": {
+            "hard": {
+              "ambiguous_events": 0,
+              "games": 24,
+              "mean_margin": -20.791666666666668,
+              "ordinary_points": 509,
+              "serve_penalties": 100,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            },
+            "normal": {
+              "ambiguous_events": 0,
+              "games": 100,
+              "mean_margin": -20.71,
+              "ordinary_points": 2129,
+              "serve_penalties": 413,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            },
+            "normal_without_serve_penalties_in_either_arm": {
+              "ambiguous_events": 0,
+              "games": 1,
+              "mean_margin": -21.0,
+              "ordinary_points": 21,
+              "serve_penalties": 0,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            }
+          },
+          "uniform": {
+            "hard": {
+              "ambiguous_events": 0,
+              "games": 24,
+              "mean_margin": -15.458333333333334,
+              "ordinary_points": 605,
+              "serve_penalties": 382,
+              "ties": 0,
+              "timeouts": 2,
+              "wins": 0
+            },
+            "normal": {
+              "ambiguous_events": 0,
+              "games": 100,
+              "mean_margin": -16.15,
+              "ordinary_points": 2515,
+              "serve_penalties": 913,
+              "ties": 0,
+              "timeouts": 4,
+              "wins": 0
+            },
+            "normal_without_serve_penalties_in_either_arm": {
+              "ambiguous_events": 0,
+              "games": 1,
+              "mean_margin": -15.0,
+              "ordinary_points": 27,
+              "serve_penalties": 0,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            }
+          }
+        },
+        "seed": 2801,
+        "training": {
+          "decisions": 250000,
+          "target_syncs": 24,
+          "updates": 62251
+        }
+      },
+      {
+        "arms": {
+          "guided": {
+            "hard": {
+              "ambiguous_events": 0,
+              "games": 24,
+              "mean_margin": -12.25,
+              "ordinary_points": 450,
+              "serve_penalties": 1196,
+              "ties": 0,
+              "timeouts": 9,
+              "wins": 0
+            },
+            "normal": {
+              "ambiguous_events": 0,
+              "games": 100,
+              "mean_margin": -12.29,
+              "ordinary_points": 1865,
+              "serve_penalties": 5477,
+              "ties": 0,
+              "timeouts": 38,
+              "wins": 0
+            },
+            "normal_without_serve_penalties_in_either_arm": {
+              "ambiguous_events": 0,
+              "games": 46,
+              "mean_margin": -18.5,
+              "ordinary_points": 1081,
+              "serve_penalties": 0,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            }
+          },
+          "uniform": {
+            "hard": {
+              "ambiguous_events": 0,
+              "games": 24,
+              "mean_margin": -17.625,
+              "ordinary_points": 585,
+              "serve_penalties": 4,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            },
+            "normal": {
+              "ambiguous_events": 0,
+              "games": 100,
+              "mean_margin": -17.75,
+              "ordinary_points": 2425,
+              "serve_penalties": 21,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            },
+            "normal_without_serve_penalties_in_either_arm": {
+              "ambiguous_events": 0,
+              "games": 46,
+              "mean_margin": -17.543478260869566,
+              "ordinary_points": 1125,
+              "serve_penalties": 0,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            }
+          }
+        },
+        "seed": 2802,
+        "training": {
+          "decisions": 250000,
+          "target_syncs": 24,
+          "updates": 62251
+        }
+      },
+      {
+        "arms": {
+          "guided": {
+            "hard": {
+              "ambiguous_events": 0,
+              "games": 24,
+              "mean_margin": -5.916666666666667,
+              "ordinary_points": 188,
+              "serve_penalties": 3201,
+              "ties": 0,
+              "timeouts": 23,
+              "wins": 0
+            },
+            "normal": {
+              "ambiguous_events": 0,
+              "games": 100,
+              "mean_margin": -3.57,
+              "ordinary_points": 555,
+              "serve_penalties": 14027,
+              "ties": 0,
+              "timeouts": 99,
+              "wins": 0
+            },
+            "normal_without_serve_penalties_in_either_arm": {
+              "ambiguous_events": 0,
+              "games": 0,
+              "mean_margin": null,
+              "ordinary_points": 0,
+              "serve_penalties": 0,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            }
+          },
+          "uniform": {
+            "hard": {
+              "ambiguous_events": 0,
+              "games": 24,
+              "mean_margin": -21.0,
+              "ordinary_points": 504,
+              "serve_penalties": 108,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            },
+            "normal": {
+              "ambiguous_events": 0,
+              "games": 100,
+              "mean_margin": -20.46,
+              "ordinary_points": 2054,
+              "serve_penalties": 982,
+              "ties": 0,
+              "timeouts": 4,
+              "wins": 0
+            },
+            "normal_without_serve_penalties_in_either_arm": {
+              "ambiguous_events": 0,
+              "games": 0,
+              "mean_margin": null,
+              "ordinary_points": 0,
+              "serve_penalties": 0,
+              "ties": 0,
+              "timeouts": 0,
+              "wins": 0
+            }
+          }
+        },
+        "seed": 2803,
+        "training": {
+          "decisions": 250000,
+          "target_syncs": 24,
+          "updates": 62251
+        }
+      }
+    ],
+    "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2"
+  },
+  "training_protocol": {
+    "challenge_epsilon_evaluation": 0.0,
+    "checkpoint_every_episodes": 10,
+    "decisions_per_arm": 250000,
+    "epsilon_decay_frames": 1000000,
+    "hard_candidate_range_inclusive": [
+      67000,
+      67095
+    ],
+    "hard_games_per_arm_seed": 24,
+    "normal_games_per_arm_seed": 100,
+    "normal_seed_range_inclusive": [
+      64000,
+      64099
+    ],
+    "replay_capacity": 50000,
+    "replay_start_frames": 4000,
+    "schema_version": 1,
+    "selection": "Use the final fixed decision step. Only development cases may be sampled in training. Reserve the 100 normal openings for the primary result and use the 24 confirmed difficult openings for diagnostics.",
+    "target_epsilon": 0.05,
+    "target_update_every_updates": 2500,
+    "training_seeds": [
+      2801,
+      2802,
+      2803
+    ]
+  },
+  "training_runtime_commit": "678bbea12b2c16d2bc7da4809ea0745b9f948e3a",
+  "training_sampling": {
+    "2801/guided": {
+      "episodes": 222,
+      "failure_opening_episodes": 161
+    },
+    "2801/uniform": {
+      "episodes": 224,
+      "failure_opening_episodes": 116
+    },
+    "2802/guided": {
+      "episodes": 225,
+      "failure_opening_episodes": 154
+    },
+    "2802/uniform": {
+      "episodes": 222,
+      "failure_opening_episodes": 122
+    },
+    "2803/guided": {
+      "episodes": 230,
+      "failure_opening_episodes": 168
+    },
+    "2803/uniform": {
+      "episodes": 225,
+      "failure_opening_episodes": 113
+    }
+  }
+}

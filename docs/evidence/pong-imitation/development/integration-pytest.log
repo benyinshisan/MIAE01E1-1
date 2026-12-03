@@ -1,0 +1,11 @@
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+..................................................................       [100%]
+=============================== warnings summary ===============================
+tests/test_pong_arena.py: 26 warnings
+  /home/benyinshisan/miae01-readiness/pong-challenger-deps/pettingzoo/utils/deprecated_module.py:99: DeprecationWarning: The old environment creation API has been deprecated in favor of a Gymnasium-like registry implementation, please use the make function instead.
+  The old API will eventually be removed in a future release.
+    spec.loader.exec_module(module)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+210 passed, 26 warnings in 84.94s (0:01:24)

@@ -1,0 +1,120 @@
+{
+  "action_mapping": [
+    0,
+    1,
+    3,
+    4,
+    11,
+    12
+  ],
+  "phase_order": [
+    "rally",
+    "left_waiting",
+    "right_waiting"
+  ],
+  "phase_probe": {
+    "validation_confusion": [
+      [
+        2472,
+        52,
+        53
+      ],
+      [
+        242,
+        5,
+        3
+      ],
+      [
+        201,
+        13,
+        11
+      ]
+    ],
+    "validation_phase_recall": [
+      0.9592549204826355,
+      0.019999999552965164,
+      0.04888888821005821
+    ],
+    "validation_waiting_recall": 0.06736841797828674
+  },
+  "probe_validation_unique_unseen_stacks": 3052,
+  "rom_sha256": "41623e3c26148f96cbe77d56512845d224a63c8fe5bf90e38527155e39ec96d3",
+  "scope": "development-only, pooled-pixel shallow probe",
+  "shared_observation_stacks": 670,
+  "train_sha256": "a3072679cfb4d2df8483ee3f5c3f64a2cb48e58521ba98933d00a765ec687615",
+  "training_action_by_phase": [
+    [
+      2250,
+      99,
+      6483,
+      6913,
+      0,
+      0
+    ],
+    [
+      6,
+      2288,
+      23,
+      11,
+      0,
+      0
+    ],
+    [
+      6,
+      1900,
+      11,
+      10,
+      0,
+      0
+    ]
+  ],
+  "training_action_conflicts": {
+    "conflicting_stacks": 0,
+    "in_sample_majority_label_ceiling": 1.0,
+    "unique_stacks": 16924
+  },
+  "training_families": 40,
+  "training_phase_conflicts": {
+    "conflicting_stacks": 29,
+    "in_sample_majority_label_ceiling": 0.99745,
+    "unique_stacks": 16924
+  },
+  "validation_action_by_phase": [
+    [
+      455,
+      19,
+      1368,
+      1451,
+      0,
+      0
+    ],
+    [
+      2,
+      372,
+      10,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      320,
+      0,
+      1,
+      0,
+      0
+    ]
+  ],
+  "validation_action_conflicts": {
+    "conflicting_stacks": 0,
+    "in_sample_majority_label_ceiling": 1.0,
+    "unique_stacks": 3722
+  },
+  "validation_families": 8,
+  "validation_phase_conflicts": {
+    "conflicting_stacks": 0,
+    "in_sample_majority_label_ceiling": 1.0,
+    "unique_stacks": 3722
+  },
+  "validation_sha256": "6b5cd6c5b9dc055aeb28eb3ca6d0c1fe8b53dd4722f65a49191f6d9c58fad12d"
+}

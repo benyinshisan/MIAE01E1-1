@@ -1,0 +1,1695 @@
+{
+  "agent_architecture": "nature",
+  "agent_sha256": "25799ad038d9aca933aedfad70fafa72830ad3a53adac62bede1e045d867c765",
+  "challenger_side": "left",
+  "games": [
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70800",
+      "challenger_score": 7,
+      "challenger_side": "left",
+      "decisions": 1262,
+      "frames": 5093,
+      "ordinary_points": 28,
+      "ordinary_points_left": 7,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "raw_rewards": {
+        "left": -14.0,
+        "right": 14.0
+      },
+      "score": {
+        "left": 7,
+        "right": 21
+      },
+      "seed": 70800,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "649f12b2538e0a562ce4435b4106e89decb2fcbe821a3521ba2c983005239b22",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70801",
+      "challenger_score": 7,
+      "challenger_side": "left",
+      "decisions": 1256,
+      "frames": 5070,
+      "ordinary_points": 28,
+      "ordinary_points_left": 7,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          1,
+          1
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "raw_rewards": {
+        "left": -14.0,
+        "right": 14.0
+      },
+      "score": {
+        "left": 7,
+        "right": 21
+      },
+      "seed": 70801,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "0da5ae8b49da613a52f9e02e013bed164bd830e7106a6eda962e5f366771051d",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70802",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 17,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 7,
+      "prefix": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": -120.0,
+        "right": -3.0
+      },
+      "score": {
+        "left": 10,
+        "right": 7
+      },
+      "seed": 70802,
+      "serve_penalties": 123,
+      "serve_penalties_left": 123,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "851cb3564f72804a8c3e35438b9f21bd84e399205728f7c453b5eb2c5e1ea81a",
+      "status": "timeout",
+      "target_score": 7,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70803",
+      "challenger_score": 3,
+      "challenger_side": "left",
+      "decisions": 954,
+      "frames": 3861,
+      "ordinary_points": 24,
+      "ordinary_points_left": 3,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          5,
+          5
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "raw_rewards": {
+        "left": -18.0,
+        "right": 18.0
+      },
+      "score": {
+        "left": 3,
+        "right": 21
+      },
+      "seed": 70803,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "72e0d070b34ceaa57da16bd2e64b2dad1769d3cc15727e0e23dd370af4348d7a",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70804",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 25,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 15,
+      "prefix": [
+        [
+          2,
+          4
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "raw_rewards": {
+        "left": -115.0,
+        "right": 5.0
+      },
+      "score": {
+        "left": 10,
+        "right": 15
+      },
+      "seed": 70804,
+      "serve_penalties": 110,
+      "serve_penalties_left": 110,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "5ceec02019516e6e6db9fcbc3eb4bb9bdc9b069c756e0ea7189c9e53f87f07a3",
+      "status": "timeout",
+      "target_score": 15,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70805",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 25,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 15,
+      "prefix": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "raw_rewards": {
+        "left": -121.0,
+        "right": 5.0
+      },
+      "score": {
+        "left": 10,
+        "right": 15
+      },
+      "seed": 70805,
+      "serve_penalties": 116,
+      "serve_penalties_left": 116,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "0027ca508e9e7611950e1221d5f1e67d6a03407e6720a3c5321a1c4686ddf6d4",
+      "status": "timeout",
+      "target_score": 15,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70806",
+      "challenger_score": 8,
+      "challenger_side": "left",
+      "decisions": 1111,
+      "frames": 4490,
+      "ordinary_points": 29,
+      "ordinary_points_left": 8,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": -13.0,
+        "right": 13.0
+      },
+      "score": {
+        "left": 8,
+        "right": 21
+      },
+      "seed": 70806,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "93e56e10329faf352e37ed6a49b7b9534a1db45f53218896d2a909e80dff30f2",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70807",
+      "challenger_score": 8,
+      "challenger_side": "left",
+      "decisions": 1646,
+      "frames": 6630,
+      "ordinary_points": 29,
+      "ordinary_points_left": 8,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          5,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": -28.0,
+        "right": 13.0
+      },
+      "score": {
+        "left": 8,
+        "right": 21
+      },
+      "seed": 70807,
+      "serve_penalties": 15,
+      "serve_penalties_left": 15,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "f5f537a1cba8f0a3814973c4e1f9f25ccfa1a6069bbb4bb7493b4c54e19600da",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70808",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 26,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 16,
+      "prefix": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "raw_rewards": {
+        "left": -112.0,
+        "right": 6.0
+      },
+      "score": {
+        "left": 10,
+        "right": 16
+      },
+      "seed": 70808,
+      "serve_penalties": 106,
+      "serve_penalties_left": 106,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "1ef3f0b26e4f5d7aeca19a010ed745c8540024b93020b62ec17367bfdd3ed14b",
+      "status": "timeout",
+      "target_score": 16,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70809",
+      "challenger_score": 1,
+      "challenger_side": "left",
+      "decisions": 827,
+      "frames": 3354,
+      "ordinary_points": 22,
+      "ordinary_points_left": 1,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          2,
+          2
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "raw_rewards": {
+        "left": -20.0,
+        "right": 20.0
+      },
+      "score": {
+        "left": 1,
+        "right": 21
+      },
+      "seed": 70809,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "eae5dec094bee10407cd4a0a0466ca4f7436a0d6fa039698388f0be5c96daa2f",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70810",
+      "challenger_score": 9,
+      "challenger_side": "left",
+      "decisions": 1375,
+      "frames": 5546,
+      "ordinary_points": 30,
+      "ordinary_points_left": 9,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "raw_rewards": {
+        "left": -12.0,
+        "right": 12.0
+      },
+      "score": {
+        "left": 9,
+        "right": 21
+      },
+      "seed": 70810,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "2c4d85caef2583ce7db2b8981a9966781215a9ba5e9ad83646cdfcde54f1194f",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70811",
+      "challenger_score": 2,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 3,
+      "ordinary_points_left": 2,
+      "ordinary_points_right": 1,
+      "prefix": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "raw_rewards": {
+        "left": -144.0,
+        "right": -1.0
+      },
+      "score": {
+        "left": 2,
+        "right": 1
+      },
+      "seed": 70811,
+      "serve_penalties": 145,
+      "serve_penalties_left": 145,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "76e4b0b14326ea61df4d7fff6354586903401bef82875734ff37cb324a42269c",
+      "status": "timeout",
+      "target_score": 1,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70812",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 27,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 17,
+      "prefix": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": -113.0,
+        "right": 7.0
+      },
+      "score": {
+        "left": 10,
+        "right": 17
+      },
+      "seed": 70812,
+      "serve_penalties": 106,
+      "serve_penalties_left": 106,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "aab2138bd7169c8f1df930bdf93c9f88eaf56a3091ef56b87db247712301fbe9",
+      "status": "timeout",
+      "target_score": 17,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70813",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 24,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 14,
+      "prefix": [
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "raw_rewards": {
+        "left": -113.0,
+        "right": 4.0
+      },
+      "score": {
+        "left": 10,
+        "right": 14
+      },
+      "seed": 70813,
+      "serve_penalties": 109,
+      "serve_penalties_left": 109,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "dbc0b0b5bddb687c5fb15a6f1751f5f1c2527fd7870e8f978a0b6e34ab9fab4e",
+      "status": "timeout",
+      "target_score": 14,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70814",
+      "challenger_score": 8,
+      "challenger_side": "left",
+      "decisions": 1247,
+      "frames": 5035,
+      "ordinary_points": 29,
+      "ordinary_points_left": 8,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          2,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": -13.0,
+        "right": 13.0
+      },
+      "score": {
+        "left": 8,
+        "right": 21
+      },
+      "seed": 70814,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "009267a3efd99a638b74735148abb7d1d806b7dbb72b873ceb0dd758248c3424",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70815",
+      "challenger_score": 5,
+      "challenger_side": "left",
+      "decisions": 1203,
+      "frames": 4858,
+      "ordinary_points": 26,
+      "ordinary_points_left": 5,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          0,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "raw_rewards": {
+        "left": -16.0,
+        "right": 16.0
+      },
+      "score": {
+        "left": 5,
+        "right": 21
+      },
+      "seed": 70815,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "d6d8efec86270fc5e74017ae311ba7378b66116769efa10b821622033760c414",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70816",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 23,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 13,
+      "prefix": [
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "raw_rewards": {
+        "left": -113.0,
+        "right": 3.0
+      },
+      "score": {
+        "left": 10,
+        "right": 13
+      },
+      "seed": 70816,
+      "serve_penalties": 110,
+      "serve_penalties_left": 110,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "15168051d8a8e923fa0ad6a477d7188ec36c781dd9e2a868a85d132b0db36900",
+      "status": "timeout",
+      "target_score": 13,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70817",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 29,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 19,
+      "prefix": [
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "raw_rewards": {
+        "left": -116.0,
+        "right": 9.0
+      },
+      "score": {
+        "left": 10,
+        "right": 19
+      },
+      "seed": 70817,
+      "serve_penalties": 107,
+      "serve_penalties_left": 107,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "ebbf4b542fc21c760169ca1d9450e57d72e74cde5327c999cfecf51c04a2a5bb",
+      "status": "timeout",
+      "target_score": 19,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70818",
+      "challenger_score": 1,
+      "challenger_side": "left",
+      "decisions": 882,
+      "frames": 3574,
+      "ordinary_points": 22,
+      "ordinary_points_left": 1,
+      "ordinary_points_right": 21,
+      "prefix": [
+        [
+          2,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": -20.0,
+        "right": 20.0
+      },
+      "score": {
+        "left": 1,
+        "right": 21
+      },
+      "seed": 70818,
+      "serve_penalties": 0,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "46a50745911243c7eb9dd4a0f194b14875db077cc7da37fdf40b8bdbfd802e4a",
+      "status": "loss",
+      "target_score": 21,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": false
+    },
+    {
+      "ambiguous": 0,
+      "case_id": "successor-pilot-70819",
+      "challenger_score": 10,
+      "challenger_side": "left",
+      "decisions": 4488,
+      "frames": 18000,
+      "ordinary_points": 29,
+      "ordinary_points_left": 10,
+      "ordinary_points_right": 19,
+      "prefix": [
+        [
+          5,
+          0
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "raw_rewards": {
+        "left": -114.0,
+        "right": 9.0
+      },
+      "score": {
+        "left": 10,
+        "right": 19
+      },
+      "seed": 70819,
+      "serve_penalties": 105,
+      "serve_penalties_left": 105,
+      "serve_penalties_right": 0,
+      "split": "holdout",
+      "start_obs_sha256": "4711500429414cf6321307a2dc7b4edf7a3b30fd237208c243042ea6153bc304",
+      "status": "timeout",
+      "target_score": 19,
+      "target_side": "right",
+      "terminated": false,
+      "tie": false,
+      "timeout": true,
+      "truncated": true,
+      "won": false
+    }
+  ],
+  "max_frames": 18000,
+  "openings_path": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v2/openings/pilot-openings.json",
+  "openings_sha256": "da206c63c367a0f4b51e7c9515123b0709ffc2dec885a6cec9774749439cfe4a",
+  "policy": "agent",
+  "schema_version": 1,
+  "summary": {
+    "ambiguous": 0,
+    "challenger_score": 149,
+    "games": 20,
+    "losses": 10,
+    "ordinary_points": 495,
+    "ordinary_points_left": 149,
+    "ordinary_points_right": 346,
+    "raw_reward_left": -1349.0,
+    "raw_reward_right": 197.0,
+    "serve_penalties": 1152,
+    "serve_penalties_left": 1152,
+    "serve_penalties_right": 0,
+    "target_score": 346,
+    "ties": 0,
+    "timeouts": 10,
+    "unterminated": 0,
+    "wins": 0
+  },
+  "target_epsilon": 0.05,
+  "target_sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+  "target_side": "right",
+  "win_rule": "left > right and terminated"
+}

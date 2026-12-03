@@ -1,0 +1,579 @@
+{
+  "agent": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/geometry-student/agent.pt",
+  "agent_sha256": "4523a4c61e2e5f04defb2949108eb32dca1d1f8c49cca228d883c0e5f13c43bc",
+  "architecture": {
+    "actions": 6,
+    "features_per_frame": 6,
+    "hidden_units": 64,
+    "input_shape": [
+      4,
+      84,
+      84
+    ],
+    "module": "tools.pong_imitation_geometry.PixelGeometryNetwork",
+    "name": "pixel-geometry"
+  },
+  "batch_size": 128,
+  "datasets": {
+    "train_opening_families": 40,
+    "train_opening_seeds": [
+      70000,
+      70001,
+      70002,
+      70003,
+      70004,
+      70005,
+      70006,
+      70007,
+      70008,
+      70009,
+      70010,
+      70011,
+      70012,
+      70013,
+      70014,
+      70015,
+      70016,
+      70017,
+      70018,
+      70019,
+      70020,
+      70021,
+      70022,
+      70023,
+      70024,
+      70025,
+      70026,
+      70027,
+      70028,
+      70029,
+      70030,
+      70031,
+      70032,
+      70033,
+      70034,
+      70035,
+      70036,
+      70037,
+      70038,
+      70039
+    ],
+    "train_sha256": "a3072679cfb4d2df8483ee3f5c3f64a2cb48e58521ba98933d00a765ec687615",
+    "validation_opening_families": 8,
+    "validation_opening_seeds": [
+      70500,
+      70501,
+      70502,
+      70503,
+      70504,
+      70505,
+      70506,
+      70507
+    ],
+    "validation_sha256": "241d0d9669a18d647487d6d760c33d46e9d36b0a4565458b2335ba82b88c34b2"
+  },
+  "device": "cuda",
+  "epochs": 12,
+  "history": [
+    {
+      "accuracy": 0.8508658439490446,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 1,
+      "loss": 0.5768131807351567,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.96875,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 2,
+      "loss": 0.12313115912353158,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9736265923566879,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 3,
+      "loss": 0.09336170048755445,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9749701433121019,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 4,
+      "loss": 0.08189400690044188,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9777567675159236,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 5,
+      "loss": 0.07359559572995848,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9791500796178344,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 6,
+      "loss": 0.06678596422503329,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9785031847133758,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 7,
+      "loss": 0.06515475355420902,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9801453025477707,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 8,
+      "loss": 0.0632006195462813,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9804936305732485,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 9,
+      "loss": 0.05913545020446656,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9809912420382165,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 10,
+      "loss": 0.05989689747120734,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.9807424363057324,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 11,
+      "loss": 0.054546974270135926,
+      "rows": 20096
+    },
+    {
+      "accuracy": 0.983827627388535,
+      "drawn": {
+        "left_waiting": 10048,
+        "other": 10048
+      },
+      "epoch": 12,
+      "loss": 0.05120144178201059,
+      "rows": 20096
+    }
+  ],
+  "learning_rate": 0.001,
+  "resume_checkpoint": "/home/benyinshisan/miae01-readiness/challenger-pilot/imitation-v1/geometry-student/last.pt",
+  "sampler": {
+    "batch_size": 128,
+    "batches_per_epoch": 157,
+    "left_waiting_draws": 64,
+    "left_waiting_rows": 2328,
+    "other_phase_draws": 64,
+    "other_phase_rows": 17672,
+    "seed": 29102
+  },
+  "seed": 29102,
+  "train_phase_counts": {
+    "left_waiting": 2328,
+    "rally": 15745,
+    "right_waiting": 1927
+  },
+  "validation": {
+    "accuracy": 0.9667338709677419,
+    "action": {
+      "fire_recall": 0.9658536585365853,
+      "recall": [
+        0.9055299539170507,
+        0.9658536585365853,
+        0.9699570815450643,
+        0.9909547738693467,
+        null,
+        null
+      ],
+      "support": [
+        434,
+        615,
+        932,
+        995,
+        0,
+        0
+      ]
+    },
+    "confusion": [
+      [
+        393,
+        3,
+        0,
+        38,
+        0,
+        0
+      ],
+      [
+        3,
+        594,
+        13,
+        5,
+        0,
+        0
+      ],
+      [
+        26,
+        2,
+        904,
+        0,
+        0,
+        0
+      ],
+      [
+        9,
+        0,
+        0,
+        986,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "confusion_orientation": "rows_true_columns_predicted",
+    "duplicates_removed": 0,
+    "fire_recall": 0.9658536585365853,
+    "loss": 0.09247880920601241,
+    "phase": {
+      "left_waiting": {
+        "accuracy": 0.9752650176678446,
+        "confusion": [
+          [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            272,
+            2,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fire_recall": 0.9784172661870504,
+        "recall": [
+          0.0,
+          0.9784172661870504,
+          1.0,
+          1.0,
+          null,
+          null
+        ],
+        "samples": 283,
+        "support": [
+          1,
+          278,
+          1,
+          3,
+          0,
+          0
+        ]
+      },
+      "rally": {
+        "accuracy": 0.9638351555929352,
+        "confusion": [
+          [
+            393,
+            3,
+            0,
+            37,
+            0,
+            0
+          ],
+          [
+            2,
+            19,
+            7,
+            0,
+            0,
+            0
+          ],
+          [
+            26,
+            2,
+            902,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            978,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fire_recall": 0.6785714285714286,
+        "recall": [
+          0.9076212471131639,
+          0.6785714285714286,
+          0.9698924731182795,
+          0.9908814589665653,
+          null,
+          null
+        ],
+        "samples": 2378,
+        "support": [
+          433,
+          28,
+          930,
+          987,
+          0,
+          0
+        ]
+      },
+      "right_waiting": {
+        "accuracy": 0.9809523809523809,
+        "confusion": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            303,
+            4,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "fire_recall": 0.9805825242718447,
+        "recall": [
+          null,
+          0.9805825242718447,
+          1.0,
+          1.0,
+          null,
+          null
+        ],
+        "samples": 315,
+        "support": [
+          0,
+          309,
+          1,
+          5,
+          0,
+          0
+        ]
+      }
+    },
+    "phase_action_counts": {
+      "left_waiting": [
+        1,
+        278,
+        1,
+        3,
+        0,
+        0
+      ],
+      "rally": [
+        433,
+        28,
+        930,
+        987,
+        0,
+        0
+      ],
+      "right_waiting": [
+        0,
+        309,
+        1,
+        5,
+        0,
+        0
+      ]
+    },
+    "phase_action_rates": {
+      "left_waiting": [
+        0.0031746031746031746,
+        0.8825396825396825,
+        0.0031746031746031746,
+        0.009523809523809525,
+        0.0,
+        0.0
+      ],
+      "rally": [
+        1.3746031746031746,
+        0.08888888888888889,
+        2.9523809523809526,
+        3.1333333333333333,
+        0.0,
+        0.0
+      ],
+      "right_waiting": [
+        0.0,
+        0.9809523809523809,
+        0.0031746031746031746,
+        0.015873015873015872,
+        0.0,
+        0.0
+      ]
+    },
+    "predicted_action_counts": [
+      431,
+      599,
+      917,
+      1029,
+      0,
+      0
+    ],
+    "raw_accuracy": 0.9667338709677419,
+    "raw_loss": 0.09247880920601241,
+    "samples": 2976,
+    "true_action_counts": [
+      434,
+      615,
+      932,
+      995,
+      0,
+      0
+    ],
+    "unique_samples": 2976
+  }
+}
