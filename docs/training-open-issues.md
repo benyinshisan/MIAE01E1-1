@@ -2,6 +2,9 @@
 
 更新日期：2026-12-03。基线：`74efb54dea13c31db12267b2567a835da4585ed1`。
 本文只列训练、评测和实验证据侧的开放范围；论文、Pre、发布流程见各自 Issue。
+跨仓库交接见 Mondayindago
+[PR #15](https://github.com/benyinshisan/Mondayindago/pull/15) 和
+[`docs/miae01-pong-handoff.md`](https://github.com/benyinshisan/Mondayindago/blob/docs/miae01-pong-handoff/docs/miae01-pong-handoff.md)。
 
 ## 已经有结论，等待冻结或关闭
 
