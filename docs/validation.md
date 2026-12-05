@@ -217,6 +217,17 @@ regenerate the chart from the verified archive:
 python -m tools.verify_pong_imitation_evidence --search-plot docs/evidence/issue-28/pong-search-matched-budget.png
 ```
 
-The default summary continues to report the baseline and marks its integrated
-`failure_search` field unavailable. The capacity ablation depends on the paired
-50k/100k runs in #27.
+The opt-in summary integration verifies the same archive checksums and
+recomputes the failure pools and spend windows:
+
+```bash
+python -m miae01_dqn.summary --runs-dir runs --output-dir docs/evidence/issue-28 \
+    --seeds 1,2,3 --failure-search-root docs/evidence/pong-imitation
+```
+
+It writes the positive `failure_search` block to `summary.json`, the
+[matched-budget chart](evidence/issue-28/pong-search-matched-budget.png) and the
+per-trial [replay list](evidence/issue-28/pong-search-trials.csv); the archived
+Issue #28 summary was generated with this flag. The default baseline command is
+unchanged and still marks `failure_search` unavailable when the flag is absent.
+The capacity ablation continues to depend on the paired 50k/100k runs in #27.

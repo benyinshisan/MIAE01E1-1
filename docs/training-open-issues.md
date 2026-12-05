@@ -13,7 +13,7 @@
 | [#39](https://github.com/benyinshisan/MIAE01E1-1/issues/39) 训练验收 | 训练/评测隔离、动作重复、帧数、终止与截断、目标网络同步均有测试与记录；同机重复短跑逐位一致 | `tests/test_runner_cross.py`、`tests/test_checkpoint_resume.py`、`docs/validation.md` |
 | [#41](https://github.com/benyinshisan/MIAE01E1-1/issues/41) 训练预算 | 三个种子都已到 500 万决策步和 1,246,875 次更新；配对增益 32.800 / 31.867 / 24.900，均值 29.856 ± 4.317；5M 均值 15.356 ± 4.610 | [汇总](evidence/issue-41/summary.md)、[对照说明](training-budget-comparison.md)、`runs/pong-budget-5m-seed{1,2,3}/` |
 | [#44](https://github.com/benyinshisan/MIAE01E1-1/issues/44) Q 值排序 | 在 4070 seed 1、250 万步重训权重上完成 64 个开局、256 个样本、30 个有效配对；9/30 胜分动作 Q 更高，Wilson 95% [0.1666, 0.4788]，判定 `contradicted` | [证据](evidence/issue-44/summary.md)、`protocol.json`、`records.jsonl`、`q_fork_actions.png` |
-| [#28](https://github.com/benyinshisan/MIAE01E1-1/issues/28) 结果汇总 | 主表、学习曲线、#41 预算对照、#44 入口和等预算失败搜索图都可从归档重算；等预算图为均匀 24、代理排序 37（共同 19,172 帧） | [汇总](evidence/issue-41/summary.md)、[验证记录](validation.md)、`evidence/issue-28/pong-search-matched-budget.png` |
+| [#28](https://github.com/benyinshisan/MIAE01E1-1/issues/28) 结果汇总 | 主表、学习曲线、#41 预算对照、#44 入口和等预算失败搜索图都可从归档重算；等预算图为均匀 24、代理排序 37（共同 19,172 帧） | [汇总](evidence/issue-28/summary.md)、[验证记录](validation.md)、`evidence/issue-28/pong-search-matched-budget.png`、`evidence/issue-28/pong-search-trials.csv` |
 
 上述 Issue 的正文复选框仍可保留，用于组内最终签收；不建议把“已有证据”写成“已通过独立第三方复跑”。
 
