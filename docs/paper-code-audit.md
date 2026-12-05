@@ -2,8 +2,8 @@
 
 Author: 陈博文 (2260031814).
 
-Audit date: 2026-11-15. This note distinguishes the paper, released code and
-frozen project schedule. Seed 1 uses the project schedule recorded below.
+Original audit: 2026-11-15. This note distinguishes the paper, the released code
+at `9d9b1d1`, and the project's archived three-seed schedule.
 
 ## Paper wording
 
@@ -16,14 +16,14 @@ interpreted alongside the released code's decision and emulator-frame counters.
 
 ## Released implementation versus this experiment
 
-The public [run_gpu driver](https://github.com/google-deepmind/dqn/blob/master/run_gpu)
+The public [run_gpu driver](https://github.com/google-deepmind/dqn/blob/9d9b1d1/run_gpu)
 sets action repeat to 4, warm-up to 50,000, exploration duration to 1,000,000,
 target period to 10,000, and the training-loop budget to 50,000,000.
-[train_agent.lua](https://github.com/google-deepmind/dqn/blob/master/dqn/train_agent.lua)
+[train_agent.lua](https://github.com/google-deepmind/dqn/blob/9d9b1d1/dqn/train_agent.lua)
 increments the loop once per agent interaction and prints a separate frame
 count multiplied by action repeat. The two counters have distinct units.
 
-| Schedule | Released implementation | Frozen project / recorded seed 1 |
+| Schedule | Released implementation | Frozen project schedule |
 |---|---|---|
 | Warm-up | 50,000 perceived training states | 12,500 decisions = 50,000 nominal raw frames |
 | Exploration decay | 1,000,000 perceived states after warm-up | 250,000 decisions from the beginning |
@@ -31,7 +31,7 @@ count multiplied by action repeat. The two counters have distinct units.
 | Training budget | Driver requests 50M interaction-loop iterations | 2.5M decisions = 10M nominal raw frames |
 
 The warm-up offset and target clock are directly visible in
-[NeuralQLearner.perceive/eGreedy](https://github.com/google-deepmind/dqn/blob/master/dqn/NeuralQLearner.lua).
+[NeuralQLearner.perceive/eGreedy](https://github.com/google-deepmind/dqn/blob/9d9b1d1/dqn/NeuralQLearner.lua).
 The project follows the paper table's target-update wording; the released code
 uses perceived-state counts. Terminal/reset bookkeeping also affects exact ALE
 counts. Budget comparisons therefore use the explicit units in the table above.
@@ -50,7 +50,7 @@ follow the released optimizer equations, as documented in
 [full-implementation.md](full-implementation.md). The audit traces each choice
 to its numerical specification and executable check.
 
-The current result covers seed 1 under the project's reduced-budget contract.
-A released-schedule comparison can be run as a separately configured experiment
-with its own tests and records. The planned three-seed statistics and capacity
-ablation build on the completed training and evaluation path.
+The [three-seed result](evidence/issue-28/summary.md) uses the project's
+2.5M-decision schedule. The [training-budget extension](training-budget-comparison.md)
+compares 2.5M and 5M decisions with the same schedule within each trajectory.
+The 50k/100k capacity comparison remains open in [#27](https://github.com/benyinshisan/MIAE01E1-1/issues/27).

@@ -42,8 +42,8 @@ These three rows are archived 2.5M-decision training runs, not retrains. Each ru
 directory holds `metrics.jsonl` and `events.out.tfevents.*` training logs. Checkpoints
 are deliberately kept outside Git; the verification records give their SHA-256
 prefixes `d69c13b9`, `74445663` and `aaed2754`. The
-[three-seed summary](evidence/issue-28/summary.md) was generated on
-2026-11-25T06:33Z.
+[three-seed summary](evidence/issue-28/summary.md) was regenerated on
+2026-12-05 from the archived evaluations.
 
 **Verdict: not supported under our reduced-scale Pong setting.** The
 [three-seed summary](evidence/issue-28/summary.md) reports −6.722 ± 13.165,

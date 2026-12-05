@@ -152,9 +152,9 @@ The artifact has no `checkpoint.pt` and no `resume.json`; its config sets
 mounts no Drive and has no resume cell: it downloads a ZIP at the end. Therefore
 the Issue #40 Drive cross-session resume path is **not verified on hosted
 Colab**. No hosted checkpoint size, Drive upload/download time, compute-unit
-(CCU) consumption or session-limit observation exists. On 2026-12-03 the Colab
-connector failed with `Unauthorized` and was removed, so live re-query is
-unavailable; no cloud run was attempted for this status.
+(CCU) consumption or session-limit observation exists. The Colab connector
+returned `Unauthorized` on 2026-12-03 and again on 2026-12-05. The last check
+could verify the local archive and rehearse the commands on CPU.
 
 Local evidence is separate: `tests/test_checkpoint_resume.py` passed 12/12 on
 CPU on 2026-12-05 (14.13 s), and the local RTX 4070 Ti SUPER probe in

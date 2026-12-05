@@ -52,12 +52,16 @@ Seed-1 archived settings checked from `runs/seed1_cap200k_complete/`:
 nominal frames, 30 games, epsilon 0.05, 18,000-frame cap, final mean 8.466667.
 Ten evaluation rounds, each with 30 scores.
 
-## Still dependent on non-Git inputs
+## Replay with the frozen non-Git inputs
 
-The failure-prefix replay (`verify-manifest`) and formal replay
-(`replay_pong_imitation_formal.py`) require the target checkpoint and student
-weights; those were not available here, so those two commands were not run.
-The no-weight evidence verifier above was run successfully.
+In a separate CPU run at `3d9465e`, the matching 5M target and three formal
+student weights were available. `verify-manifest` checked all 320 starts in
+`docs/evidence/pong-imitation/search/scenarios.json`. The formal replay script
+matched nine full-game scores, frame counts, termination states, ordinary
+points and serve penalties. The commands and required hashes are in the
+[reproduction recipes](../../reproduction-recipes.md#五失敗用例回放50pr-50).
+The 5k smoke and the replay verify separate parts of the instructions. Current
+clean-environment sign-off by a team member remains pending for #29 and #39.
 
 ## Artifact/docs correction
 

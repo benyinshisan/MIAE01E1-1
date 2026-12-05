@@ -1,34 +1,34 @@
 # 训练与评测：尚未完成的事项
 
-更新日期：2026-12-03。基线：`74efb54dea13c31db12267b2567a835da4585ed1`。
+更新日期为 2026-12-05。本轮复核从 `3d9465ed8892b1f06f4930ec54ee252e2fb44dc7` 开始。
 本文只列训练、评测和实验证据侧的开放范围；论文、Pre、发布流程见各自 Issue。
 跨仓库交接见 Mondayindago
 [PR #15](https://github.com/benyinshisan/Mondayindago/pull/15) 和
 [`docs/miae01-pong-handoff.md`](https://github.com/benyinshisan/Mondayindago/blob/main/docs/miae01-pong-handoff.md)。
 
-## 已经有结论，等待冻结或关闭
+## 已归档并复核的结果
 
 | Issue | 已完成 | 仓库内证据 |
 | --- | --- | --- |
-| [#39](https://github.com/benyinshisan/MIAE01E1-1/issues/39) 训练验收 | 训练/评测隔离、动作重复、帧数、终止与截断、目标网络同步均有测试与记录；同机重复短跑逐位一致 | `tests/test_runner_cross.py`、`tests/test_checkpoint_resume.py`、`docs/validation.md` |
+| [#39](https://github.com/benyinshisan/MIAE01E1-1/issues/39) 训练验收 | 同机重复短跑一致。12 月 5 日另行核验当前版本的 5,000 步 CPU 冒烟、230 项测试与结果汇总，仍待非实现组员签收当前版本 | [12 月 5 日复核](evidence/issue-39/verification-2026-12-05.md)、[原始验收](evidence/issue-39/readiness.md) |
 | [#41](https://github.com/benyinshisan/MIAE01E1-1/issues/41) 训练预算 | 三个种子都已到 500 万决策步和 1,246,875 次更新；配对增益 32.800 / 31.867 / 24.900，均值 29.856 ± 4.317；5M 均值 15.356 ± 4.610 | [汇总](evidence/issue-41/summary.md)、[对照说明](training-budget-comparison.md)、`runs/pong-budget-5m-seed{1,2,3}/` |
 | [#44](https://github.com/benyinshisan/MIAE01E1-1/issues/44) Q 值排序 | 在 4070 seed 1、250 万步重训权重上完成 64 个开局、256 个样本、30 个有效配对；9/30 胜分动作 Q 更高，Wilson 95% [0.1666, 0.4788]，判定 `contradicted` | [证据](evidence/issue-44/summary.md)、`protocol.json`、`records.jsonl`、`q_fork_actions.png` |
-| [#28](https://github.com/benyinshisan/MIAE01E1-1/issues/28) 结果汇总 | 主表、学习曲线、#41 预算对照、#44 入口和等预算失败搜索图都可从归档重算；等预算图为均匀 24、代理排序 37（共同 19,172 帧） | [汇总](evidence/issue-28/summary.md)、[验证记录](validation.md)、`evidence/issue-28/pong-search-matched-budget.png`、`evidence/issue-28/pong-search-trials.csv` |
-
-上述 Issue 的正文复选框仍可保留，用于组内最终签收；不建议把“已有证据”写成“已通过独立第三方复跑”。
+| [#28](https://github.com/benyinshisan/MIAE01E1-1/issues/28) 结果汇总 | 汇总已接入等预算失败搜索机器可读结果、128 次确认明细和 19,172 帧预算图。容量消融仍待 #27 | [汇总](evidence/issue-28/summary.md)、[验证记录](validation.md) |
+| [#43](https://github.com/benyinshisan/MIAE01E1-1/issues/43) 主张与来源 | 已复核两条主张、论文和代码计数、归档来源及适用范围 | [主张](replication-claims.md)、[偏差表](deviations.md) |
 
 ## 仍缺训练证据
 
 | Issue | 还缺什么 | 依赖 / 说明 |
 | --- | --- | --- |
 | [#24](https://github.com/benyinshisan/MIAE01E1-1/issues/24) 权重交接 | seed 1 原 RTX 3080 权重只有保管人确认，尚未在本机重新取回并计算哈希；seed 3 原权重没有任何可访问副本。seed 2 已实测匹配 `74445663…` | [交接说明](evidence/issue-24/canonical-checkpoint-handoff.md)、`verify_canonical_checkpoints.py`。取回后先跑 `--expected` 和 `--artifact` |
-| [#25](https://github.com/benyinshisan/MIAE01E1-1/issues/25) 失败集 | 5M 冻结目标上的失败集已完成；seed 2、3 权重不可用，无法做跨训练种子的失败标签复测 | 需要 #24 的 seed 2/3 权重。现有失败池与搜索记录在 `docs/evidence/pong-imitation/search/` |
+| [#25](https://github.com/benyinshisan/MIAE01E1-1/issues/25) 失败集 | 5M 冻结目标上的失败集已完成。Seed 2 原权重已验哈希，seed 3 副本和跨种子复测仍待完成 | [失败池](evidence/pong-imitation/search/failure-pools.json) · [归档权重交接](evidence/issue-24/canonical-checkpoint-handoff.md) |
 | [#26](https://github.com/benyinshisan/MIAE01E1-1/issues/26) 代理筛选 | 单目标、单学生已做 64 次对 64 次确认；代理独立校准仅 16 条，准确率 50%，Brier 0.406，因此只能按“发现数 + 单批成本”报告。跨种子复测和三种子训练比较未做 | 需要 #24 权重；三臂训练见下节 |
 | [#27](https://github.com/benyinshisan/MIAE01E1-1/issues/27) 容量消融 | 完全没有 50k / 100k 的配对运行。需要各三个种子，固定 2.5M 决策步、评测协议和硬件，报告配对差、曲线、耗时与峰值内存 | 6 条 250 万步训练。当前汇总已明确标注“容量消融未接入” |
 | [#38](https://github.com/benyinshisan/MIAE01E1-1/issues/38) 跨 GPU 偏差 | 原 3080 权重未取回，尚未在 3080 上复跑，也未在当前 GPU 上评测 `d69c13b9…`。现有证据只能排除配置、代码版本和 NumPy，不能单独归因 GPU/驱动/cuDNN | 与 #24 seed 1 是同一阻塞。最便宜的一步是拿到原权重后在 4070 上只做评测 |
 | [#40](https://github.com/benyinshisan/MIAE01E1-1/issues/40) 跨会话续跑 | 本地 CPU 和 4070 的“中断—恢复—连续对照”已通过；托管 Colab 的 Drive 取回、跨会话恢复、断点体积和耗时未验证 | [续跑说明](checkpoint-resume.md)、[Colab 交接](colab-training.md)。需实际 Colab 运行 |
 | [#42](https://github.com/benyinshisan/MIAE01E1-1/issues/42) Colab 长跑 | 已有 T4 单会话 250 万步产物（`seed1_colab_20261201T105134253774Z`）；缺少当前版本的干净环境复验、200k 容量成本探针、CCU 实测、500 万步正式长跑、seed 2/3 排期 | [Colab 运行手册](colab-training.md)。Colab 连接器当前不可用，需人工在浏览器中执行 |
 | [#44](https://github.com/benyinshisan/MIAE01E1-1/issues/44) Q 值复测 | 结论只覆盖一个 250 万步、4070 重训 checkpoint。seed 2/3 或其他检查点未复测，不能外推到 5M 冻结目标或论文 | 需要 #24 权重或新的同协议 checkpoint |
+| [#29](https://github.com/benyinshisan/MIAE01E1-1/issues/29) 从零复跑 | 当前指引、汇总和失败回放入口已核对，待非实现组员按当前 `main` 从干净环境复跑并回填 #13 | [复跑配方](reproduction-recipes.md) · [自动复核](evidence/issue-39/verification-2026-12-05.md) |
 
 ## 三臂混训（跨仓库，尚未启动）
 
