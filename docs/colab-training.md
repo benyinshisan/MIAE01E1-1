@@ -102,6 +102,9 @@ which artifacts to keep.
 
 Before scheduling all three seeds, record the GPU hours, compute units and
 minimum deliverable for each of the three repositories sharing the account.
+Seeds 2 and 3 cannot be scheduled from T4 wall time alone: the shared CCU
+balance, each repository's minimum, and the unmeasured 200k-ring transfer cost
+determine how many 5M-decision runs fit.
 Keep the local short-run evidence and the hosted Colab measurements identified by
 their actual execution environments.
 
@@ -110,10 +113,13 @@ their actual execution environments.
 ### Hosted artifact: one completed single-session T4 run
 
 `runs/seed1_colab_20261201T105134253774Z/` is an untracked local copy of one
-completed hosted run whose layout and fingerprint match
-`notebooks/seed1_colab.ipynb` at `d3b95ba`. The fingerprint was written by the
-notebook itself, so it is artifact-backed rather than an independent Colab
-attestation. The copy is internally consistent:
+completed hosted run. It is not in a fresh checkout; re-checking it on
+2026-12-05 required the original worktree. The fingerprint was written by the
+untracked notebook `notebooks/seed1_colab.ipynb` (SHA-256
+`d276a0ab8da764f4b856621bd47c38fd40fd1820aeac1c6eaba03f558e8dfe90`), which is
+not tracked at `d3b95ba`; the match is to that local file, not to a committed
+source. It is artifact-backed rather than an independent Colab attestation.
+The copy is internally consistent:
 
 - `result.json` has `status: "complete"`, 2,500,000 decisions, 10,000,000
   nominal frames, 621,875 updates, 1,864 episodes and 9,715.5 s wall time.
@@ -133,8 +139,11 @@ attestation. The copy is internally consistent:
 | `result.json` SHA-256 | `1b7917ae33bfe29e64c90e8f59859e7516f289b0a1de4cd2d4d0ff7219379571` |
 | `config.json` SHA-256 | `64b17013e820c1f0d41773f76f594a7cfd2137d7fc7f23bf10b98834b73f80b7` |
 
-This is one uninterrupted 2.5M-decision session, not the 5M-decision budget
-experiment.
+The 2026-12-05 re-check found the `result.json`, `config.json` and `agent.pt`
+hashes above unchanged. `environment.json` records only the package versions
+and device name; GPU driver, CUDA/cuDNN and the ROM hash come from
+`colab_fingerprint.json`. This is one uninterrupted 2.5M-decision session, not
+the 5M-decision budget experiment.
 
 ### What is not evidenced
 
@@ -147,17 +156,27 @@ Colab**. No hosted checkpoint size, Drive upload/download time, compute-unit
 connector failed with `Unauthorized` and was removed, so live re-query is
 unavailable; no cloud run was attempted for this status.
 
-Local evidence is separate: `tests/test_checkpoint_resume.py` passed 11/11 on CPU
-on 2026-12-03 (18.15 s), and the local RTX 4070 Ti SUPER probe in
+Local evidence is separate: `tests/test_checkpoint_resume.py` passed 12/12 on
+CPU on 2026-12-05 (14.13 s), and the local RTX 4070 Ti SUPER probe in
 `docs/evidence/issue-42/local-4070-probe.json` is a local run. Neither proves a
 T4 or Drive resume.
+
+On 2026-12-05 the resume shell below was rehearsed locally on CPU at reduced
+scale (2,000 decisions, 500-entry replay, checkpoint every 100): background
+run, wait for `checkpoint.pt`, `kill -9`, `--trusted-full` validation, `tar`,
+copy to a stand-in Drive directory, SHA-256 check, extract, and `--resume`. The
+resumed run completed with `resumed_from_step: 100`; non-SPS `metrics.jsonl`
+rows, `evaluations.json` and `agent.pt` matched an uninterrupted control. This
+validates the script logic and checkpoint/restore path only; it does not
+measure Drive latency, T4 throughput or CCU.
 
 ### Bounded handoff: exact resume across sessions
 
 Run this after the setup section above in each GPU runtime. The smoke uses a
-20,000-entry replay ring (about 0.56 GB per checkpoint), 20,000 decisions and a
-checkpoint every 2,000 decisions. It reaches one end-of-run evaluation. Mount
-the same Drive in a Python cell in each session:
+20,000-entry replay ring (about 0.6 GB per checkpoint including the agent and
+optimizer), 20,000 decisions and a checkpoint every 2,000 decisions. It
+reaches one end-of-run evaluation. Mount the same Drive in a Python cell in
+each session:
 
 ```python
 from google.colab import drive
