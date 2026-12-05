@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [#39](https://github.com/benyinshisan/MIAE01E1-1/issues/39) 训练验收 | 同机重复短跑一致。12 月 5 日另行核验当前版本的 5,000 步 CPU 冒烟、230 项测试与结果汇总，仍待非实现组员签收当前版本 | [12 月 5 日复核](evidence/issue-39/verification-2026-12-05.md)、[原始验收](evidence/issue-39/readiness.md) |
 | [#41](https://github.com/benyinshisan/MIAE01E1-1/issues/41) 训练预算 | 三个种子都已到 500 万决策步和 1,246,875 次更新；配对增益 32.800 / 31.867 / 24.900，均值 29.856 ± 4.317；5M 均值 15.356 ± 4.610 | [汇总](evidence/issue-41/summary.md)、[对照说明](training-budget-comparison.md)、`runs/pong-budget-5m-seed{1,2,3}/` |
-| [#44](https://github.com/benyinshisan/MIAE01E1-1/issues/44) Q 值排序 | 在 4070 seed 1、250 万步重训权重上完成 64 个开局、256 个样本、30 个有效配对；9/30 胜分动作 Q 更高，Wilson 95% [0.1666, 0.4788]，判定 `contradicted` | [证据](evidence/issue-44/summary.md)、`protocol.json`、`records.jsonl`、`q_fork_actions.png` |
+| [#44](https://github.com/benyinshisan/MIAE01E1-1/issues/44) Q 值排序 | 在 4070 seed 1、250 万步重训权重上完成 64 个开局、256 个分叉和 30 个有效配对，9/30 胜分动作 Q 更高。12 月 5 日在 CPU 完整复跑，分叉记录和动作轨迹逐字节匹配 | [证据](evidence/issue-44/summary.md) · [复跑记录](validation.md) |
 | [#28](https://github.com/benyinshisan/MIAE01E1-1/issues/28) 结果汇总 | 汇总已接入等预算失败搜索机器可读结果、128 次确认明细和 19,172 帧预算图。容量消融仍待 #27 | [汇总](evidence/issue-28/summary.md)、[验证记录](validation.md) |
 | [#43](https://github.com/benyinshisan/MIAE01E1-1/issues/43) 主张与来源 | 已复核两条主张、论文和代码计数、归档来源及适用范围 | [主张](replication-claims.md)、[偏差表](deviations.md) |
 

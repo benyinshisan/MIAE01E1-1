@@ -169,6 +169,15 @@ append-only, so they may retain scalars written after the last checkpoint;
 `metrics.jsonl` is the exact log. No Colab or online execution was performed or
 is claimed.
 
+## Issue #44: full CPU replay on 2026-12-05
+
+An independent replay at `3d9465e` used the original frozen protocol and the
+4070 seed 1 retraining weight. The Q tool verified the weight and configuration
+SHA-256 before replay. All 64 openings reproduced the 256 fork records and
+branch traces byte for byte. The replay returned 30 valid pairs, nine with the
+winning action ranked higher, with the original Wilson interval and verdict.
+The model and new replay output remain outside Git. [Frozen protocol and reproduction command](evidence/issue-44/summary.md)
+
 ## Issue #28: frozen result index
 
 Baseline regeneration, the opt-in #41 comparison and the #50 archive checks

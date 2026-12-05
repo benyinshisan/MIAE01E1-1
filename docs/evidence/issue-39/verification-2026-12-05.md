@@ -59,7 +59,7 @@ student weights were available. `verify-manifest` checked all 320 starts in
 `docs/evidence/pong-imitation/search/scenarios.json`. The formal replay script
 matched nine full-game scores, frame counts, termination states, ordinary
 points and serve penalties. The commands and required hashes are in the
-[reproduction recipes](../../reproduction-recipes.md#五失敗用例回放50pr-50).
+[reproduction recipes](../../reproduction-recipes.md).
 The 5k smoke and the replay verify separate parts of the instructions. Current
 clean-environment sign-off by a team member remains pending for #29 and #39.
 
