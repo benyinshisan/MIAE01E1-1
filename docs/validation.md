@@ -169,6 +169,15 @@ append-only, so they may retain scalars written after the last checkpoint;
 `metrics.jsonl` is the exact log. No Colab or online execution was performed or
 is claimed.
 
+## Issue #44: full CPU replay on 2026-12-05
+
+An independent replay at `3d9465e` used the original frozen protocol and the
+4070 seed 1 retraining weight. The Q tool verified the weight and configuration
+SHA-256 before replay. All 64 openings reproduced the 256 fork records and
+branch traces byte for byte. The replay returned 30 valid pairs, nine with the
+winning action ranked higher, with the original Wilson interval and verdict.
+The model and new replay output remain outside Git. [Frozen protocol and reproduction command](evidence/issue-44/summary.md)
+
 ## Issue #28: frozen result index
 
 Baseline regeneration, the opt-in #41 comparison and the #50 archive checks
@@ -217,6 +226,23 @@ regenerate the chart from the verified archive:
 python -m tools.verify_pong_imitation_evidence --search-plot docs/evidence/issue-28/pong-search-matched-budget.png
 ```
 
-The default summary continues to report the baseline and marks its integrated
-`failure_search` field unavailable. The capacity ablation depends on the paired
-50k/100k runs in #27.
+The opt-in summary integration verifies the same archive checksums and
+recomputes the failure pools and spend windows:
+
+```bash
+python -m miae01_dqn.summary --runs-dir runs --output-dir docs/evidence/issue-28 \
+    --seeds 1,2,3 --failure-search-root docs/evidence/pong-imitation
+```
+
+It writes the positive `failure_search` block to `summary.json`, the
+[matched-budget chart](evidence/issue-28/pong-search-matched-budget.png) and the
+per-trial [replay list](evidence/issue-28/pong-search-trials.csv); the archived
+Issue #28 summary was generated with this flag. The scenario plan is
+[scenarios.json](evidence/pong-imitation/search/scenarios.json), and the
+standalone verifier CLI is
+`python -m tools.verify_pong_imitation_evidence --search-plot <png>`.
+The replay CSV labels `executed_prefix_json` (the actual joint action prefix as
+JSON) and `continuation_seed`; a blank `status` means no status was recorded.
+The default baseline command is unchanged and marks `failure_search`
+unavailable only because `--failure-search-root` was not selected.
+The capacity ablation continues to depend on the paired 50k/100k runs in #27.

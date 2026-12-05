@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-25T06:33:09.571220+00:00",
+  "generated_at_utc": "2026-12-05T00:36:58.241270+00:00",
   "runs_dir": "runs",
   "output_dir": "docs/evidence/issue-28",
   "capacity": 200000,
@@ -227,8 +227,112 @@
   },
   "capacity_ablation": [],
   "failure_search": {
-    "available": false,
-    "reason": "尚未找到 Issue #25/#26 的失败开局清单与等预算对照产物"
+    "available": true,
+    "verified": true,
+    "source": "docs/evidence/pong-imitation/search/search.json",
+    "frame_window": 19172,
+    "arms": {
+      "uniform": {
+        "trials_recorded": 64,
+        "trials_included": 61,
+        "frames": 18912,
+        "unique_first_failures": 24,
+        "failure_start_sha256": [
+          "d0b6c503b8df7da804606c4ec6d7a7032aa93eb60899ef65b939f37e4a639ed9",
+          "c43d808cf9d668f6b9a63eccf5276e094b39b00fa8f0c134bb70d60fa3b10337",
+          "ea8fd360a6dd18b7feec38f0d9a72252f8edad9b738742ad2dcfd61cdb6d7d9b",
+          "d10ab664774e20140bd3302c87645d0360a7c4ab6da60525a0e6bb2457593808",
+          "51812c419065a7bcab75294d1e352ab0c6f6bbaf37e31e37126dff22625cd73a",
+          "05000ad5910b601d68ef5c06741d751c44f0fe0d3f3770c96531c16d3830632e",
+          "96d64a1ad623e1459bbbd831e1a6a5f0754e2fcdf40f5adf07ec84768431743b",
+          "2e6fd50924c2cb4354c7bb1c609e8cec16c350cf321ddafd3e5488c740024c98",
+          "8c2242baef112946416debcb6f7578955751907fce987e6c547cfc66a03a691b",
+          "dfe78c4dafc9d79bf36eec62f00e3afe4ccb4ba19b0591ca13d599c0f8ac095e",
+          "bbad32a987c106e917d8f8fde348f2188b859546a53a5cb06e3684d305a5af33",
+          "c439772977b7485342e2de7765a7b1ed2557dfc8d2df9a6f82f13c29931b4fc5",
+          "c8d95e18b230d9a2d5f5c7aa1877018bd3516a748dde506c606592cc10619677",
+          "995b70f944735c4c62d473bd4bc1f0543976e15fd3b9bbbaccfc7969ceff64e5",
+          "87808a6abaaa9b125362535f242688f53b7f665e9d24e84e60497e792773367d",
+          "7b9010c14144223ebd47b40c852136ecbb350089fe81de2284144b848eecd56a",
+          "d1b9a64d2cb358c00aaac86d683d73119cde289ad612c69e5e26d2ce989a18e8",
+          "91c702e16bba0d3cc26a7f1ceb296cd6bf16af8463686b1bd9f18ba5bc9cc930",
+          "e1497feb895072ee30c48255c8e86778d67494cc05670435fceada7b853a2073",
+          "dfffc4d28e03867510ff34bbe8bd4ff5da9e59c709ee47a6d74d752b31a7196b",
+          "52f2c8dcb93c51c6cbf4c0fae444cb2ffca439364e9ed56cc5aa5826cefc45ba",
+          "fda7c88cf4a7243bb68ae3a60d7d8358cf4ac5aac942062fd8d0724b3230bb2c",
+          "37e1b461446bac9f31b6218640cdc7682f36d299c5af5b3dde45a7b001ef3e06",
+          "ddba88e827194b693cb9ae5fc3b9f42d5546e7545183ba4dd9e6579fd9f1180f"
+        ]
+      },
+      "top_k": {
+        "trials_recorded": 64,
+        "trials_included": 64,
+        "frames": 19172,
+        "unique_first_failures": 37,
+        "failure_start_sha256": [
+          "87808a6abaaa9b125362535f242688f53b7f665e9d24e84e60497e792773367d",
+          "1bd0c803fc8b711b8d02ba1c4f88054152288e31f4ce2eecbcdad01e79ace505",
+          "a578b0b953216656b660eacd9d46892e8cba7da51c5b4d679a51d4a156fe1f89",
+          "79afd5367036f1a3cab35562ab4fdcd924caadbe9c5425f1f2e0f6bd8b2265b8",
+          "05000ad5910b601d68ef5c06741d751c44f0fe0d3f3770c96531c16d3830632e",
+          "86f46af87dd559aa5fb630e51259206bde76276eb2b1fe1e50cc7e495bb10c1d",
+          "9cd47d338e270c0950361f2932a34f15e5786b7a52a7c9cbf2bcaf7999365c94",
+          "d10ab664774e20140bd3302c87645d0360a7c4ab6da60525a0e6bb2457593808",
+          "eede83df0032278082cdb7293d616a86d6c08624ff64227521e34e3cd4d3d307",
+          "6db81cbfa73a9f42e86320cd27a55d7cc2dd4804d896839d91f7d90f73d3ccdd",
+          "96d64a1ad623e1459bbbd831e1a6a5f0754e2fcdf40f5adf07ec84768431743b",
+          "51812c419065a7bcab75294d1e352ab0c6f6bbaf37e31e37126dff22625cd73a",
+          "576614b5abb20262c79c2d043cfa3efa12045cf838680cc61b5e24e733354932",
+          "6f011e2af6133cd1297096ad9cb54badedf5cb8cdc8afbd05004def217431d86",
+          "d0b6c503b8df7da804606c4ec6d7a7032aa93eb60899ef65b939f37e4a639ed9",
+          "e1684d775c8fcfbbf4cb86a2bc5038cb9e43b4054af8d4218d4eb65a0b57beac",
+          "96588aec134201b0d61c88ed5b35d7e836e407f622e5094a2c720f4f76531419",
+          "8d58b7eee69c9c232cf23dfd921db37330225d8208d67fca3fbab7fba11763c4",
+          "06a2dbaf478dbe1cb94a2436c598c6550579a19cc073f1dac34697cfb7be9832",
+          "fecaaa486b798d4d61f2c8c21d5b3d2958cdeebc179ba73a72096b9ee3b655ce",
+          "ee87bda706fd546997c9b30e8b2b812ca78f926e4ffcf368211b36d4e2d426dd",
+          "27551c4d261fab428c7f6d56707b5c50ef90c7ab7a0bd135bcc19d67cec2b204",
+          "efb7dd24b28fd75d9ecf105f8a866ffb24b07ad1ca779e80020af2d4b47de566",
+          "b5193850fddff01fd447bdcf78f9d46b0fd8c2302b950c1b16014539e5661072",
+          "9c2daef7d2a218df8e17cb82e8c72d182bd865e366ba24f8dd64441c954e02da",
+          "e2a55caccc8a32f76a28866556033b8e3087cec5c1b36b533994a7206da6af9a",
+          "ea8fd360a6dd18b7feec38f0d9a72252f8edad9b738742ad2dcfd61cdb6d7d9b",
+          "0b1abd608bbded7fa352acf04443b18837ccef3641b1f0497c34b0ab48bcd211",
+          "34f7d831266b500e81cfeb56cfce75e1d32212065c62f2dc28210f507b57d984",
+          "6c51e508aade990d390c097e8cbf43e9925845dd4d133dce8d1fe4d4036d1d3d",
+          "e1497feb895072ee30c48255c8e86778d67494cc05670435fceada7b853a2073",
+          "ded64b8fb42aeaf5d5bca7498b4a72b77dd6cfec0a27180541a15a517bd76b26",
+          "27fa4d414a5c8d9e5916c03c5cfd4f443e2c9cb90c4fe0238196829da2103384",
+          "b062b5b612dd3f9615f80fb2077f2223a60bb2451f486989c8e72e85bd49fe1b",
+          "6d5039fa7c14567ea1c362f0ebb5d56f01d08897721a1e3aee93d3b9c5ece8be",
+          "c439772977b7485342e2de7765a7b1ed2557dfc8d2df9a6f82f13c29931b4fc5",
+          "0629bb581e5466c6bd493e58c91b834ea4bb7dd3172cc23f6fd10b431e7e64f3"
+        ]
+      }
+    },
+    "artifacts": {
+      "search": "docs/evidence/pong-imitation/search/search.json",
+      "failure_pools": "docs/evidence/pong-imitation/search/failure-pools.json",
+      "scenarios": "docs/evidence/pong-imitation/search/scenarios.json",
+      "history": "docs/evidence/pong-imitation/search/history.json.gz",
+      "replay_metadata": "docs/evidence/pong-imitation/demo/replay.json",
+      "replay_video": "docs/evidence/pong-imitation/demo/pong-challenger-win-21-2.mp4"
+    },
+    "replay": {
+      "case_id": "formal-70304",
+      "match_frames_including_prefix": 4907,
+      "path": "pong-challenger-win-21-2.mp4",
+      "playback": "2x with final point at 1x and 3-second final hold",
+      "record": "../formal/formal-seed-29102.json",
+      "score": {
+        "left": 21,
+        "right": 2
+      },
+      "sha256": "d16a1963062c377c7a6fc88eaab207f542a3338e357c8e894d83dcac3ee54cfb",
+      "training_seed": 29102,
+      "video_fps": 60,
+      "video_frames": 3034
+    }
   },
   "warnings": [
     "容量消融: 未找到 200000 以外的完整运行（依赖 Issue #27）"

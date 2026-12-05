@@ -1,6 +1,6 @@
 # Pong 200k 结果汇总
 
-生成时间（UTC）：`2026-11-25T06:33:09.571220+00:00`
+生成时间（UTC）：`2026-12-05T00:36:58.241270+00:00`
 扫描目录：`runs`
 参考容量：`200000`｜请求种子：`[1, 2, 3]`｜实际种子：`[1, 2, 3]`
 
@@ -39,7 +39,18 @@
 
 ## 失败搜索
 
-未接入：尚未找到 Issue #25/#26 的失败开局清单与等预算对照产物
+已验证归档：`docs/evidence/pong-imitation/search/search.json`；共同累计预算 19,172 帧。仅计入完整 trial 与确认首分失效。
+
+| 搜索臂 | 纳入 trial | 实际帧数 | 独特首分失效 |
+|---|---:|---:|---:|
+| 均匀 | 61/64 | 18,912 | 24 |
+| 代理排序 | 64/64 | 19,172 | 37 |
+
+![等预算失败搜索](pong-search-matched-budget.png)
+
+逐 trial 回放清单：`pong-search-trials.csv`。示范回放：`pong-challenger-win-21-2.mp4`（21–2，case `formal-70304`）。
+
+原始归档：`search.json`、`failure-pools.json`、`scenarios.json`、`history.json.gz` 位于 `docs/evidence/pong-imitation/search/`；可用 `python -m tools.verify_pong_imitation_evidence` 重算。
 
 ## 产物
 
@@ -48,3 +59,5 @@
 - `learning_curve_per_seed.csv`：每种子逐轮评测
 - `learning_curve_aggregate.csv`：共同评测帧上的跨种子均值与样本标准差
 - `learning_curve.png`：学习曲线图
+- `pong-search-matched-budget.png`：等预算失败搜索对照图
+- `pong-search-trials.csv`：逐 trial 回放清单

@@ -39,12 +39,23 @@ matched a canonical record: the seed 2 artifact above. The others were the
 4070 retrain, the 5M-budget run, resume-test checkpoints, and diagnostic/state
 copies. None matched the seed 1 or seed 3 canonical hashes.
 
+Recheck on 2026-12-05 over the same home tree found 17 files of exactly
+27,006,150 bytes; a separate scan of the mounted Windows user profile found
+none of that size. The seed 2 copy still matched; no other byte-identical
+canonical copy appeared. A resume-test variant at 27,005,574 bytes is a
+different serialization and does not match any canonical size or hash. The
+5880 diagnostic artifact was not present in the accessible tree; its tracked
+hash remains the only local record.
+
 ## Non-canonical weights (do not substitute)
 
 - Seed 1 RTX 4070 Ti SUPER retrain, `df0cf1ffb1ffe19671c3df10e739821c8262e59129c9f45d379a59d45aab9ec2`
   (27,006,150 bytes): a hardware replicate, not the archived +8.466667 weight.
+  Two independent local copies re-hashed on 2026-12-05 both matched this
+  documented value.
 - Seed 1 5880 Ada diagnostic run, `b1385cfec080576d2c932488d0a239e981f6aa0f52b5c943e4c21be8a091f895`
-  (PR #51): a cross-platform diagnostic, not a canonical seed.
+  (PR #51): a cross-platform diagnostic, not a canonical seed. The artifact
+  itself was absent from this environment on 2026-12-05.
 - The 5M-budget seed 1 checkpoint under `pong-budget-5m-seed1`: a different
   budget experiment, not part of the 2.5M three-seed set.
 

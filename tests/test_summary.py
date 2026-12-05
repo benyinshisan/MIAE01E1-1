@@ -578,3 +578,38 @@ def test_explicit_budget_run_is_excluded_from_main_table(tmp_path):
 
     assert summary["records"][0]["run_dir"] == str(archived)
     assert summary["training_budget_comparison"]["runs"][0]["run_dir"] == str(selected)
+
+
+def test_failure_search_integration_is_opt_in(tmp_path):
+    repo = Path(__file__).resolve().parents[1]
+    runs_dir = tmp_path / "runs"
+    _write_run(runs_dir, tmp_path, 1, 2.0)
+    output = tmp_path / "report"
+
+    default = build_summary(runs_dir, output, seeds=(1,))
+    assert default["failure_search"]["available"] is False
+    assert "未选择 --failure-search-root" in default["failure_search"]["reason"]
+
+    summary = build_summary(
+        runs_dir,
+        output,
+        seeds=(1,),
+        failure_search_root=repo / "docs" / "evidence" / "pong-imitation",
+    )
+    search = summary["failure_search"]
+    assert search["available"] is True and search["verified"] is True
+    assert search["frame_window"] == 19172
+    assert search["arms"]["uniform"]["unique_first_failures"] == 24
+    assert search["arms"]["top_k"]["unique_first_failures"] == 37
+    assert search["arms"]["uniform"]["frames"] == 18912
+    assert search["replay"]["case_id"] == "formal-70304"
+    assert (output / "pong-search-matched-budget.png").stat().st_size > 0
+    assert (output / "pong-search-trials.csv").stat().st_size > 0
+    with (output / "pong-search-trials.csv").open(encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        assert "executed_prefix_json" in reader.fieldnames
+        assert "continuation_seed" in reader.fieldnames
+        first = next(reader)
+    assert isinstance(json.loads(first["executed_prefix_json"]), list)
+    markdown = (output / "summary.md").read_text(encoding="utf-8")
+    assert "均匀 | 61/64" in markdown and "代理排序 | 64/64" in markdown

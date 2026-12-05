@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-03T04:47:36.000343+00:00",
+  "generated_at_utc": "2026-12-05T00:37:03.946224+00:00",
   "runs_dir": "runs",
   "output_dir": "docs/evidence/issue-41",
   "capacity": 200000,
@@ -228,7 +228,7 @@
   "capacity_ablation": [],
   "failure_search": {
     "available": false,
-    "reason": "尚未找到 Issue #25/#26 的失败开局清单与等预算对照产物"
+    "reason": "未选择 --failure-search-root；默认基线不内嵌失败搜索证据"
   },
   "warnings": [
     "容量消融: 未找到 200000 以外的完整运行（依赖 Issue #27）"

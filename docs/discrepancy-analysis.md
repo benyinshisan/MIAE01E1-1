@@ -38,13 +38,14 @@ at fixed seeds, training budget and evaluation protocol. [Deviation table](devia
 
 **Seed 1 reproducibility.** Seed 1 scored +8.467 in the RTX 3080 Laptop archive
 and −14.867 when retrained on an RTX 4070 Ti SUPER, a difference of 23.333 raw
-points using unrounded averages. On the 4070, the archived and current software
-recipes produced identical evaluation score vectors and final checkpoint hashes.
-A fixed-input check also found small Q-value differences between compute
-backends before learning. The evidence establishes backend sensitivity in the
-forward calculation and rules out the tested version changes on the 4070. The
-cause of the archived score remains unresolved without the original checkpoint
-or the original environment. As a sensitivity check, substituting the 4070
+points using unrounded averages. On the 4070 retrain, the two tested software
+recipes (`d3b95ba` with NumPy 2.5.4 and `d1af1f5`) produced identical evaluation
+score vectors and final checkpoint hashes. This rules out those tested version
+changes for that retrain, not the 3080 archive. A fixed-input check also found
+small Q-value differences between compute backends before learning. The evidence
+establishes backend sensitivity in the forward calculation. The cause of the
+archived score remains unresolved without the original checkpoint or the
+original environment. As a sensitivity check, substituting the 4070
 rerun for the archived seed 1 changes the mean from −6.722 to −14.500, leaving
 the above-human verdict unchanged. This alternative aggregation describes the
 available 4070 records. [Cross-GPU investigation #38](https://github.com/benyinshisan/MIAE01E1-1/issues/38)
@@ -52,19 +53,21 @@ available 4070 records. [Cross-GPU investigation #38](https://github.com/benyins
 
 ## Action-value claim from Extended Data Figure 2b
 
-**Verdict: not supported on the tested checkpoint.** The test replayed 256
-unique Pong fork observations over 64 opening seeds using the 4070 Ti SUPER
-seed 1 retrain. Both branches used the same greedy continuation policy after
-their first action. In 226 cases the branches had the same next-point outcome.
-The 30 one-win, one-loss comparisons yielded nine higher Q-values for the
-winning action, 21 lower values, and zero ties. Those pairs came from 28
-distinct openings. The opening-level bootstrap interval for the fraction of
+**Verdict: not supported on the single tested checkpoint.** The test replayed
+256 unique Pong fork observations over 64 opening seeds using the 4070 Ti SUPER
+seed 1 retrain, with 958 duplicate forks skipped. Both branches used the same
+greedy continuation policy after their first action. In 226 cases the branches
+had the same next-point outcome; there were zero timeouts and zero replay
+mismatches. The 30 one-win, one-loss comparisons yielded nine higher Q-values
+for the winning action, 21 lower values, and zero ties. Those pairs came from
+28 distinct openings. The opening-level bootstrap interval for the fraction of
 winning actions ranked higher was 14.29% to 46.67% in a post-hoc sensitivity
 analysis.
 
 The result applies to the checkpoint with SHA-256 prefix `df0cf1ff`, which
 scored −14.867 in its final 30-game evaluation, and to the specified sampling
-procedure. It compares next-point outcomes under a fixed continuation policy.
+procedure. The comparison ran on CPU with one thread. It compares next-point
+outcomes under a fixed continuation policy.
 The DQN Q-value estimates discounted return, which can involve later points.
 A next-point ranking mismatch therefore has a narrower interpretation than
 incorrect long-horizon value estimation. The result leaves the behavior of the
@@ -82,7 +85,10 @@ at 5M was 15.356 ± 4.610, 6.056 above the published human baseline and 3.544
 below the paper's DQN score. Seed 3 reached 10.033, only 0.733 above the
 human baseline, showing variation in the benefit across seeds. [Budget comparison](evidence/issue-41/summary.md) · [Raw evaluations by run](training-budget-comparison.md#archived-runs)
 
-The extension uses 4070 runs for all three seeds. Its 2.5M seed 1 value
-comes from that run's own trajectory. The 3080 seed 1 archive remains in
-the main replication table, whose scope is 2.5M decisions. The 5M comparison
-uses three seed means and the published human reference as a fixed benchmark.
+The extension uses 4070 runs for all three seeds: `runs/pong-budget-5m-seed1`
+at launch commit `fdce4db` and seeds 2–3 at `e63c69a`, all with NumPy 2.5.5.
+Its 2.5M seed 1 value comes from that run's own trajectory. The 3080 seed 1
+archive remains in the main replication table, whose scope is 2.5M decisions.
+The 5M comparison uses three seed means and the published human reference as a
+fixed benchmark; it is descriptive of these three observed runs, not an
+estimate of expected performance or uncertainty for other runs.

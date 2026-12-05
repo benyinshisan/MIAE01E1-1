@@ -19,8 +19,10 @@ value is the mean of those seed means and the *sample* standard deviation
 (``ddof=1``).  A missing seed, an unfinished run, a final evaluation that is not
 30 games, or a configuration mismatch is reported explicitly instead of being
 silently dropped.  Capacity-ablation rows are paired by seed against the
-reference capacity; the failure-search section remains explicitly unavailable
-until Issues #25/#26 provide their artifacts.
+reference capacity.  The default report leaves the failure-search section
+explicitly unavailable; ``--failure-search-root docs/evidence/pong-imitation``
+opt-in verifies the archived #25/#26 search evidence and records its
+matched-budget counts, trial replay list and chart.
 """
 
 from __future__ import annotations
@@ -583,6 +585,77 @@ def _paper_vs_ours(records: dict[int, RunRecord]) -> dict[str, Any]:
             * (PAPER_DQN_MEAN - RANDOM_MEAN)
             / (HUMAN_MEAN - RANDOM_MEAN),
         },
+    }
+
+
+def _failure_search_evidence(root: str | Path) -> dict[str, Any]:
+    """Verify the archived Pong search evidence and summarize its spend window."""
+    from tools.verify_pong_imitation_evidence import (
+        plot_matched_search,
+        read,
+        verify_checksums,
+        verify_search,
+    )
+
+    root = Path(root)
+    formal = root / "formal"
+    verify_checksums(root)
+    stats = verify_search(root / "search", formal)
+    record = read(root / "search" / "search.json")
+    window = record["matched_spend"]["minimum_cumulative_actual_window"]
+    budget = int(window["arms"]["uniform"]["frame_window"])
+    arms: dict[str, Any] = {}
+    trial_rows: list[dict[str, Any]] = []
+    for name in ("uniform", "top_k"):
+        arm = record["arms"][name]
+        evidence = window["arms"][name]
+        arms[name] = {
+            "trials_recorded": stats[name]["trials"],
+            "trials_included": int(evidence["trials_included"]),
+            "frames": int(evidence["frames_counted"]),
+            "unique_first_failures": int(
+                evidence["deduplication"]["unique_failures"]
+            ),
+            "failure_start_sha256": list(evidence["failure_start_sha256"]),
+        }
+        for row in arm["trial_rows"]:
+            trial_rows.append(
+                {
+                    "arm": name,
+                    "ordinal": row.get("ordinal"),
+                    "seed": row.get("seed"),
+                    "case_id": row.get("case_id"),
+                    "frames": row.get("frames"),
+                    "prefix_steps": row.get("prefix_steps"),
+                    "executed_prefix_json": json.dumps(
+                        row.get("executed_prefix") or [], separators=(",", ":")
+                    ),
+                    "continuation_seed": row.get("continuation_seed"),
+                    "status": row.get("status") or "",
+                    "failure": "" if row.get("failure") is None else row.get("failure"),
+                    "outcome": row.get("outcome") or "",
+                    "actual_obs_sha256": row.get("actual_obs_sha256"),
+                }
+            )
+    demo = read(root / "demo" / "replay.json")
+    return {
+        "available": True,
+        "verified": True,
+        "source": str(root / "search" / "search.json"),
+        "frame_window": budget,
+        "arms": arms,
+        "trial_rows": trial_rows,
+        "artifacts": {
+            "search": str(root / "search" / "search.json"),
+            "failure_pools": str(root / "search" / "failure-pools.json"),
+            "scenarios": str(root / "search" / "scenarios.json"),
+            "history": str(root / "search" / "history.json.gz"),
+            "replay_metadata": str(root / "demo" / "replay.json"),
+            "replay_video": str(root / "demo" / demo["path"]),
+        },
+        "replay": demo,
+        "plot": plot_matched_search,
+        "record": record,
     }
 
 
@@ -1261,9 +1334,40 @@ def _markdown(
                 lines.append("实际硬件：" + "；".join(hardware_texts) + "。")
 
     lines.extend(["", "## 失败搜索", ""])
-    lines.append(
-        f"未接入：{summary['failure_search']['reason']}"
-    )
+    search = summary["failure_search"]
+    if not search.get("available"):
+        lines.append(f"未接入：{search['reason']}")
+    else:
+        lines.extend(
+            [
+                f"已验证归档：`{search['source']}`；共同累计预算 "
+                f"{search['frame_window']:,} 帧。仅计入完整 trial 与确认首分失效。",
+                "",
+                "| 搜索臂 | 纳入 trial | 实际帧数 | 独特首分失效 |",
+                "|---|---:|---:|---:|",
+            ]
+        )
+        for name, label in (("uniform", "均匀"), ("top_k", "代理排序")):
+            arm = search["arms"][name]
+            lines.append(
+                f"| {label} | {arm['trials_included']}/{arm['trials_recorded']} "
+                f"| {arm['frames']:,} | {arm['unique_first_failures']} |"
+            )
+        replay = search["replay"]
+        lines.extend(
+            [
+                "",
+                "![等预算失败搜索](pong-search-matched-budget.png)",
+                "",
+                f"逐 trial 回放清单：`pong-search-trials.csv`。"
+                f"示范回放：`{replay['path']}`（{replay['score']['left']}–"
+                f"{replay['score']['right']}，case `{replay['case_id']}`）。",
+                "",
+                "原始归档：`search.json`、`failure-pools.json`、`scenarios.json`、"
+                "`history.json.gz` 位于 `docs/evidence/pong-imitation/search/`；"
+                "可用 `python -m tools.verify_pong_imitation_evidence` 重算。",
+            ]
+        )
     lines.extend(
         [
             "",
@@ -1278,6 +1382,9 @@ def _markdown(
     )
     if summary.get("training_budget_comparison") is not None:
         lines.append("- `training_budget_comparison.csv`：显式选择的训练预算配对明细")
+    if summary["failure_search"].get("available"):
+        lines.append("- `pong-search-matched-budget.png`：等预算失败搜索对照图")
+        lines.append("- `pong-search-trials.csv`：逐 trial 回放清单")
     lines.append("")
     return "\n".join(lines)
 
@@ -1364,13 +1471,16 @@ def build_summary(
     seeds: Sequence[int] = DEFAULT_SEEDS,
     budget_runs: Sequence[str | Path] = (),
     budget_points: Sequence[str | int | float] = DEFAULT_BUDGET_POINTS,
+    failure_search_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Read completed runs and write the Issue #28 artifacts.
 
     Passing ``budget_runs`` enables the opt-in Issue #41 training-budget
     comparison.  Each explicitly selected run is paired at ``budget_points``
     within that same run; the default summary is unchanged when no run is
-    selected.
+    selected.  Passing ``failure_search_root`` verifies the archived
+    Issue #25/#26 search evidence and writes its matched-budget chart and
+    trial list alongside the summary.
 
     Returns the same dictionary that is written to ``summary.json``.
     """
@@ -1416,6 +1526,35 @@ def build_summary(
         )
         warnings.extend(budget_warnings)
 
+    failure_search: dict[str, Any] = {
+        "available": False,
+        "reason": "未选择 --failure-search-root；默认基线不内嵌失败搜索证据",
+    }
+    if failure_search_root is not None:
+        evidence = _failure_search_evidence(failure_search_root)
+        plot = evidence.pop("plot")
+        raw_record = evidence.pop("record")
+        plot(raw_record, output_path / "pong-search-matched-budget.png")
+        _write_csv(
+            output_path / "pong-search-trials.csv",
+            evidence.pop("trial_rows"),
+            [
+                "arm",
+                "ordinal",
+                "seed",
+                "case_id",
+                "frames",
+                "prefix_steps",
+                "executed_prefix_json",
+                "continuation_seed",
+                "status",
+                "failure",
+                "outcome",
+                "actual_obs_sha256",
+            ],
+        )
+        failure_search = evidence
+
     missing = [seed for seed in seeds if seed not in records]
     if missing:
         warnings.append(
@@ -1441,10 +1580,7 @@ def build_summary(
             "n_seeds": list(curve_counts),
         },
         "capacity_ablation": ablation_rows,
-        "failure_search": {
-            "available": False,
-            "reason": "尚未找到 Issue #25/#26 的失败开局清单与等预算对照产物",
-        },
+        "failure_search": failure_search,
         "warnings": warnings,
     }
     if budget_comparison is not None:
@@ -1603,6 +1739,15 @@ def main(argv: list[str] | None = None) -> int:
         help="two nominal frame points, e.g. 10M,20M (default: 10M,20M)",
     )
     parser.add_argument(
+        "--failure-search-root",
+        type=Path,
+        metavar="ROOT",
+        help=(
+            "verify the archived Pong search evidence under ROOT (e.g. "
+            "docs/evidence/pong-imitation) for the opt-in failure-search section"
+        ),
+    )
+    parser.add_argument(
         "--strict",
         action="store_true",
         help="exit non-zero on missing seeds, unfinished runs or config mismatches",
@@ -1615,6 +1760,7 @@ def main(argv: list[str] | None = None) -> int:
         seeds=args.seeds,
         budget_runs=args.budget_run,
         budget_points=args.budget_points,
+        failure_search_root=args.failure_search_root,
     )
     for warning in summary["warnings"]:
         print(f"WARNING: {warning}", flush=True)
