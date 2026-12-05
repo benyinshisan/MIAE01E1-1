@@ -228,6 +228,12 @@ python -m miae01_dqn.summary --runs-dir runs --output-dir docs/evidence/issue-28
 It writes the positive `failure_search` block to `summary.json`, the
 [matched-budget chart](evidence/issue-28/pong-search-matched-budget.png) and the
 per-trial [replay list](evidence/issue-28/pong-search-trials.csv); the archived
-Issue #28 summary was generated with this flag. The default baseline command is
-unchanged and still marks `failure_search` unavailable when the flag is absent.
+Issue #28 summary was generated with this flag. The scenario plan is
+[scenarios.json](evidence/pong-imitation/search/scenarios.json), and the
+standalone verifier CLI is
+`python -m tools.verify_pong_imitation_evidence --search-plot <png>`.
+The replay CSV labels `executed_prefix_json` (the actual joint action prefix as
+JSON) and `continuation_seed`; a blank `status` means no status was recorded.
+The default baseline command is unchanged and marks `failure_search`
+unavailable only because `--failure-search-root` was not selected.
 The capacity ablation continues to depend on the paired 50k/100k runs in #27.

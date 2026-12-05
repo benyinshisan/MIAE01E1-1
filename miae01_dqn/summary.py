@@ -627,8 +627,13 @@ def _failure_search_evidence(root: str | Path) -> dict[str, Any]:
                     "case_id": row.get("case_id"),
                     "frames": row.get("frames"),
                     "prefix_steps": row.get("prefix_steps"),
-                    "failure": row.get("failure"),
-                    "outcome": row.get("outcome"),
+                    "executed_prefix_json": json.dumps(
+                        row.get("executed_prefix") or [], separators=(",", ":")
+                    ),
+                    "continuation_seed": row.get("continuation_seed"),
+                    "status": row.get("status") or "",
+                    "failure": "" if row.get("failure") is None else row.get("failure"),
+                    "outcome": row.get("outcome") or "",
                     "actual_obs_sha256": row.get("actual_obs_sha256"),
                 }
             )
@@ -1523,7 +1528,7 @@ def build_summary(
 
     failure_search: dict[str, Any] = {
         "available": False,
-        "reason": "尚未找到 Issue #25/#26 的失败开局清单与等预算对照产物",
+        "reason": "未选择 --failure-search-root；默认基线不内嵌失败搜索证据",
     }
     if failure_search_root is not None:
         evidence = _failure_search_evidence(failure_search_root)
@@ -1540,6 +1545,9 @@ def build_summary(
                 "case_id",
                 "frames",
                 "prefix_steps",
+                "executed_prefix_json",
+                "continuation_seed",
+                "status",
                 "failure",
                 "outcome",
                 "actual_obs_sha256",

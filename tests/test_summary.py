@@ -588,6 +588,7 @@ def test_failure_search_integration_is_opt_in(tmp_path):
 
     default = build_summary(runs_dir, output, seeds=(1,))
     assert default["failure_search"]["available"] is False
+    assert "未选择 --failure-search-root" in default["failure_search"]["reason"]
 
     summary = build_summary(
         runs_dir,
@@ -604,5 +605,11 @@ def test_failure_search_integration_is_opt_in(tmp_path):
     assert search["replay"]["case_id"] == "formal-70304"
     assert (output / "pong-search-matched-budget.png").stat().st_size > 0
     assert (output / "pong-search-trials.csv").stat().st_size > 0
+    with (output / "pong-search-trials.csv").open(encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        assert "executed_prefix_json" in reader.fieldnames
+        assert "continuation_seed" in reader.fieldnames
+        first = next(reader)
+    assert isinstance(json.loads(first["executed_prefix_json"]), list)
     markdown = (output / "summary.md").read_text(encoding="utf-8")
     assert "均匀 | 61/64" in markdown and "代理排序 | 64/64" in markdown
