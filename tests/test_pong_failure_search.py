@@ -756,3 +756,41 @@ def test_cli_plan_does_not_import_arena(capsys):
     assert payload["plan"]["final_evaluation_seeds"] == 0
     with pytest.raises(RuntimeError, match="shared arena API"):
         search._load_shared_arena_api("miae01_dqn.__definitely_missing_pong_arena__")
+
+
+def test_cli_collect_without_target_sha_uses_loaded_policy_digest(tmp_path, monkeypatch, capsys):
+    torch.manual_seed(0)
+    model = QNetwork(search.STACK_SHAPE, search.N_ACTIONS)
+    policy_path = tmp_path / "agent.pt"
+    torch.save({"policy": model.state_dict()}, policy_path)
+    digest = search.sha256_file(policy_path)
+    manifest_path = tmp_path / "manifest.json"
+
+    def fake_loader(path, expected_sha=None, device="cpu", epsilon=0.0, seed=0):
+        policy = search.load_pong_policy(path, expected_sha, device=device, epsilon=epsilon, seed=seed)
+        policy.sha256 = search.sha256_file(path)
+        return policy
+
+    monkeypatch.setattr(
+        search,
+        "_load_shared_arena_api",
+        lambda _module: (FakeArena, fake_loader, lambda _arena: 0),
+    )
+
+    rc = search.main(
+        [
+            "--mode",
+            "collect",
+            "--budget",
+            "tiny",
+            "--policy",
+            str(policy_path),
+            "--manifest",
+            str(manifest_path),
+        ]
+    )
+    assert rc == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["manifest"] == str(manifest_path)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["target_sha256"] == digest

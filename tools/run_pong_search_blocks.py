@@ -50,19 +50,20 @@ def family(seed: int, split: str) -> OpeningFamily:
 
 
 def collect(output, policy, families, variants, name):
+    target_sha = getattr(policy, "sha256", None) or TARGET_SHA
     report_file = output / f"{name}-collection.json"
     if report_file.exists():
         result = json.loads(report_file.read_text())
         manifest, report = result["manifest"], result["report"]
     else:
         manifest, report = collect_manifest(
-            PongArena, TARGET_SHA, policy, ball_tracker, families=families,
+            PongArena, target_sha, policy, ball_tracker, families=families,
             variants_per_family=variants, prefix_max_steps=4, max_attempts_per_variant=8,
             seed=SEED, label_splits=("development",), protocol_seed=SEED,
             protocol={"stage": name, "base_prefix_decisions": 12, "variants": variants},
         )
         atomic_write_json(report_file, {"manifest": manifest, "report": report})
-    if (manifest["target_sha256"] != TARGET_SHA or report["families"] != len(families)
+    if (manifest["target_sha256"] != target_sha or report["families"] != len(families)
             or report["variants_per_family"] != variants
             or {case["id"].split(":", 1)[0] for case in manifest["cases"]}
             - {entry.family_id for entry in families}):
@@ -82,9 +83,16 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool, collections: 
     search_start = 68100 if smoke else CONFIRMATION_START
     development_range = range(dev_start, dev_start + development_count)
     search_range = range(search_start, search_start + block_count * families_per_block)
+    target_sha = getattr(policy, "sha256", None) or TARGET_SHA
+    try:
+        git_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        git_commit = "unknown"
     protocol = {
-        "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-        "target_sha256": TARGET_SHA, "rom_sha256": ROM_SHA, "epsilon": EPSILON,
+        "git_commit": git_commit,
+        "target_sha256": target_sha, "rom_sha256": ROM_SHA, "epsilon": EPSILON,
         "protocol_seed": SEED, "smoke": smoke, "blocks": block_count,
         "development_family_range": [development_range.start, development_range.stop - 1],
         "search_family_range": [search_range.start, search_range.stop - 1],
@@ -155,7 +163,7 @@ def benchmark(output: Path, policy, block_count: int, smoke: bool, collections: 
     atomic_write_json(output / "deduplication.json", {"duplicates": duplicates, "replacements": replacements})
     confirmation = [case for pool in blocks for case in pool]
     manifest_file = output / "scenarios.json"
-    manifest = make_manifest(TARGET_SHA, development + confirmation)
+    manifest = make_manifest(target_sha, development + confirmation)
     if manifest_file.exists() and read_manifest(manifest_file) != manifest:
         raise ValueError(f"scenarios changed in {output}")
     atomic_write_json(manifest_file, manifest)

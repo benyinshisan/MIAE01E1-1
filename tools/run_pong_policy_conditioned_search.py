@@ -79,7 +79,7 @@ def _validate_range(name: str, value: tuple[int, int]) -> range:
     return range(low, high + 1)
 
 
-def build_plan(*, opponent: str, enabled: bool) -> dict[str, Any]:
+def build_plan(*, opponent: str, enabled: bool, target_sha: str | None = None) -> dict[str, Any]:
     """Describe the frozen seed ranges, arms and exact frame budget."""
 
     if opponent not in ("ball", "student"):
@@ -91,7 +91,7 @@ def build_plan(*, opponent: str, enabled: bool) -> dict[str, Any]:
     frame_budget = VALIDATIONS_PER_ARM * MAX_FRAMES_PER_VALIDATION
     return {
         "tool": "run_pong_policy_conditioned_search",
-        "target_sha256": TARGET_SHA,
+        "target_sha256": target_sha or TARGET_SHA,
         "rom_sha256": ROM_SHA,
         "target_epsilon": EPSILON,
         "protocol_seed": SEED,
@@ -162,6 +162,7 @@ def collection_identity(
     variants: int,
     label_splits: Sequence[str],
     max_frames: int,
+    target_sha: str | None = None,
 ) -> dict[str, Any]:
     """Identity that must match before a saved collection can be reused."""
 
@@ -172,7 +173,7 @@ def collection_identity(
     return {
         "schema": COLLECTION_SCHEMA,
         "stage": str(stage),
-        "target_sha256": TARGET_SHA,
+        "target_sha256": target_sha or TARGET_SHA,
         "rom_sha256": ROM_SHA,
         "opponent": opponent,
         "student_sha256": student_sha,
@@ -391,6 +392,7 @@ def _collect_dataset(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Collect labels/cases with the chosen opponent, reusing only exact identity."""
 
+    target_sha = getattr(policy, "sha256", None) or TARGET_SHA
     identity = collection_identity(
         stage=name,
         opponent="student" if student_sha else "ball",
@@ -399,6 +401,7 @@ def _collect_dataset(
         variants=variants,
         label_splits=label_splits,
         max_frames=MAX_FRAMES_PER_VALIDATION,
+        target_sha=target_sha,
     )
     report_file = Path(out) / f"{name}-collection.json"
     if report_file.exists():
@@ -414,7 +417,7 @@ def _collect_dataset(
     else:
         manifest, report = collect_manifest(
             arena_factory,
-            TARGET_SHA,
+            target_sha,
             policy,
             opponent,
             families=families,
@@ -428,7 +431,7 @@ def _collect_dataset(
             protocol=identity,
         )
         atomic_write_json(report_file, {"identity": identity, "manifest": manifest, "report": report})
-    if manifest.get("target_sha256") != TARGET_SHA:
+    if manifest.get("target_sha256") != target_sha:
         raise ValueError(f"{name}: saved collection target differs")
     if report.get("families") != len(families) or report.get("variants_per_family") != variants:
         raise ValueError(f"{name}: saved collection does not match its families")
@@ -581,9 +584,10 @@ def _run_search(
     except (OSError, subprocess.CalledProcessError):
         git_commit = "unknown"
 
+    target_sha = getattr(target, "sha256", None) or plan.get("target_sha256") or TARGET_SHA
     protocol = {
         "git_commit": git_commit,
-        "target_sha256": getattr(target, "sha256", None) or TARGET_SHA,
+        "target_sha256": target_sha,
         "target_epsilon": EPSILON,
         "protocol_seed": SEED,
         "opponent": plan["opponent"],
@@ -601,7 +605,7 @@ def _run_search(
             "reseeded": False,
         },
     }
-    scenarios = make_manifest(TARGET_SHA, development_cases + pool)
+    scenarios = make_manifest(target_sha, development_cases + pool)
     result = {
         "protocol": protocol,
         "classifier": calibration,
@@ -722,7 +726,8 @@ def main() -> None:
     if args.execute and args.formal_gate is None:
         parser.error("--execute requires --formal-gate")
 
-    plan = build_plan(opponent=args.opponent, enabled=bool(args.execute))
+    target_sha = sha256_file(args.target)
+    plan = build_plan(opponent=args.opponent, enabled=bool(args.execute), target_sha=target_sha)
     if not args.execute:
         print(json.dumps(plan, indent=2), flush=True)
         return

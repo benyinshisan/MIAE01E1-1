@@ -183,10 +183,11 @@ def test_cuda_request_is_rejected_without_cuda(tmp_path):
 
 def _iter_source_files(root: Path) -> list[str]:
     """List tracked source/config files, or fall back to a directory walk without .git."""
+    patterns = ("*.py", "*.yml", "*.yaml", "*.toml", "*.sh", "*.ps1", "*.mjs", "*.js")
     git = shutil.which("git")
     if git is not None and (root / ".git").exists():
         proc = subprocess.run(
-            [git, "ls-files", "*.py", "*.yml", "*.toml"],
+            [git, "ls-files", *patterns],
             cwd=root,
             capture_output=True,
             text=True,
@@ -196,7 +197,7 @@ def _iter_source_files(root: Path) -> list[str]:
 
     ignored = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "build", "dist", "runs"}
     files: list[str] = []
-    for suffix in ("*.py", "*.yml", "*.toml"):
+    for suffix in patterns:
         for path in root.rglob(suffix):
             rel_parts = path.relative_to(root).parts
             if any(part in ignored or part.endswith(".egg-info") for part in rel_parts):
