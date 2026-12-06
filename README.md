@@ -52,7 +52,7 @@ python -m pytest -q
 
 ### Option B — Google Colab (Isolated Environment, Pinned Versions)
 
-Create an isolated `virtualenv` so Colab's preinstalled packages cannot conflict with the pinned stack (works in both Colab notebook cells and SSH sessions):
+Create an isolated `virtualenv` so Colab's preinstalled packages cannot conflict with the pinned stack (in a Colab SSH terminal, omit the leading `!` and `%` prefixes):
 
 ```python
 !git clone --branch v1.0 --depth 1 https://github.com/benyinshisan/MIAE01E1-1.git
@@ -66,7 +66,7 @@ Create an isolated `virtualenv` so Colab's preinstalled packages cannot conflict
 !/content/miae01-env/bin/pip install -q -r requirements-verification.txt
 !/content/miae01-env/bin/pip install -q -e .
 
-# Verify and run a 5k smoke test
+# Verify and run a 5k smoke test (use --device cpu on a CPU-only runtime)
 !/content/miae01-env/bin/python -m pytest -q
 !/content/miae01-env/bin/python -m miae01_dqn.runner --smoke --device cuda --log-dir my_runs --run-name colab-smoke
 ```
