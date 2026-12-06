@@ -9,7 +9,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import subprocess
+import sys
 import threading
+import time
 
 import numpy as np
 import pytest
@@ -198,6 +202,55 @@ def test_atomic_manifest_concurrent_appends_are_not_lost(tmp_path):
     assert len(manifest["cases"]) == len(cases)
     assert {case["id"] for case in manifest["cases"]} == {case["id"] for case in cases}
     assert not list(tmp_path.glob("*.tmp"))
+
+
+_HOLD_LOCK_SCRIPT = """
+import msvcrt
+import sys
+from pathlib import Path
+
+with Path(sys.argv[1]).open("a+b") as handle:
+    handle.seek(0)
+    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    Path(sys.argv[2]).touch()
+    sys.stdin.buffer.read()
+"""
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows byte-range lock timeout")
+def test_manifest_lock_times_out_when_another_process_holds_it(tmp_path):
+    """A peer holding the manifest lock prevents an append until release."""
+
+    path = tmp_path / "manifest.json"
+    lock_path = path.with_name(path.name + ".lock")
+    ready = tmp_path / "lock-acquired"
+    holder = subprocess.Popen(
+        [sys.executable, "-c", _HOLD_LOCK_SCRIPT, str(lock_path), str(ready)],
+        stdin=subprocess.PIPE,
+    )
+    try:
+        startup_deadline = time.monotonic() + 10
+        while not ready.is_file():
+            assert holder.poll() is None, "lock holder exited before acquiring the lock"
+            assert time.monotonic() < startup_deadline, "lock holder did not become ready"
+            time.sleep(0.02)
+
+        started = time.monotonic()
+        with pytest.raises(TimeoutError, match="manifest lock busy"):
+            search.append_manifest_cases(path, "d" * 64, [_case("famLock:0", 7_000)])
+        elapsed = time.monotonic() - started
+        assert 2.5 <= elapsed <= 10.0, elapsed
+        assert not path.exists()
+    finally:
+        holder.stdin.close()
+        try:
+            holder.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            holder.kill()
+            holder.wait(timeout=5)
+
+    manifest = search.append_manifest_cases(path, "d" * 64, [_case("famLock:0", 7_000)])
+    assert [case["id"] for case in manifest["cases"]] == ["famLock:0"]
 
 
 def test_fresh_evaluation_seeds_skip_reserved_range():
