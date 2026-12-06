@@ -95,7 +95,21 @@ All three paired gains are positive, and all three final point estimates exceed 
 
 ![Figure 2. Within-trajectory change from 2.5M to 5M decisions, with the published human reference.](report-figures/budget-pairs.png)
 
-### 3.2 Next-point Q-value diagnostic
+### 3.2 Fixed-budget replay-capacity comparison
+
+The team's newly merged capacity archive contains six additional 2.5M-decision runs, with capacities 50k and 100k and seeds 1–3. Recalculation from the final 30-game vectors agrees with every archived mean and population standard deviation. All runs complete 621,875 updates and ten evaluation rounds. The table includes the original 200k reference; spreads are sample standard deviations across seed means or paired differences.
+
+**Table 5. Archived capacity comparison at a fixed decision budget.**
+
+| Capacity | Seed 1 | Seed 2 | Seed 3 | Mean ± SD | Difference from 200k ± SD |
+|---|---:|---:|---:|---:|---:|
+| 50k | 2.067 | -6.367 | -4.633 | -2.978 ± 4.454 | 3.744 ± 8.899 |
+| 100k | -5.500 | -11.300 | -8.133 | -8.311 ± 2.904 | -1.589 ± 10.930 |
+| 200k | 8.467 | -13.767 | -14.867 | -6.722 ± 13.165 | Reference |
+
+The scores do not increase monotonically with capacity. The smaller buffers reduce recorded mean peak RSS from about 6.35 GiB at 200k to 2.32 GiB at 50k and 3.64 GiB at 100k. This is a fixed-decision-budget comparison, with an important matching qualification: the 200k seed-1 reference was trained on the original RTX 3080 Laptop, whereas all six new runs use RTX 4070 Ti SUPER. NumPy versions and checkpoint cadence also differ from some reference runs. The seed-indexed differences therefore describe these archives rather than a pure capacity effect across all three pairs. The within-trajectory duration comparison avoids this hardware mismatch. The configuration audit is preserved in `docs/evidence/course-delivery-20261206/capacity-handoff-audit.json`; the original learning curves remain in Issue #28 evidence.
+
+### 3.3 Next-point Q-value diagnostic
 
 The Q probe uses one independently frozen 4070 seed-1 checkpoint, 64 opening families and a fixed greedy continuation. It collects 256 unique, replay-verified forks. Thirty pairs from 28 families produce one winning and one losing action; the other 226 pairs have the same next-point outcome. The winning action has the larger Q-value in 9/30 eligible pairs. The descriptive Wilson interval is [0.167, 0.479]. A post-hoc family-cluster bootstrap gives [0.143, 0.467].
 
@@ -107,7 +121,7 @@ The original laptop seed 1 completed 2.5M decisions in 11,688.96 seconds of trai
 
 The new weight handoff supplies the exact three 5M target files and student 29102. Every digest matches a record that existed in Git before receipt. Strict weights-only loading, parameter shapes, finite tensors and six-value forward outputs pass. Four archived complete games, including the 21:2 example, provide an additional behavioral check.
 
-**Table 5. Fixed-weight complete-game replay across numerical backends.**
+**Table 6. Fixed-weight complete-game replay across numerical backends.**
 
 | Replay backend on the 5880 host | Games matching archived score, frames and events |
 |---|---:|
@@ -135,7 +149,7 @@ For the first 64 independent families, we locate the first outgoing ball after t
 
 We compare eight-decision windows of ordinary student behavior, holding still, constant UP or DOWN, rapid alternation, and blocked UP-then-DOWN or DOWN-then-UP. Alternating and blocked controls match requested direction counts and duration. Every branch then resumes the same student until the next ordinary point or a 600-decision horizon. All 64 families resolve in the recorded comparisons.
 
-**Table 6. Same-state next-point reversals.**
+**Table 7. Same-state next-point reversals.**
 
 | Intervention relative to ordinary student | Loss changed to win | Win changed to loss | Same next-point outcome |
 |---|---:|---:|---:|
@@ -170,7 +184,7 @@ The formal protocol freezes three targets, three method seeds, three learning ar
 
 All 4,500 planned learned-policy games naturally completed. There were zero timeouts, zero ambiguous scoring events and zero left-side serve penalties. Each cell below aggregates three method seeds on the same 100 families; brackets are 95% crossed-bootstrap intervals. All nine main-arm win-rate lower bounds exceed 50%, meeting the predefined criterion for beating each fixed target.
 
-**Table 7. Complete-match win rates and crossed-bootstrap intervals.**
+**Table 8. Complete-match win rates and crossed-bootstrap intervals.**
 
 | Training / comparison | Target 1 | Target 2 | Target 3 |
 |---|---:|---:|---:|
@@ -188,7 +202,7 @@ The unchanged student wins 88/100 games against each target on these same famili
 
 The following differences are percentage points. Ordinary controls receive the same actual frame budget as the corresponding assisted training plus full standalone search. Boundary overshoot is at most three frames.
 
-**Table 8. Equal-total-cost win-rate contrasts in percentage points.**
+**Table 9. Equal-total-cost win-rate contrasts in percentage points.**
 
 | Assisted minus equal-cost ordinary | Target 1 | Target 2 | Target 3 |
 |---|---:|---:|---:|
@@ -201,7 +215,7 @@ All Indago-versus-equal-cost intervals include zero. Random assistance on target
 
 Each cell below includes 192 matched confirmations (three method seeds × 64 families). Beneficial means the intervention changes a loss to a win; harmful means the reverse. These are local next-point effects, not match wins.
 
-**Table 9. Beneficial and harmful next-point discoveries.**
+**Table 10. Beneficial and harmful next-point discoveries.**
 
 | Target | Random beneficial / harmful | Sampling beneficial / harmful | HC beneficial / harmful |
 |---|---:|---:|---:|
@@ -239,7 +253,7 @@ Lightweight JSON records, opening manifests, scripts and checksums are versioned
 
 The experiments run in a simulated game under declared compute budgets. Runtime use remains on the host's internal disk. Code attribution distinguishes project implementation, adapted MIT-licensed components and installed runtime dependencies. Model provenance and data reuse are explicit. Saturday's course assesses DQN reproduction and adversarial policy behavior; Monday's associated Indago project assesses failure-search methodology. Shared evidence retains the same identity and is not represented as an independent replication in each course.
 
-**Table 10. Team contributions.**
+**Table 11. Team contributions.**
 
 | Member | Contribution supported by project history |
 |---|---|
@@ -263,7 +277,7 @@ AI assistance was used for implementation, test construction, data analysis, doc
 
 [6] Farama Foundation. PettingZoo Atari environments and Multi-Agent ALE. Runtime versions: PettingZoo 1.28.0, Multi-Agent ALE 0.1.12, ALE-Py 0.10.1. [Source](https://github.com/Farama-Foundation/PettingZoo).
 
-**Table 11. Evidence index.**
+**Table 12. Evidence index.**
 
 | Evidence | Repository location |
 |---|---|

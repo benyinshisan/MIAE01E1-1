@@ -16,7 +16,7 @@ separate protocols, target fingerprints and outcome definitions.
 | Fresh environment | December 6 independent Linux CPU verification, 5k smoke, archived-result audit; Windows core route excludes unavailable Multi-Agent ALE wheel |
 | Weight handoff | Four SHA-256-matched weights: 5M targets 1/2/3 and student 29102; `docs/evidence/issue-57/weight-handoff.json` |
 | Challenger research | #56: 200 complete games and 64 paired-state families; #57 and [Mondayindago #17](https://github.com/benyinshisan/Mondayindago/issues/17): 4,500 learned-policy games and 600 reference games. [Results](evidence/issue-57/formal/results.md) |
-| English report | [12-page PDF](deliverables/MIAE01-DQN-report.pdf) and [source](course-report.md) prepared for #45; #48 tracks independent review and Moodle submission |
+| English report | [13-page PDF](deliverables/MIAE01-DQN-report.pdf) and [source](course-report.md) prepared for #45; #48 tracks independent review and Moodle submission |
 | English presentation | [16-slide editable deck](deliverables/MIAE01-DQN-presentation.pptx), [speaker notes and Q&A](presentation-notes.md) prepared for #46; #47 tracks three-person rehearsal and classroom equipment check |
 
 ## Release decision
