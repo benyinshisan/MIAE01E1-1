@@ -9,7 +9,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 import threading
+import time
 
 import numpy as np
 import pytest
@@ -198,6 +203,51 @@ def test_atomic_manifest_concurrent_appends_are_not_lost(tmp_path):
     assert len(manifest["cases"]) == len(cases)
     assert {case["id"] for case in manifest["cases"]} == {case["id"] for case in cases}
     assert not list(tmp_path.glob("*.tmp"))
+
+
+_HOLD_LOCK_SCRIPT = """
+import sys, time
+from pathlib import Path
+
+from miae01_dqn.pong_failure_search import _manifest_lock
+
+with _manifest_lock(Path(sys.argv[1])):
+    print("locked", flush=True)
+    time.sleep(30)
+"""
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows byte-range locks are what time out here")
+def test_manifest_lock_times_out_when_another_process_holds_it(tmp_path):
+    """A peer holding the sidecar lock must surface as TimeoutError, not a stall."""
+
+    path = tmp_path / "manifest.json"
+    repo_root = Path(__file__).resolve().parents[1]
+    holder = subprocess.Popen(
+        [sys.executable, "-c", _HOLD_LOCK_SCRIPT, str(path)],
+        cwd=str(repo_root),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert holder.stdout is not None
+        handshake = holder.stdout.readline().strip()
+        assert handshake == "locked", handshake
+
+        started = time.monotonic()
+        with pytest.raises(TimeoutError):
+            search.append_manifest_cases(path, "d" * 64, [_case("famLock:0", 7_000)])
+        elapsed = time.monotonic() - started
+        # The deadline is 3 s; allow process overhead but reject the old 30 s stall.
+        assert 1.0 <= elapsed <= 10.0, elapsed
+    finally:
+        holder.kill()
+        holder.wait(timeout=10)
+
+    # Once the peer is gone the lock is reusable and the append succeeds.
+    manifest = search.append_manifest_cases(path, "d" * 64, [_case("famLock:0", 7_000)])
+    assert [case["id"] for case in manifest["cases"]] == ["famLock:0"]
 
 
 def test_fresh_evaluation_seeds_skip_reserved_range():

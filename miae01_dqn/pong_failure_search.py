@@ -68,6 +68,11 @@ import torch
 from miae01_dqn.network import QNetwork
 
 SCHEMA_VERSION = 1
+# How long a writer waits for the sidecar manifest lock before giving up. Short
+# on purpose: a stuck peer should surface as a TimeoutError instead of stalling
+# a run for half a minute. Override with MIAE01_MANIFEST_LOCK_TIMEOUT_S when the
+# manifests live on a slow network share.
+MANIFEST_LOCK_TIMEOUT_S = float(os.environ.get("MIAE01_MANIFEST_LOCK_TIMEOUT_S", "3.0"))
 SPLITS = ("development", "search", "holdout")
 SPLIT_ORDER = {name: index for index, name in enumerate(SPLITS)}
 N_ACTIONS = 6
@@ -501,8 +506,9 @@ def _manifest_lock(path: Path):
 
     * a process-local ``threading.Lock`` per manifest path, so threads of one
       process never contend on the OS lock;
-    * a sidecar file lock for other processes. On Windows, retry contention
-      for up to 30 seconds before propagating the OS error.
+    * a sidecar file lock for other processes. On Windows, contention is retried
+      for ``MANIFEST_LOCK_TIMEOUT_S`` seconds (3 s by default) and then reported
+      as ``TimeoutError`` instead of the raw OS error.
     """
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -514,14 +520,19 @@ def _manifest_lock(path: Path):
                 import msvcrt
 
                 handle.seek(0)
-                deadline = time.monotonic() + 30.0
+                deadline = time.monotonic() + MANIFEST_LOCK_TIMEOUT_S
                 while True:
                     try:
                         msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
                         break
                     except OSError as exc:
-                        if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK) or time.monotonic() >= deadline:
+                        if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
                             raise
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError(
+                                "manifest lock busy for more than "
+                                f"{MANIFEST_LOCK_TIMEOUT_S:.0f}s: {lock_path}"
+                            ) from exc
                         time.sleep(0.02)
             else:
                 import fcntl
