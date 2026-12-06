@@ -87,6 +87,33 @@ python -m pip install -r requirements-test.txt
 python -m pytest -q
 ```
 
+`requirements-test.txt` installs the core stack plus pytest and expects
+**`221 passed, 1 skipped`** on Windows (the skip is the optional arena module
+below). On a machine with the challenger dependencies it is `221 passed` with
+those tests running instead of skipping.
+
+#### Arena / challenger tests (optional)
+
+`tests/test_pong_arena.py` and the two-player tools need `pettingzoo` and
+`multi-agent-ale-py`, which ship **source-only** (no Windows wheels). Install
+them explicitly when you need that layer:
+
+```bash
+python -m pip install -r requirements-pong-challenger.txt
+```
+
+Without them the arena module self-skips with a reason; it never fails the
+suite. The arena replays a frozen 5M-step policy that is not in Git — place it
+at `../MIAE01E1-1-local-training/runs/pong-budget-5m-seed1/agent.pt` or point
+`MIAE01_TARGET_AGENT` at it:
+
+| File | SHA-256 |
+|---|---|
+| `agent-pong-5m-seed1.pt` | `924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2` |
+
+That SHA is also what `runs/pong-budget-5m-seed1/verification.json` records, so
+the weight can be checked before use.
+
 ### Editing the code after installation
 
 `pip install -e .` is an *editable* install: the entry in `site-packages` is a link to this

@@ -17,6 +17,15 @@ import cv2
 import numpy as np
 import pytest
 
+# The arena wraps PettingZoo's two-player ALE environment. `pettingzoo` and its
+# `multi-agent-ale-py` dependency ship no Windows wheels and are not part of the
+# default test requirements, so the whole module self-skips where they are absent
+# instead of failing. Install `requirements-pong-challenger.txt` to run it.
+pytest.importorskip(
+    "pettingzoo",
+    reason="arena tests need pettingzoo + multi-agent-ale-py (optional, no Windows wheels)",
+)
+
 from miae01_dqn.pong_arena import (
     EXPECTED_ACTION_MAPPING,
     FRAME_SIZE,

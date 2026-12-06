@@ -50,6 +50,7 @@ from collections import Counter, defaultdict
 from contextlib import contextmanager
 import copy
 from dataclasses import dataclass, field
+import errno
 import hashlib
 import inspect
 import json
@@ -57,6 +58,8 @@ import math
 import os
 from pathlib import Path
 import tempfile
+import threading
+import time
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 import numpy as np
@@ -475,42 +478,77 @@ def atomic_write_json(path: str | Path, payload: Mapping[str, Any]) -> None:
         raise
 
 
+_INPROCESS_GUARD = threading.Lock()
+_INPROCESS_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _inprocess_lock(key: str) -> threading.Lock:
+    """One Python lock per manifest path, shared by all threads of the process."""
+
+    with _INPROCESS_GUARD:
+        lock = _INPROCESS_LOCKS.get(key)
+        if lock is None:
+            lock = _INPROCESS_LOCKS[key] = threading.Lock()
+        return lock
+
+
 @contextmanager
 def _manifest_lock(path: Path):
     """Advisory lock for read-modify-write manifest updates.
 
     ``os.replace`` alone prevents torn files but not lost updates when two
-    writers append concurrently.  The sidecar lock serialises both processes
-    and threads (separate ``flock`` open file descriptions conflict).
+    writers append concurrently.  Two layers keep that safe:
+
+    * a process-local ``threading.Lock`` per manifest path, so threads of one
+      process never contend on the OS lock (Windows ``msvcrt.locking`` reports
+      ``EDEADLK`` when the same process owns the byte range from another thread);
+    * a sidecar file lock for other processes: non-blocking on Windows with a
+      bounded retry, so a stuck peer surfaces as ``TimeoutError`` rather than a
+      spurious deadlock error.
     """
 
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_name(path.name + ".lock")
-    with lock_path.open("a+b") as handle:
-        try:
-            if os.name == "nt":  # pragma: no cover - exercised on Windows only
-                import msvcrt
-
-                handle.seek(0)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
-            else:
-                import fcntl
-
-                fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-            yield
-        finally:
+    with _inprocess_lock(str(lock_path.resolve())):
+        with lock_path.open("a+b") as handle:
+            os_locked = False
             try:
-                if os.name == "nt":  # pragma: no cover
+                if os.name == "nt":  # pragma: no cover - exercised on Windows only
                     import msvcrt
 
                     handle.seek(0)
-                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                    for attempt in range(60):  # ~3 s at 50 ms + linear backoff
+                        try:
+                            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                            os_locked = True
+                            break
+                        except OSError as exc:
+                            # 13/EACCES: held by another process; 36: EDEADLK
+                            if exc.errno not in (errno.EACCES, errno.EDEADLK, 13, 36):
+                                raise
+                            time.sleep(0.05 * (attempt + 1))
+                    else:
+                        raise TimeoutError(f"manifest lock busy: {lock_path}")
                 else:
                     import fcntl
 
-                    fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
-            except OSError:
-                pass
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+                    os_locked = True
+                yield
+            finally:
+                if os_locked:
+                    try:
+                        if os.name == "nt":  # pragma: no cover
+                            import msvcrt
+
+                            handle.seek(0)
+                            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                        else:
+                            import fcntl
+
+                            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+                    except OSError:
+                        pass
 
 
 def write_manifest(path: str | Path, manifest: Mapping[str, Any]) -> dict[str, Any]:
