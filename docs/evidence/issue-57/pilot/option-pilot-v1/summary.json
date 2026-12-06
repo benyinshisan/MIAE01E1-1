@@ -1,0 +1,53 @@
+{
+  "hc": {
+    "auxiliary_rows": 288,
+    "decisions": 16000,
+    "episodes": 7,
+    "frames": 64328,
+    "history": [
+      {
+        "frames": 64328,
+        "samples": 408,
+        "steps": 16000,
+        "updates": 235
+      }
+    ],
+    "seconds": 26.34260069509037,
+    "unresolved_options": 0,
+    "updates": 235
+  },
+  "ordinary": {
+    "auxiliary_rows": 0,
+    "decisions": 16000,
+    "episodes": 7,
+    "frames": 64329,
+    "history": [
+      {
+        "frames": 64329,
+        "samples": 127,
+        "steps": 16000,
+        "updates": 235
+      }
+    ],
+    "seconds": 29.31441217206884,
+    "unresolved_options": 0,
+    "updates": 235
+  },
+  "random": {
+    "auxiliary_rows": 288,
+    "decisions": 16000,
+    "episodes": 7,
+    "frames": 64324,
+    "history": [
+      {
+        "frames": 64324,
+        "samples": 417,
+        "steps": 16000,
+        "updates": 235
+      }
+    ],
+    "seconds": 26.44297677697614,
+    "unresolved_options": 0,
+    "updates": 235
+  }
+}

@@ -1,0 +1,21 @@
+........................................................................ [ 30%]
+....................ss.sssssss.......................................... [ 61%]
+.......................s................................................ [ 91%]
+....................                                                     [100%]
+============================== warnings summary ===============================
+..\.deps\_pytest\cacheprovider.py:487
+  C:\Users\22261\Documents\ChatGPT\MIAE01\.deps\_pytest\cacheprovider.py:487: PytestCacheWarning: could not create cache path C:\Users\22261\Documents\ChatGPT\MIAE01\delivery-dqn\.pytest_cache\v\cache\nodeids: [WinError 5] 拒绝访问。: 'C:\\Users\\22261\\Documents\\ChatGPT\\MIAE01\\delivery-dqn\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_pong_arena.py:63: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [1] tests\test_pong_arena.py:91: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [1] tests\test_pong_arena.py:132: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [1] tests\test_pong_arena.py:159: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [1] tests\test_pong_arena.py:205: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [1] tests\test_pong_arena.py:242: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [2] tests\test_pong_arena.py:266: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [1] tests\test_pong_arena.py:313: real dual-player Pong uses Linux/WSL dependencies
+SKIPPED [1] tests\test_pong_intervention.py:26: real paired replay requires Linux/WSL
+226 passed, 10 skipped, 1 warning in 157.23s (0:02:37)

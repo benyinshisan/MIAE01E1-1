@@ -37,7 +37,7 @@ the end so the table is verifiably complete.
 
 | # | Item | Paper | Ours | Reason |
 |---|---|---|---|---|
-| C1 | Starting code | Original Torch7 implementation available at google-deepmind/dqn | **Written from scratch**; `cleanrl` @ `fe8d8a0` used as reference implementation | The course lists cleanrl as the reference. Atari wrapper and replay-buffer design are adapted from cleanrl / Stable-Baselines3 (MIT); see `THIRD_PARTY_NOTICES.md`. |
+| C1 | Starting code | Original Torch7 implementation available at google-deepmind/dqn | Project implementation, with Atari wrappers and replay-buffer design adapted from CleanRL / SB3; `cleanrl` @ `fe8d8a0` is the reference revision | `network.py` credits Nature DQN and SB3 NatureCNN as architectural references. Per-file provenance and MIT notices are in `THIRD_PARTY_NOTICES.md`. |
 | C2 | Code structure | Torch7 research implementation | 8-module package (`miae01_dqn/`) | Three-person parallel work; module boundaries documented in `docs/architecture.md`. No effect on algorithm behaviour. |
 
 ## D. Paper parameters under the project's stated interpretation

@@ -1,0 +1,24 @@
+{
+  "reviewer": "陈博文 2260031814",
+  "date": "2026-12-06",
+  "archive_sha256": "6c7af42ab51f15f3ccce793e417c27e37a142964734245a8ee3cdc83d9cd1a12",
+  "file_sha256": {
+    "colab-training.md": "0c3b925ff7fce4fc512b645aedaa2d3b1b46a6bbadede27035aa7d0eb60c8f6b",
+    "evidence/colab-l4-drive-resume.json": "f6427b1cbe2b352d6a3d6bc2bf91a52610d8fb97fde0f0fe03ae25f3193e5c21",
+    "evidence/README.md": "dc0928801291c6da31e4143c0c8a95410a2040f76858e2b950c658c34ebb8d2b",
+    "MANIFEST.md": "7d09d976c4dfe5f95ef3edf6feb943ee4d825bd1ef3069d6ebfd1b268d621487",
+    "notebook/colab_resume_smoke.ipynb": "45a5cddd0d594c63d06e54d46fbff564460e72ca29c1014f047716743ab40a1a",
+    "patches/0001-Add-browser-run-Colab-Drive-checkpoint-resume-smoke.patch": "282fa2a206542f62c51339d3dc26c4d3c46db66afec2178b711ce7a71266083c",
+    "patches/0002-Record-verified-two-VM-Colab-L4-checkpoint-resume.patch": "a311af0debef406dac1882bf5894314b91df1b54f6f0b02dfdd5c88624f10dae",
+    "patches/0003-State-that-resume-assertions-precede-the-exported-re.patch": "d14569b742b4798e3625a6a596563c3049eab2c8546b2ff904287faecc5afb16"
+  },
+  "notebook_output_cells": 0,
+  "summary_internal_consistency": true,
+  "evidence_level": "Operator-exported comparison summary and supplied notebook; archive integrity verified locally. Original VM outputs and comparison artifacts unavailable.",
+  "unavailable_confirmed_by_user": [
+    "stdout",
+    "resume.json",
+    "per-run comparison files"
+  ],
+  "independent_execution": "No Colab rerun in this review; independent local checkpoint tests are recorded separately."
+}

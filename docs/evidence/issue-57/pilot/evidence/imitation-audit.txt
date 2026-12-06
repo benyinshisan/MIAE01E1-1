@@ -1,0 +1,17 @@
+{
+  "formal_win_rate": 0.86,
+  "formal_gate": true,
+  "search": {
+    "top_k": {
+      "trials": 64,
+      "frames": 19172,
+      "unique_failures": 37
+    },
+    "uniform": {
+      "trials": 64,
+      "frames": 19792,
+      "unique_failures": 25
+    }
+  },
+  "demo_case": "formal-70304"
+}

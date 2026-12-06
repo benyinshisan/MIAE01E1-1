@@ -1,0 +1,17 @@
+{
+  "development_failures": 0,
+  "development_games": 100,
+  "holdout_failures": {
+    "random": 0,
+    "sampling": 0
+  },
+  "physical_frames": 2053772,
+  "preparation_frames": 31438,
+  "replays": 5,
+  "transfer_failures": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+  },
+  "transfer_unique_cases": 0
+}

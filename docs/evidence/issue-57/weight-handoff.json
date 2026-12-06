@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-06",
+  "author": "陈博文 2260031814",
+  "archive_sha256": "32ffaa1725a7dcd6bdec25bf5ab15c60ff6b61dbea4772992c8df231a0b8363a",
+  "weights": [
+    {
+      "name": "agent-pong-5m-seed1.pt",
+      "bytes": 27006150,
+      "sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+      "matches_git_evidence": true
+    },
+    {
+      "name": "agent-pong-5m-seed2.pt",
+      "bytes": 27006150,
+      "sha256": "b0f661acce47cb89d1a77097d4de2d81f7878df209bf5f7f043475789dbeeae1",
+      "matches_git_evidence": true
+    },
+    {
+      "name": "agent-pong-5m-seed3.pt",
+      "bytes": 27006150,
+      "sha256": "e5a2825ce2455328e6c37c434a15ed34dc4921bbe8cdfd536c50e0a6ba887632",
+      "matches_git_evidence": true
+    },
+    {
+      "name": "agent-29102.pt",
+      "bytes": 27346,
+      "sha256": "3ca8af80f325e03b9d688014cc95ae246cb1e317f5a67a7a94c61bef254666e0",
+      "matches_git_evidence": true
+    }
+  ],
+  "scope": "5M target seeds 1-3 and student 29102; not the canonical 2.5M weight set"
+}

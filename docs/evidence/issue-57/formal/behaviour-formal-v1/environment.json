@@ -1,0 +1,10 @@
+{
+  "device": "cpu",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-110-generic-x86_64-with-glibc2.35",
+  "python": "3.12.2",
+  "started_utc": "2026-12-06T09:39:40.399331+00:00",
+  "torch": "2.4.1+cpu",
+  "torch_threads": 1,
+  "workers": 24
+}

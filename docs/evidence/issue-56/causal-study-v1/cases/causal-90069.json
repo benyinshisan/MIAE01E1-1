@@ -1,0 +1,174 @@
+{
+  "family": "causal-90069",
+  "fork": null,
+  "frames": 20669,
+  "games": {
+    "student": {
+      "ambiguous": 0,
+      "case_id": "causal-90069",
+      "challenger_score": 21,
+      "challenger_side": "left",
+      "decisions": 2402,
+      "frames": 9655,
+      "ordinary_points": 36,
+      "ordinary_points_left": 21,
+      "ordinary_points_right": 15,
+      "prefix": [
+        [
+          5,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": 6.0,
+        "right": -7.0
+      },
+      "score": {
+        "left": 21,
+        "right": 15
+      },
+      "seed": 90069,
+      "serve_penalties": 1,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 1,
+      "split": "holdout",
+      "start_obs_sha256": "09eb75c63b23d1b9ea8f2fa5ae53f4591d4bb317db24699f2fcb85e6deadcfe2",
+      "status": "win",
+      "target_score": 15,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": true
+    },
+    "teacher": {
+      "ambiguous": 0,
+      "case_id": "causal-90069",
+      "challenger_score": 21,
+      "challenger_side": "left",
+      "decisions": 2742,
+      "frames": 11014,
+      "ordinary_points": 35,
+      "ordinary_points_left": 21,
+      "ordinary_points_right": 14,
+      "prefix": [
+        [
+          5,
+          0
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "raw_rewards": {
+        "left": 7.0,
+        "right": -8.0
+      },
+      "score": {
+        "left": 21,
+        "right": 14
+      },
+      "seed": 90069,
+      "serve_penalties": 1,
+      "serve_penalties_left": 0,
+      "serve_penalties_right": 1,
+      "split": "holdout",
+      "start_obs_sha256": "09eb75c63b23d1b9ea8f2fa5ae53f4591d4bb317db24699f2fcb85e6deadcfe2",
+      "status": "win",
+      "target_score": 14,
+      "target_side": "right",
+      "terminated": true,
+      "tie": false,
+      "timeout": false,
+      "truncated": false,
+      "won": true
+    }
+  },
+  "seconds": 10.412633173982613
+}

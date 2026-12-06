@@ -1,0 +1,112 @@
+{
+  "arm": "hc",
+  "auxiliary_rows": 640,
+  "cost_matched_frame_targets": {},
+  "decisions": 250000,
+  "episodes": 86,
+  "frame_checkpoints": {},
+  "frames": 1004018,
+  "history": [
+    {
+      "episode": 10,
+      "frames": 125173,
+      "last_score_right_left": [
+        10,
+        21
+      ],
+      "samples": 854,
+      "steps": 31177,
+      "updates": 472
+    },
+    {
+      "episode": 20,
+      "frames": 245398,
+      "last_score_right_left": [
+        12,
+        21
+      ],
+      "samples": 1069,
+      "steps": 61116,
+      "updates": 939
+    },
+    {
+      "episode": 30,
+      "frames": 355138,
+      "last_score_right_left": [
+        8,
+        21
+      ],
+      "samples": 1273,
+      "steps": 88434,
+      "updates": 1366
+    },
+    {
+      "episode": 40,
+      "frames": 478929,
+      "last_score_right_left": [
+        11,
+        21
+      ],
+      "samples": 1491,
+      "steps": 119265,
+      "updates": 1848
+    },
+    {
+      "episode": 50,
+      "frames": 597125,
+      "last_score_right_left": [
+        18,
+        21
+      ],
+      "samples": 1698,
+      "steps": 148697,
+      "updates": 2308
+    },
+    {
+      "episode": 60,
+      "frames": 708910,
+      "last_score_right_left": [
+        10,
+        21
+      ],
+      "samples": 1902,
+      "steps": 176526,
+      "updates": 2743
+    },
+    {
+      "episode": 70,
+      "frames": 823995,
+      "last_score_right_left": [
+        11,
+        21
+      ],
+      "samples": 2102,
+      "steps": 205181,
+      "updates": 3190
+    },
+    {
+      "episode": 80,
+      "frames": 938698,
+      "last_score_right_left": [
+        14,
+        21
+      ],
+      "samples": 2311,
+      "steps": 233741,
+      "updates": 3637
+    },
+    {
+      "frames": 1004018,
+      "samples": 2419,
+      "steps": 250000,
+      "updates": 3891
+    }
+  ],
+  "rejected_opening_seeds": [],
+  "run_seed": 1301,
+  "search_frames": 226268,
+  "seconds": 459.7555320520187,
+  "target_seed": 2,
+  "unresolved_options": 0,
+  "updates": 3891
+}

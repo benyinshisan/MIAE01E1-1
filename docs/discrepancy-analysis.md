@@ -48,8 +48,11 @@ score vectors and final checkpoint hashes. This rules out those tested version
 changes for that retrain, not the 3080 archive. A fixed-input check also found
 small Q-value differences between compute backends before learning. The evidence
 establishes backend sensitivity in the forward calculation. The cause of the
-archived score remains unresolved without the original checkpoint or the
-original environment. As a sensitivity check, substituting the 4070
+archived score remains unresolved. The original laptop checkpoint is preserved
+and was used in the December 6 single-player replay study; its historical
+backend flags were not fully recorded. The newer four-game TF32 comparison
+is documented in [the course report](course-report.md#4-reproducibility-and-numerical-sensitivity).
+As a sensitivity check, substituting the 4070
 rerun for the archived seed 1 changes the mean from −6.722 to −14.500, leaving
 the above-human verdict unchanged. This alternative aggregation describes the
 available 4070 records. [Cross-GPU investigation #38](https://github.com/benyinshisan/MIAE01E1-1/issues/38)

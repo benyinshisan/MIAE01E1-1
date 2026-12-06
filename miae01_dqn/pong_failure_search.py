@@ -49,8 +49,8 @@ import argparse
 from collections import Counter, defaultdict
 from contextlib import contextmanager
 import copy
-from dataclasses import dataclass, field
 import errno
+from dataclasses import dataclass, field
 import hashlib
 import inspect
 import json
@@ -500,55 +500,45 @@ def _manifest_lock(path: Path):
     writers append concurrently.  Two layers keep that safe:
 
     * a process-local ``threading.Lock`` per manifest path, so threads of one
-      process never contend on the OS lock (Windows ``msvcrt.locking`` reports
-      ``EDEADLK`` when the same process owns the byte range from another thread);
-    * a sidecar file lock for other processes: non-blocking on Windows with a
-      bounded retry, so a stuck peer surfaces as ``TimeoutError`` rather than a
-      spurious deadlock error.
+      process never contend on the OS lock;
+    * a sidecar file lock for other processes. On Windows, retry contention
+      for up to 30 seconds before propagating the OS error.
     """
 
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_name(path.name + ".lock")
-    with _inprocess_lock(str(lock_path.resolve())):
-        with lock_path.open("a+b") as handle:
-            os_locked = False
-            try:
-                if os.name == "nt":  # pragma: no cover - exercised on Windows only
-                    import msvcrt
+    with _inprocess_lock(str(lock_path.resolve())), lock_path.open("a+b") as handle:
+        acquired = False
+        try:
+            if os.name == "nt":  # pragma: no cover - exercised on Windows only
+                import msvcrt
 
-                    handle.seek(0)
-                    for attempt in range(60):  # ~3 s at 50 ms + linear backoff
-                        try:
-                            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-                            os_locked = True
-                            break
-                        except OSError as exc:
-                            # 13/EACCES: held by another process; 36: EDEADLK
-                            if exc.errno not in (errno.EACCES, errno.EDEADLK, 13, 36):
-                                raise
-                            time.sleep(0.05 * (attempt + 1))
-                    else:
-                        raise TimeoutError(f"manifest lock busy: {lock_path}")
-                else:
-                    import fcntl
-
-                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-                    os_locked = True
-                yield
-            finally:
-                if os_locked:
+                handle.seek(0)
+                deadline = time.monotonic() + 30.0
+                while True:
                     try:
-                        if os.name == "nt":  # pragma: no cover
-                            import msvcrt
+                        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                        break
+                    except OSError as exc:
+                        if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK) or time.monotonic() >= deadline:
+                            raise
+                        time.sleep(0.02)
+            else:
+                import fcntl
 
-                            handle.seek(0)
-                            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-                        else:
-                            import fcntl
-
-                            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
-                    except OSError:
-                        pass
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            acquired = True
+            yield
+        finally:
+            if acquired:
+                try:
+                    if os.name == "nt":  # pragma: no cover
+                        handle.seek(0)
+                        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                    else:
+                        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+                except OSError:
+                    pass
 
 
 def write_manifest(path: str | Path, manifest: Mapping[str, Any]) -> dict[str, Any]:
