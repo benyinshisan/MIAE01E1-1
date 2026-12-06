@@ -1,0 +1,5 @@
+A.L.E: Arcade Learning Environment (version 0.10.1+unknown)
+[Powered by Stella]
+step=5000 SPS=147.0 RSS=0.48 GiB
+evaluation frame=20000 mean=-21.000
+{"status": "complete", "train": {"agent_steps": 5000, "frames": 20000, "updates": 1187, "episodes": 5, "wall_clock_s": 32.256412483984604, "final_return_mean": -20.2}, "evaluation": {"at_frame": 20000, "scores": [-21.0, -21.0, -21.0], "mean": -21.0, "std": 0.0, "random_score": -20.7, "human_score": 9.3, "normalized": -1.0000000000000024}, "wall_clock_s": 35.498328144080006, "rss_bytes": 539172864, "run_dir": "/home/cbw/DQN/course-delivery-20261206/evidence/runs/clean-cpu", "evaluations": [{"at_frame": 20000, "scores": [-21.0, -21.0, -21.0], "mean": -21.0, "std": 0.0, "random_score": -20.7, "human_score": 9.3, "normalized": -1.0000000000000024}], "resumed_from_step": 0, "checkpoint_step": -1}

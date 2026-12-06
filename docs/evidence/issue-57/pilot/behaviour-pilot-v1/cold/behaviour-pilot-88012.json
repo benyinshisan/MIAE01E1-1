@@ -1,0 +1,229 @@
+{
+  "family": "behaviour-pilot-88012",
+  "fork_fingerprint": "1f87ad8b121e2075df5a00d777a377505c2dd51567b86e318888045b8b73ca65",
+  "fork_frame": 628,
+  "frames": 2016,
+  "rows": [
+    {
+      "base": {
+        "end_obs_sha256": "4eeb08965bc4487b365451649024d95d971b5531f9f0dc887355e1d43fbeb87e",
+        "frames": 188,
+        "next_point": "right",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          2,
+          0
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "context": [
+        0.1607142835855484,
+        0.841269850730896,
+        0.9487734436988831,
+        0.9841269850730896,
+        1.0,
+        0.02976190485060215,
+        0.0
+      ],
+      "degraded": false,
+      "eligible": true,
+      "family": "behaviour-pilot-88012",
+      "improved": false,
+      "intervention": {
+        "end_obs_sha256": "4eeb08965bc4487b365451649024d95d971b5531f9f0dc887355e1d43fbeb87e",
+        "frames": 188,
+        "next_point": "right",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          2,
+          0
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "macro": {
+        "direction": 3,
+        "duration": 4,
+        "kind": "alternating",
+        "period": 1
+      },
+      "method": "cold",
+      "paired_effect": 0,
+      "selection": null
+    },
+    {
+      "base": {
+        "end_obs_sha256": "4eeb08965bc4487b365451649024d95d971b5531f9f0dc887355e1d43fbeb87e",
+        "frames": 188,
+        "next_point": "right",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          2,
+          0
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "context": [
+        0.1607142835855484,
+        0.841269850730896,
+        0.9487734436988831,
+        0.9841269850730896,
+        1.0,
+        0.02976190485060215,
+        0.0
+      ],
+      "degraded": false,
+      "eligible": true,
+      "family": "behaviour-pilot-88012",
+      "improved": true,
+      "intervention": {
+        "end_obs_sha256": "0e9084bb53b74b58235bb5747123c6c17c3da2ade787fb6c345bb4aad717162e",
+        "frames": 132,
+        "next_point": "left",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          1,
+          1
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "macro": {
+        "direction": 3,
+        "duration": 16,
+        "kind": "blocked",
+        "period": 1
+      },
+      "method": "cold",
+      "paired_effect": 1,
+      "selection": null
+    },
+    {
+      "base": {
+        "end_obs_sha256": "4eeb08965bc4487b365451649024d95d971b5531f9f0dc887355e1d43fbeb87e",
+        "frames": 188,
+        "next_point": "right",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          2,
+          0
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "context": [
+        0.1607142835855484,
+        0.841269850730896,
+        0.9487734436988831,
+        0.9841269850730896,
+        1.0,
+        0.02976190485060215,
+        0.0
+      ],
+      "degraded": false,
+      "eligible": true,
+      "family": "behaviour-pilot-88012",
+      "improved": true,
+      "intervention": {
+        "end_obs_sha256": "29d021218e8681ed911dc188344a068c632b1c30cf0bb205dbc51e6a1d821a25",
+        "frames": 132,
+        "next_point": "left",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          1,
+          1
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "macro": {
+        "direction": 2,
+        "duration": 8,
+        "kind": "hold",
+        "period": 1
+      },
+      "method": "cold",
+      "paired_effect": 1,
+      "selection": null
+    },
+    {
+      "base": {
+        "end_obs_sha256": "4eeb08965bc4487b365451649024d95d971b5531f9f0dc887355e1d43fbeb87e",
+        "frames": 188,
+        "next_point": "right",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          2,
+          0
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "context": [
+        0.1607142835855484,
+        0.841269850730896,
+        0.9487734436988831,
+        0.9841269850730896,
+        1.0,
+        0.02976190485060215,
+        0.0
+      ],
+      "degraded": false,
+      "eligible": true,
+      "family": "behaviour-pilot-88012",
+      "improved": false,
+      "intervention": {
+        "end_obs_sha256": "f807c6fca9845b7b11f742a3e38147571f4589dc623c645ea71b898b571f7b08",
+        "frames": 184,
+        "next_point": "right",
+        "penalties_right_left": [
+          0,
+          0
+        ],
+        "score": [
+          2,
+          0
+        ],
+        "status": "normal_point",
+        "trace": []
+      },
+      "macro": {
+        "direction": 3,
+        "duration": 4,
+        "kind": "blocked",
+        "period": 1
+      },
+      "method": "cold",
+      "paired_effect": 0,
+      "selection": null
+    }
+  ],
+  "seconds": 1.0773682090220973,
+  "seek_decisions": 145,
+  "snapshot_sha256": "e7f139e75186c244ee00313f534003b574c9cfb3d71f05b2c42938860dca8421",
+  "start_obs_sha256": "c8edcff1c31d907c14db767da30a4563a6fc46de6f29c311a8742efcc100728e",
+  "status": "complete"
+}

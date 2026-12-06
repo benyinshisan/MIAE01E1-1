@@ -1,4 +1,6 @@
 -r requirements.txt
-pettingzoo==1.28.0
-multi-agent-ale-py==0.1.12
-pygame-ce==2.5.7
+# Multi-Agent ALE has no Windows wheel for this release. The core single-player
+# DQN remains supported on Windows; run real dual-player checks under Linux/WSL.
+pettingzoo==1.28.0; sys_platform != "win32"
+multi-agent-ale-py==0.1.12; sys_platform != "win32"
+pygame-ce==2.5.7; sys_platform != "win32"

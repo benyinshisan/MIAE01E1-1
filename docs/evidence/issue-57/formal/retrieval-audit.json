@@ -1,0 +1,9 @@
+{
+  "author": "陈博文 2260031814",
+  "date": "2026-12-06",
+  "public_archive_sha256": "f327cb02a999dfa8ac07940d5c428a9312d12a04c1f67503281d26eed63cf314",
+  "model_archive_sha256": "6ff49c31bfa7c10e0123452e33cc405a976c269baad3c98b769ccd75d5154c2a",
+  "verified_selector_files": 45,
+  "model_archive_bytes": 2149915,
+  "all_models_match_preevaluation_freeze": true
+}

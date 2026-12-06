@@ -1,0 +1,134 @@
+{
+  "arm": "hc",
+  "auxiliary_rows": 640,
+  "cost_matched_frame_targets": {},
+  "decisions": 250000,
+  "episodes": 100,
+  "frame_checkpoints": {},
+  "frames": 1004677,
+  "history": [
+    {
+      "episode": 10,
+      "frames": 109752,
+      "last_score_right_left": [
+        6,
+        21
+      ],
+      "samples": 862,
+      "steps": 27321,
+      "updates": 411
+    },
+    {
+      "episode": 20,
+      "frames": 214852,
+      "last_score_right_left": [
+        4,
+        21
+      ],
+      "samples": 1073,
+      "steps": 53480,
+      "updates": 820
+    },
+    {
+      "episode": 30,
+      "frames": 315299,
+      "last_score_right_left": [
+        4,
+        21
+      ],
+      "samples": 1267,
+      "steps": 78476,
+      "updates": 1211
+    },
+    {
+      "episode": 40,
+      "frames": 423032,
+      "last_score_right_left": [
+        10,
+        21
+      ],
+      "samples": 1484,
+      "steps": 105293,
+      "updates": 1630
+    },
+    {
+      "episode": 50,
+      "frames": 521197,
+      "last_score_right_left": [
+        13,
+        21
+      ],
+      "samples": 1676,
+      "steps": 129718,
+      "updates": 2011
+    },
+    {
+      "episode": 60,
+      "frames": 618387,
+      "last_score_right_left": [
+        11,
+        21
+      ],
+      "samples": 1865,
+      "steps": 153899,
+      "updates": 2389
+    },
+    {
+      "episode": 70,
+      "frames": 716261,
+      "last_score_right_left": [
+        19,
+        21
+      ],
+      "samples": 2055,
+      "steps": 178249,
+      "updates": 2770
+    },
+    {
+      "episode": 80,
+      "frames": 817607,
+      "last_score_right_left": [
+        13,
+        21
+      ],
+      "samples": 2260,
+      "steps": 203468,
+      "updates": 3164
+    },
+    {
+      "episode": 90,
+      "frames": 919656,
+      "last_score_right_left": [
+        14,
+        21
+      ],
+      "samples": 2466,
+      "steps": 228862,
+      "updates": 3560
+    },
+    {
+      "frames": 1004677,
+      "samples": 2632,
+      "steps": 250000,
+      "updates": 3891
+    },
+    {
+      "episode": 100,
+      "frames": 1004677,
+      "last_score_right_left": [
+        0,
+        2
+      ],
+      "samples": 2632,
+      "steps": 250000,
+      "updates": 3891
+    }
+  ],
+  "rejected_opening_seeds": [],
+  "run_seed": 1302,
+  "search_frames": 210268,
+  "seconds": 433.1910429840209,
+  "target_seed": 1,
+  "unresolved_options": 0,
+  "updates": 3891
+}

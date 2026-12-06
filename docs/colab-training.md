@@ -108,7 +108,27 @@ determine how many 5M-decision runs fit.
 Keep the local short-run evidence and the hosted Colab measurements identified by
 their actual execution environments.
 
-## Verification status (2026-12-03)
+## Verification status (updated 2026-12-06)
+
+### Hosted L4 result: Drive resume across two VMs
+
+The 20,000-decision smoke passed on two distinct NVIDIA L4 VMs using
+`google-colab-cli` 0.8.1. Both T4 allocation attempts returned
+`FAILED_PRECONDITION` (quota or capacity). After a forced stop at the first
+checkpoint (step 2,000), the second L4 restored the run from Drive and finished
+the remaining 18,000 decisions. Non-SPS metrics, evaluations and `agent.pt`
+all matched the uninterrupted control. The preserved operator export records the hosted cross-session outcome for Issue #40.
+The archive hashes and summary consistency were independently checked on December 6;
+the VM-side stdout, resume history and per-run comparison files were deleted with
+the runtimes. The three comparison booleans therefore cannot be recalculated from
+this handoff. [Handoff audit](evidence/issue-40/handoff-audit.json). [Run record and measurement details](evidence/issue-40/README.md)
+
+The checkpoint was 578,343,381 bytes. `cp` took 0.035 s to write the
+13,126,435-byte archive into the DriveFS cache. Network persistence time was
+unmeasured. The first VM read the whole archive back and verified its SHA-256.
+The new VM then cold-read it in 0.805 s and independently matched the source
+digest before extraction. T4 resume throughput, T4 CCU consumption and the
+checkpoint size for a 200,000-entry replay ring remain unmeasured.
 
 ### Hosted artifact: one completed single-session T4 run
 
@@ -145,14 +165,12 @@ and device name; GPU driver, CUDA/cuDNN and the ROM hash come from
 `colab_fingerprint.json`. This is one uninterrupted 2.5M-decision session, not
 the 5M-decision budget experiment.
 
-### What is not evidenced
+### Scope of the December 1 T4 artifact and local rehearsals
 
 The artifact has no `checkpoint.pt` and no `resume.json`; its config sets
 `run.save_checkpoints: true` but has no `checkpoint_every_steps`. The notebook
-mounts no Drive and has no resume cell: it downloads a ZIP at the end. Therefore
-the Issue #40 Drive cross-session resume path is **not verified on hosted
-Colab**. No hosted checkpoint size, Drive upload/download time, compute-unit
-(CCU) consumption or session-limit observation exists. The Colab connector
+downloads a ZIP at the end. The T4 artifact supplies no Drive resume,
+compute-unit (CCU) or session-limit measurement. The Colab connector
 returned `Unauthorized` on 2026-12-03 and again on 2026-12-05. The last check
 could verify the local archive and rehearse the commands on CPU.
 
@@ -171,6 +189,16 @@ validates the script logic and checkpoint/restore path only; it does not
 measure Drive latency, T4 throughput or CCU.
 
 ### Bounded handoff: exact resume across sessions
+
+For the browser workflow, open [Colab](https://colab.research.google.com/),
+choose **File → Upload notebook**, and select the local
+[colab_resume_smoke.ipynb](../notebooks/colab_resume_smoke.ipynb).
+Choose **Runtime → Change runtime type → T4 GPU**, enter a fresh trial ID,
+then run **Setup → A** individually and approve Drive access. Once A confirms
+the upload has flushed, choose **Runtime → Disconnect and delete runtime**.
+Reconnect to a fresh T4, run **Setup** with the same trial ID and Drive account,
+then run **B → C**. If Resources shows compute units, enter the balances from
+before Setup A and after B in C. Return `MyDrive/miae01-checkpoints/<trial>/results.json`.
 
 Run this after the setup section above in each GPU runtime. The smoke uses a
 20,000-entry replay ring (about 0.6 GB per checkpoint including the agent and
@@ -270,8 +298,8 @@ A difference means the run is not bit-exact under the conditions in
 rather than claiming continuity.
 
 Record for Issue #40/#42: GPU name/VRAM/driver, torch/CUDA/cuDNN, replay capacity,
-checkpoint step and file size, checkpoint write seconds, Drive upload and
-download seconds, resumed-from step, and whether the comparison script passes.
+checkpoint step and file size, checkpoint write seconds if instrumented, DriveFS
+cache write and fresh-VM read seconds, resumed-from step, and comparison outcome.
 Read CCU before and after the run from the Colab Resources pane; it has no
 scriptable API here. To measure the production transfer size, repeat once with
 `--replay-capacity 200000 --total-agent-steps 250000
@@ -279,3 +307,13 @@ scriptable API here. To measure the production transfer size, repeat once with
 decisions (~20 minutes plus save time) without running the full 5M budget, and
 records the same fields. Do not treat the 20k smoke as evidence for the 5.6 GB
 transfer cost.
+
+
+### Evidence preservation added on December 6
+
+陈博文 2260031814 reviewed and integrated the supplied L4 archive. Its original
+notebook, summary and patches are preserved unchanged under
+`docs/evidence/issue-40/handoff-20261206/`. The maintained notebook now exports
+the resume history, per-run metrics, evaluations and configurations alongside
+the comparison result in a small ZIP. It omits model and full checkpoint files.
+This addition is for future trials; it does not recreate the deleted VM files.

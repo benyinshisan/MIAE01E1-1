@@ -1,0 +1,139 @@
+{
+  "families": 100,
+  "family_bootstrap_95": [
+    -0.055994595036012694,
+    0.012016839092491498
+  ],
+  "frame_cap": 6000000,
+  "game_primary_pairs": 100,
+  "mechanisms": {
+    "alternating_down": {
+      "family_bootstrap_95": [
+        -0.0625,
+        0.15625
+      ],
+      "mean_paired_effect": 0.046875,
+      "negative": 5,
+      "pairs": 64,
+      "positive": 8,
+      "resolved": 64,
+      "unchanged": 51,
+      "visual_response_before_ball_path": 61
+    },
+    "alternating_up": {
+      "family_bootstrap_95": [
+        -0.171875,
+        0.015625
+      ],
+      "mean_paired_effect": -0.078125,
+      "negative": 8,
+      "pairs": 64,
+      "positive": 3,
+      "resolved": 64,
+      "unchanged": 53,
+      "visual_response_before_ball_path": 64
+    },
+    "alternating_vs_blocked_down": {
+      "family_bootstrap_95": [
+        -0.03125,
+        0.15625
+      ],
+      "mean_paired_effect": 0.0625,
+      "negative": 3,
+      "pairs": 64,
+      "positive": 7,
+      "resolved": 64,
+      "unchanged": 54,
+      "visual_response_before_ball_path": 64
+    },
+    "alternating_vs_blocked_up": {
+      "family_bootstrap_95": [
+        -0.234375,
+        0.015625
+      ],
+      "mean_paired_effect": -0.109375,
+      "negative": 12,
+      "pairs": 64,
+      "positive": 5,
+      "resolved": 64,
+      "unchanged": 47,
+      "visual_response_before_ball_path": 64
+    },
+    "blocked_down": {
+      "family_bootstrap_95": [
+        -0.125,
+        0.109375
+      ],
+      "mean_paired_effect": -0.015625,
+      "negative": 8,
+      "pairs": 64,
+      "positive": 7,
+      "resolved": 64,
+      "unchanged": 49,
+      "visual_response_before_ball_path": 63
+    },
+    "blocked_up": {
+      "family_bootstrap_95": [
+        -0.078125,
+        0.140625
+      ],
+      "mean_paired_effect": 0.03125,
+      "negative": 5,
+      "pairs": 64,
+      "positive": 7,
+      "resolved": 64,
+      "unchanged": 52,
+      "visual_response_before_ball_path": 64
+    },
+    "down": {
+      "family_bootstrap_95": [
+        -0.140625,
+        0.078125
+      ],
+      "mean_paired_effect": -0.03125,
+      "negative": 7,
+      "pairs": 64,
+      "positive": 5,
+      "resolved": 64,
+      "unchanged": 52,
+      "visual_response_before_ball_path": 62
+    },
+    "hold": {
+      "family_bootstrap_95": [
+        -0.078125,
+        0.09375
+      ],
+      "mean_paired_effect": 0.0,
+      "negative": 4,
+      "pairs": 64,
+      "positive": 4,
+      "resolved": 64,
+      "unchanged": 56,
+      "visual_response_before_ball_path": 61
+    },
+    "up": {
+      "family_bootstrap_95": [
+        0.015625,
+        0.265625
+      ],
+      "mean_paired_effect": 0.140625,
+      "negative": 5,
+      "pairs": 64,
+      "positive": 14,
+      "resolved": 64,
+      "unchanged": 45,
+      "visual_response_before_ball_path": 63
+    }
+  },
+  "right_share_student_minus_teacher": -0.02231146288437182,
+  "timeouts": {
+    "student": 0,
+    "teacher": 0
+  },
+  "total_frames": 2180769,
+  "wins": {
+    "student": 88,
+    "teacher": 86
+  },
+  "zero_point_pairs_excluded": 0
+}

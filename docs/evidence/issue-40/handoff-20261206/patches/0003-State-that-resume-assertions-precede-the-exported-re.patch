@@ -1,0 +1,22 @@
+From 3ec9cac6fffc9a2057d2589d7fbdfee070bce2a8 Mon Sep 17 00:00:00 2001
+From: Codex <codex@localhost>
+Date: Sun, 6 Dec 2026 02:16:01 +0800
+Subject: [PATCH 3/3] State that resume assertions precede the exported report
+
+---
+ docs/evidence/issue-40/README.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/evidence/issue-40/README.md b/docs/evidence/issue-40/README.md
+index aaad10f..d3738af 100644
+--- a/docs/evidence/issue-40/README.md
++++ b/docs/evidence/issue-40/README.md
+@@ -8,4 +8,4 @@ Trial `resume-drive-smoke-l4-02` passed the hosted cross-session resume check at
+ | Transfer | The checkpoint occupied 578,343,381 bytes. The compressed archive occupied 13,126,435 bytes. The `upload_s` field measures 0.035 s for `cp` into the DriveFS cache. The operator verified a full readback on A. VM B cold-read all 13,126,435 bytes in 0.805 s and verified the source SHA-256. |
+ | Resume and compare | B ran the remaining 18,000 decisions in 125.2 s. Its independent 20,000-decision control took 121.3 s. All three checks passed (non-SPS metrics, evaluations, final `agent.pt`). End-to-end wall time was 1,215.6 s including setup, VM allocations and Drive authorization. |
+ 
+-The export retains the source and downloaded archive digests and the three comparison booleans. It omits `resumed_from_step`, the individual model hashes and the underlying comparison files. `first_checkpoint_s` includes the run up to the first checkpoint. Isolated checkpoint write time, network persistence latency and CCU usage were unmeasured. Both T4 requests returned `FAILED_PRECONDITION` (quota or capacity), leaving T4 resume throughput and CCU cost open. The 200,000-entry replay checkpoint size also remains unmeasured.
++The export retains the source and downloaded archive digests and the three comparison booleans. It omits `resumed_from_step`, the individual model hashes and the underlying comparison files. Those values were checked before the report was written: the driver raised instead of exporting when the resumed run's `resumed_from_step` was not 2,000, when `resume.json` did not record `from_step: 2,000`, when the control run reported a non-zero `resumed_from_step`, or when either run ended short of 20,000 decisions. `first_checkpoint_s` includes the run up to the first checkpoint. Isolated checkpoint write time, network persistence latency and CCU usage were unmeasured. Both T4 requests returned `FAILED_PRECONDITION` (quota or capacity), leaving T4 resume throughput and CCU cost open. The 200,000-entry replay checkpoint size also remains unmeasured.
+-- 
+2.56.1.windows.1
+

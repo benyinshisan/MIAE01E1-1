@@ -49,6 +49,7 @@ import argparse
 from collections import Counter, defaultdict
 from contextlib import contextmanager
 import copy
+import errno
 from dataclasses import dataclass, field
 import hashlib
 import inspect
@@ -57,6 +58,7 @@ import math
 import os
 from pathlib import Path
 import tempfile
+import time
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 import numpy as np
@@ -487,25 +489,37 @@ def _manifest_lock(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_name(path.name + ".lock")
     with lock_path.open("a+b") as handle:
+        acquired = False
         try:
             if os.name == "nt":  # pragma: no cover - exercised on Windows only
                 import msvcrt
 
                 handle.seek(0)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+                # Polling releases the GIL between attempts, allowing another
+                # writer thread to finish and release its Windows byte lock.
+                deadline = time.monotonic() + 30.0
+                while True:
+                    try:
+                        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                        break
+                    except OSError as exc:
+                        if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK) or time.monotonic() >= deadline:
+                            raise
+                        time.sleep(0.02)
             else:
                 import fcntl
 
                 fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            acquired = True
             yield
         finally:
             try:
-                if os.name == "nt":  # pragma: no cover
+                if acquired and os.name == "nt":  # pragma: no cover
                     import msvcrt
 
                     handle.seek(0)
                     msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-                else:
+                elif acquired:
                     import fcntl
 
                     fcntl.flock(handle.fileno(), fcntl.LOCK_UN)

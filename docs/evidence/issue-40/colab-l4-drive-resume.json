@@ -1,0 +1,45 @@
+{
+  "trial": "resume-drive-smoke-l4-02",
+  "boot_a": "bb090ca1-3270-494b-826c-92e51bd817d4",
+  "hardware_a": {
+    "gpu": "NVIDIA L4, 580.82.07, 23034 MiB",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92801,
+    "python": "3.13.16",
+    "device": "NVIDIA L4"
+  },
+  "source_commit": "eddf90e2cb18849e4fe682c3b3cba7009b1ecd8d",
+  "started_unix": 1796493193.3569155,
+  "checkpoint_step": 2000,
+  "checkpoint_bytes": 578343381,
+  "tar_bytes": 13126435,
+  "upload_s": 0.035,
+  "archive_sha256": "3c4efa020f999d490988a1d7bc50c9b635716789027e86225be69a63ed944515",
+  "first_checkpoint_s": 21.54,
+  "boot_b": "bf34733f-e129-406c-b948-91daf730f545",
+  "hardware_b": {
+    "gpu": "NVIDIA L4, 580.82.07, 23034 MiB",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cudnn": 92801,
+    "python": "3.13.16",
+    "device": "NVIDIA L4"
+  },
+  "download_s": 0.805,
+  "download_bytes": 13126435,
+  "archive_sha256_download": "3c4efa020f999d490988a1d7bc50c9b635716789027e86225be69a63ed944515",
+  "checks": {
+    "metrics": true,
+    "evaluations": true,
+    "agent_pt": true
+  },
+  "passed": true,
+  "resume_s": 125.2,
+  "control_s": 121.3,
+  "total_wall_s": 1215.6,
+  "notes": [
+    "Transfer timing measures cp on the mounted Drive, VM to VM.",
+    "resume_s is the resumed 20000-step run; control_s is an uninterrupted 20000-step run."
+  ]
+}

@@ -1,0 +1,5 @@
+# Core, test and dual-player versions used by the 2026-12-06 Linux verification.
+# Install torch==2.4.1 from the CPU or CUDA wheel index first; see README.
+-r requirements-test.txt
+numpy==2.5.5
+torch==2.4.1
