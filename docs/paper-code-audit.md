@@ -53,4 +53,6 @@ to its numerical specification and executable check.
 The [three-seed result](evidence/issue-28/summary.md) uses the project's
 2.5M-decision schedule. The [training-budget extension](training-budget-comparison.md)
 compares 2.5M and 5M decisions with the same schedule within each trajectory.
-The 50k/100k capacity comparison remains open in [#27](https://github.com/benyinshisan/MIAE01E1-1/issues/27).
+The [50k/100k capacity comparison](evidence/issue-28/summary.md) is now archived for
+the same three seeds and schedule; its per-seed paired differences are recorded
+in [#27](https://github.com/benyinshisan/MIAE01E1-1/issues/27).

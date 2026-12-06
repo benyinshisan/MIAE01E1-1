@@ -1,0 +1,51 @@
+{
+  "source_commit_at_launch": "eddf90e2cb18849e4fe682c3b3cba7009b1ecd8d",
+  "reference_run": "runs/seed3_cap200k_complete",
+  "configuration_differences_from_reference": [
+    "algo.replay_capacity",
+    "run.checkpoint_every_steps",
+    "run.run_name"
+  ],
+  "command": ".venv/bin/python -m miae01_dqn.runner --seed 3 --device cuda --replay-capacity 100000 --total-agent-steps 2500000 --save-checkpoints --checkpoint-every-steps 500000 --run-name seed3_cap100k_complete --log-dir runs",
+  "environment": {
+    "python": "3.12.16",
+    "torch": "2.4.1+cu121",
+    "numpy": "2.5.5",
+    "gymnasium": "1.0.0",
+    "ale": "0.10.1",
+    "opencv": "5.0.0",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "cuda": "12.1",
+    "cudnn": "90100",
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+    "available_memory_bytes": 18194862080
+  },
+  "runtime_environment_file": "environment.json",
+  "checks_passed": true,
+  "seed": 3,
+  "capacity": 100000,
+  "agent_steps": 2500000,
+  "nominal_frames": 10000000,
+  "updates": 621875,
+  "evaluation_rounds": 10,
+  "games_per_evaluation": 30,
+  "evaluation_epsilon": 0.05,
+  "metrics_file": "metrics.jsonl",
+  "metric_records": 11677,
+  "per_game_scores_file": "evaluations.json",
+  "result_file": "result.json",
+  "final_evaluation": {
+    "at_frame": 10000000,
+    "mean": -8.133333333333333,
+    "population_std": 4.730985333122712,
+    "human_normalized_percent": 41.88888888888889
+  },
+  "wall_clock_s": 3840.3143120120003,
+  "observed_peak_rss_bytes": 3903840256,
+  "rss_sampling": "TensorBoard rss_bytes every 1000 decision steps, 2500 samples",
+  "checkpoint_sha256": "0f003bcab0b696881a16a700b76ce2e637e198a2db52b87bfd0dab8a7f61b0b5",
+  "checkpoint_size_bytes": 27006150,
+  "checkpoint_in_git": false,
+  "checkpoint_retrieval": "Copy runs/seed3_cap100k_complete/agent.pt from the training checkout and verify its SHA-256 against this record."
+}
