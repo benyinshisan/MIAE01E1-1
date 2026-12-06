@@ -2256,10 +2256,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         seed=args.seed,
     )
     actual_sha = getattr(policy, "sha256", None) or sha256_file(args.policy)
+    target_sha = args.target_sha or actual_sha
+    policy_sha = args.expected_sha or actual_sha
     protocol = {
         "schema_version": SCHEMA_VERSION,
-        "target_sha256": args.target_sha or actual_sha,
-        "policy_sha256": args.expected_sha or actual_sha,
+        "target_sha256": target_sha,
+        "policy_sha256": policy_sha,
         "epsilon": float(args.epsilon),
         "epsilon_source": "cli",
         "seed": int(args.seed),
@@ -2283,7 +2285,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         protocol["families"] = _family_snapshot(families)
         manifest, report = collect_manifest(
             arena_class,
-            args.target_sha,
+            target_sha,
             policy,
             opponent=shared_tracker,
             families=families,
