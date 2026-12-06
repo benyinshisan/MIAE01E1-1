@@ -264,7 +264,12 @@ TensorBoard events.
 The 200k reference is -6.722 +/- 13.165 across the three seed means. The
 per-seed differences are not a monotonic capacity effect: seed 1 prefers the
 200k buffer, while seeds 2 and 3 score higher at both smaller capacities. The
-archived [summary](evidence/issue-28/summary.md) now contains both
+combined learning curves are archived as
+[capacity_ablation_learning_curve.png](evidence/issue-28/capacity_ablation_learning_curve.png)
+with the underlying
+[capacity_ablation_learning_curve.csv](evidence/issue-28/capacity_ablation_learning_curve.csv);
+each run also has its own `curves.png` and `evaluations.json`. The archived
+[summary](evidence/issue-28/summary.md) now contains both
 `capacity_ablation` rows and `warnings` is empty. Regenerate it with the same
 default command:
 
