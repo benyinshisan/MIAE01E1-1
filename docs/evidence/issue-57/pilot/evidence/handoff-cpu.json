@@ -1,0 +1,392 @@
+{
+  "all_replays_match": true,
+  "author": "\u9648\u535a\u6587 2260031814",
+  "date": "2026-12-06",
+  "device": "cpu",
+  "models": [
+    {
+      "finite_parameters": true,
+      "name": "agent-pong-5m-seed1.pt",
+      "output": [
+        0.191825270652771,
+        0.20051756501197815,
+        0.228807270526886,
+        0.20282615721225739,
+        0.21255749464035034,
+        0.20467935502529144
+      ],
+      "parameters": 1687206,
+      "sha256": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2"
+    },
+    {
+      "finite_parameters": true,
+      "name": "agent-pong-5m-seed2.pt",
+      "output": [
+        0.18547138571739197,
+        0.18675152957439423,
+        0.15940381586551666,
+        0.18548595905303955,
+        0.17919853329658508,
+        0.18234285712242126
+      ],
+      "parameters": 1687206,
+      "sha256": "b0f661acce47cb89d1a77097d4de2d81f7878df209bf5f7f043475789dbeeae1"
+    },
+    {
+      "finite_parameters": true,
+      "name": "agent-pong-5m-seed3.pt",
+      "output": [
+        0.10645583271980286,
+        0.1100882887840271,
+        0.10151621699333191,
+        0.1117868423461914,
+        0.12788917124271393,
+        0.08814520388841629
+      ],
+      "parameters": 1687206,
+      "sha256": "e5a2825ce2455328e6c37c434a15ed34dc4921bbe8cdfd536c50e0a6ba887632"
+    },
+    {
+      "finite_parameters": true,
+      "name": "agent-29102.pt",
+      "output": [
+        -21.521692276000977,
+        18.078662872314453,
+        4.211417198181152,
+        -29.834489822387695,
+        -25.39875602722168,
+        -26.313190460205078
+      ],
+      "parameters": 6150,
+      "sha256": "3ca8af80f325e03b9d688014cc95ae246cb1e317f5a67a7a94c61bef254666e0"
+    }
+  ],
+  "numpy": "2.5.5",
+  "opening_sha256": "6cdcb876cef7d043b17999dc49f98e17a6305c1ac10c0423fcac5c98fff33a8e",
+  "platform": "Linux-6.8.0-110-generic-x86_64-with-glibc2.35",
+  "python": "3.12.2",
+  "replays": [
+    {
+      "differences": {},
+      "matched": true,
+      "position": 0,
+      "record": {
+        "ambiguous": 0,
+        "case_id": "formal-70300",
+        "challenger_score": 21,
+        "challenger_side": "left",
+        "decisions": 3164,
+        "frames": 12701,
+        "ordinary_points": 40,
+        "prefix": [
+          [
+            4,
+            3
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "score": {
+          "left": 21,
+          "right": 19
+        },
+        "seed": 70300,
+        "serve_penalties": 4,
+        "split": "holdout",
+        "start_obs_sha256": "edfabc9390037ee8b961d4c3677071604d1840e90be5701b54ea3810ae90351f",
+        "status": "win",
+        "target_score": 19,
+        "target_side": "right",
+        "terminated": true,
+        "tie": false,
+        "timeout": false,
+        "truncated": false,
+        "won": true
+      }
+    },
+    {
+      "differences": {},
+      "matched": true,
+      "position": 4,
+      "record": {
+        "ambiguous": 0,
+        "case_id": "formal-70304",
+        "challenger_score": 21,
+        "challenger_side": "left",
+        "decisions": 1215,
+        "frames": 4907,
+        "ordinary_points": 23,
+        "prefix": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "score": {
+          "left": 21,
+          "right": 2
+        },
+        "seed": 70304,
+        "serve_penalties": 0,
+        "split": "holdout",
+        "start_obs_sha256": "2fb3e45dcef1e78f0096b13e740ccfe37e045d5750a6986e47798f10cf7affa1",
+        "status": "win",
+        "target_score": 2,
+        "target_side": "right",
+        "terminated": true,
+        "tie": false,
+        "timeout": false,
+        "truncated": false,
+        "won": true
+      }
+    },
+    {
+      "differences": {},
+      "matched": true,
+      "position": 49,
+      "record": {
+        "ambiguous": 0,
+        "case_id": "formal-70349",
+        "challenger_score": 17,
+        "challenger_side": "left",
+        "decisions": 2670,
+        "frames": 10726,
+        "ordinary_points": 38,
+        "prefix": [
+          [
+            5,
+            5
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "score": {
+          "left": 17,
+          "right": 21
+        },
+        "seed": 70349,
+        "serve_penalties": 0,
+        "split": "holdout",
+        "start_obs_sha256": "580048b76acd25cc312d8928a8ea1adb7b602198f6eea6e4239ce82f37c0bbeb",
+        "status": "loss",
+        "target_score": 21,
+        "target_side": "right",
+        "terminated": true,
+        "tie": false,
+        "timeout": false,
+        "truncated": false,
+        "won": false
+      }
+    },
+    {
+      "differences": {},
+      "matched": true,
+      "position": 99,
+      "record": {
+        "ambiguous": 0,
+        "case_id": "formal-70399",
+        "challenger_score": 21,
+        "challenger_side": "left",
+        "decisions": 2010,
+        "frames": 8086,
+        "ordinary_points": 27,
+        "prefix": [
+          [
+            4,
+            4
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            1
+          ]
+        ],
+        "score": {
+          "left": 21,
+          "right": 6
+        },
+        "seed": 70399,
+        "serve_penalties": 0,
+        "split": "holdout",
+        "start_obs_sha256": "6f03a0e38ee6f35f3c2a3dd03fd567810fc68ed7b2732b20348afd076a763104",
+        "status": "win",
+        "target_score": 6,
+        "target_side": "right",
+        "terminated": true,
+        "tie": false,
+        "timeout": false,
+        "truncated": false,
+        "won": true
+      }
+    }
+  ],
+  "seconds": 14.639378124033101,
+  "torch": "2.4.1+cpu"
+}

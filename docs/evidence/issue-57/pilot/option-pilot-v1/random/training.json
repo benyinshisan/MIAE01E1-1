@@ -1,0 +1,17 @@
+{
+  "auxiliary_rows": 288,
+  "decisions": 16000,
+  "episodes": 7,
+  "frames": 64324,
+  "history": [
+    {
+      "frames": 64324,
+      "samples": 417,
+      "steps": 16000,
+      "updates": 235
+    }
+  ],
+  "seconds": 26.44297677697614,
+  "unresolved_options": 0,
+  "updates": 235
+}

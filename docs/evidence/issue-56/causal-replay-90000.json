@@ -1,0 +1,49 @@
+{
+  "actual_frames": 1964,
+  "all_matched": true,
+  "author": "\u9648\u535a\u6587 2260031814",
+  "case_id": "causal-90000",
+  "checks": [
+    {
+      "actual_frames": 192,
+      "matched": true,
+      "variant": "base"
+    },
+    {
+      "actual_frames": 292,
+      "matched": true,
+      "variant": "hold"
+    },
+    {
+      "actual_frames": 68,
+      "matched": true,
+      "variant": "up"
+    },
+    {
+      "actual_frames": 292,
+      "matched": true,
+      "variant": "down"
+    },
+    {
+      "actual_frames": 128,
+      "matched": true,
+      "variant": "alternating_up"
+    },
+    {
+      "actual_frames": 68,
+      "matched": true,
+      "variant": "alternating_down"
+    },
+    {
+      "actual_frames": 292,
+      "matched": true,
+      "variant": "blocked_up"
+    },
+    {
+      "actual_frames": 128,
+      "matched": true,
+      "variant": "blocked_down"
+    }
+  ],
+  "fork_fingerprint": "6e83445522615658897927a59c1c8d634528e1f7ba8f02272998736ee2d935f4"
+}

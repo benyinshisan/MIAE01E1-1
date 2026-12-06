@@ -1,0 +1,38 @@
+{
+  "cap": 1000000,
+  "cold_frames": 68300,
+  "cold_pairs": 128,
+  "confirmation_frames": 32024,
+  "confirmation_pairs": 48,
+  "methods": {
+    "hc": {
+      "degraded": 1,
+      "eligible": 16,
+      "gradient_queries": 174,
+      "improved": 2,
+      "pairs": 16,
+      "surrogate_queries": 426,
+      "unresolved": 0
+    },
+    "random": {
+      "degraded": 1,
+      "eligible": 16,
+      "gradient_queries": 0,
+      "improved": 3,
+      "pairs": 16,
+      "surrogate_queries": 0,
+      "unresolved": 0
+    },
+    "sampling": {
+      "degraded": 1,
+      "eligible": 16,
+      "gradient_queries": 0,
+      "improved": 3,
+      "pairs": 16,
+      "surrogate_queries": 496,
+      "unresolved": 0
+    }
+  },
+  "preparation_frames": 2304,
+  "total_frames": 102628
+}

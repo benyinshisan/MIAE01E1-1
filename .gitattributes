@@ -5,3 +5,9 @@
 *.th binary
 *.pt binary
 *.pth binary
+# Preserve supplied and measured evidence bytes for SHA-256 checks.
+docs/evidence/issue-40/handoff-20261206/** -text whitespace=cr-at-eol
+docs/evidence/issue-40/handoff-20261206/patches/*.patch -text -whitespace
+docs/evidence/issue-57/formal/** -text whitespace=cr-at-eol
+docs/deliverables/*.pdf binary
+docs/deliverables/*.pptx binary

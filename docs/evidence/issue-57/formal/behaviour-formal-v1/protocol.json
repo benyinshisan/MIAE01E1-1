@@ -1,0 +1,71 @@
+{
+  "actor_context": "seven current/previous pixel geometry features and own past reward event flag",
+  "author": "\u9648\u535a\u6587 2260031814",
+  "base_epsilon": 0.0,
+  "base_student": 29102,
+  "batch": 64,
+  "cold_candidates_per_family": 4,
+  "cold_families_per_run": 64,
+  "confidence": "crossed bootstrap over method seeds and opening families; per-target win and paired differences",
+  "confirmation_families_per_run": 64,
+  "cost_matched_control": "ordinary continues until actual training frames reach assisted training frames plus full standalone search frames; decision-boundary overshoot is reported",
+  "cost_scope": "all real opening/prefix/fork/continuation frames; shared physical spend and standalone method cost both reported",
+  "date": "2026-12-06",
+  "development": "seed1 pilot completed before method freeze; no seed2/3 performance inspected",
+  "device": "cpu",
+  "evaluation_families": 100,
+  "evaluation_opening_seeds": [
+    950000,
+    950099
+  ],
+  "exploration": ".30 to .05 linearly over 250k decisions; final evaluation greedy",
+  "games_per_policy": 100,
+  "learner": "contextual action-value regression over base + 31 legal macros",
+  "learner_decisions": 250000,
+  "learning_arms": [
+    "ordinary",
+    "random",
+    "hc"
+  ],
+  "learning_starts": 1024,
+  "matrix_revision": "27 training processes with 45 checkpoint evaluations (4500 games), adding 18 ordinary cost-matched checkpoints to the original 2700-game plan before opening tests",
+  "maximum_game_frames": 18000,
+  "method_seeds": [
+    1301,
+    1302,
+    1303
+  ],
+  "model_sha256": {
+    "agent-29102.pt": "3ca8af80f325e03b9d688014cc95ae246cb1e317f5a67a7a94c61bef254666e0",
+    "agent-pong-5m-seed1.pt": "924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2",
+    "agent-pong-5m-seed2.pt": "b0f661acce47cb89d1a77097d4de2d81f7878df209bf5f7f043475789dbeeae1",
+    "agent-pong-5m-seed3.pt": "e5a2825ce2455328e6c37c434a15ed34dc4921bbe8cdfd536c50e0a6ba887632"
+  },
+  "optimizer": "Adam lr .001",
+  "paired_family_rng": true,
+  "policy_version": "base student fixed for search; auxiliary labels are identified as base-policy labels, then mixed with online actor experience",
+  "replay_capacity": 20000,
+  "search_standalone_frame_cap_per_method": 1000000,
+  "searches": [
+    "random",
+    "sampling",
+    "hc"
+  ],
+  "selection": "final checkpoint, no test-based selection",
+  "source_sha256": {
+    "miae01_dqn/pong_intervention.py": "15bee064cf3b47d9fb292b0ba6cbcadc00cb97ca1d5db709342fa409e726e0c0",
+    "miae01_dqn/pong_option_learning.py": "bf202e46abeae046718e3dd18b6f211c8cb4234db3a1437c2e9b1f5ee6e310b2",
+    "tools/run_pong_behaviour_formal.py": "f4c822cfabd5c475bb0ddb16ba38e89c3ef79fc9e16fb06b9b90a60fa6247f4f"
+  },
+  "success": "win-rate 95% lower bound >.5 per target; method gain separately compared against controls",
+  "surrogate_queries_per_selection": 64,
+  "target_epsilon": 0.05,
+  "targets": [
+    1,
+    2,
+    3
+  ],
+  "torch_threads_per_worker": 1,
+  "update_every_decisions": 64,
+  "version": "cross-target-option-study-v1"
+}

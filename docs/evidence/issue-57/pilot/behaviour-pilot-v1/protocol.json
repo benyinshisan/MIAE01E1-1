@@ -1,0 +1,45 @@
+{
+  "author": "\u9648\u535a\u6587 2260031814",
+  "branch_horizon": 600,
+  "candidate_confirmations": 48,
+  "censored_pairs": "recorded separately, excluded from binary-label fitting",
+  "cold_candidates_per_family": 4,
+  "cold_families": [
+    88000,
+    88031
+  ],
+  "confirmation_families": [
+    88032,
+    88047
+  ],
+  "cost_scope": "opening generation, prefix, fork acquisition and every continuation; fitting/query/time separate",
+  "date": "2026-12-06",
+  "demo_frame_cap": 20000,
+  "family_frame_cap": 18000,
+  "feature_source": "current and previous observed grayscale frames only",
+  "formal_test_openings": "not generated or evaluated in this pilot",
+  "methods": [
+    "random",
+    "sampling",
+    "hc"
+  ],
+  "seek_decisions": 900,
+  "student": 29102,
+  "student_epsilon": 0.0,
+  "success_label": "candidate wins next normal point and paired base does not; both resolve normally",
+  "surrogate_queries_per_selection": 64,
+  "surrogate_training": {
+    "epochs": 200,
+    "family_validation_fraction": 0.25,
+    "hidden": [
+      32,
+      32
+    ],
+    "lr": 0.001
+  },
+  "target_epsilon": 0.05,
+  "target_seed": 1,
+  "total_frame_cap": 1000000,
+  "trigger": "first right-going ball in x=[0.14,0.45] after first ordinary point",
+  "version": "paired-behaviour-pilot-v1"
+}

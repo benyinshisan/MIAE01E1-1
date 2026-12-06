@@ -1,0 +1,97 @@
+[
+  {
+    "case_id": "single-10000000",
+    "matched": true,
+    "record": {
+      "case_id": "single-10000000",
+      "checkpoint_sha256": "d69c13b900d9063b750f31de4dc58f0bf7260442044e42f5c3794fa783c24535",
+      "decisions": 1617,
+      "failure": false,
+      "frames": 6536,
+      "opening_frames": 71,
+      "points_against": 0,
+      "points_for": 21,
+      "score": 21.0,
+      "seconds": 2.2845825299154967,
+      "start_obs_sha256": "269e2d44a0244227619a637855b805f930f17f0f39ad2354e7206f3dcdeddd42",
+      "terminated": true,
+      "truncated": false
+    }
+  },
+  {
+    "case_id": "single-10000001",
+    "matched": true,
+    "record": {
+      "case_id": "single-10000001",
+      "checkpoint_sha256": "d69c13b900d9063b750f31de4dc58f0bf7260442044e42f5c3794fa783c24535",
+      "decisions": 1928,
+      "failure": false,
+      "frames": 7839,
+      "opening_frames": 127,
+      "points_against": 2,
+      "points_for": 21,
+      "score": 19.0,
+      "seconds": 2.5240522989770398,
+      "start_obs_sha256": "b1334f19d95e19cbb16da5450179f4bf7032c29451d0c74731a532f3f964ffe4",
+      "terminated": true,
+      "truncated": false
+    }
+  },
+  {
+    "case_id": "single-10000002",
+    "matched": true,
+    "record": {
+      "case_id": "single-10000002",
+      "checkpoint_sha256": "d69c13b900d9063b750f31de4dc58f0bf7260442044e42f5c3794fa783c24535",
+      "decisions": 2933,
+      "failure": false,
+      "frames": 11856,
+      "opening_frames": 126,
+      "points_against": 10,
+      "points_for": 21,
+      "score": 11.0,
+      "seconds": 3.953497212030925,
+      "start_obs_sha256": "1fad63b869a2c718f4950105b708804983b7c562647e664d870af5e20bfe0fc0",
+      "terminated": true,
+      "truncated": false
+    }
+  },
+  {
+    "case_id": "single-10000003",
+    "matched": true,
+    "record": {
+      "case_id": "single-10000003",
+      "checkpoint_sha256": "d69c13b900d9063b750f31de4dc58f0bf7260442044e42f5c3794fa783c24535",
+      "decisions": 2242,
+      "failure": false,
+      "frames": 9091,
+      "opening_frames": 126,
+      "points_against": 6,
+      "points_for": 21,
+      "score": 15.0,
+      "seconds": 3.003548147971742,
+      "start_obs_sha256": "a20bba521c53ed7d3589afe18c8c9d11c19b6f48c2ec6d7d24cfb1419cc56440",
+      "terminated": true,
+      "truncated": false
+    }
+  },
+  {
+    "case_id": "single-10000004",
+    "matched": true,
+    "record": {
+      "case_id": "single-10000004",
+      "checkpoint_sha256": "d69c13b900d9063b750f31de4dc58f0bf7260442044e42f5c3794fa783c24535",
+      "decisions": 2254,
+      "failure": false,
+      "frames": 9091,
+      "opening_frames": 78,
+      "points_against": 6,
+      "points_for": 21,
+      "score": 15.0,
+      "seconds": 2.892140417941846,
+      "start_obs_sha256": "f2f25ae40fbeb4d5f9788c2c6966cbc24bb0c188158a9d61f40abd98f348a9f2",
+      "terminated": true,
+      "truncated": false
+    }
+  }
+]

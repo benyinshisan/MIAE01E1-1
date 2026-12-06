@@ -1,0 +1,24 @@
+{
+  "author": "\u9648\u535a\u6587 2260031814",
+  "device": "cpu",
+  "families": 100,
+  "games": 600,
+  "matrix_scope": "Separate from the 4500-game learned-policy comparison; additional cost reported.",
+  "maximum_actual_frames": 10800000,
+  "maximum_game_frames": 18000,
+  "opening_sha256": "086b90941fa2b5ec90b86401e07b3b263e625e628463ae5919b317d8840b28cb",
+  "policies": [
+    "student-29102",
+    "rule-teacher"
+  ],
+  "recorded_utc": "2026-12-06T09:58:13.633320+00:00",
+  "role": "Descriptive unchanged-policy references on the same sealed families; no training or model selection.",
+  "source_sha256": "ecf11aaf55fa5872b2809f2ba285d8d4ac981b85189d388fdffb79b32ac3da63",
+  "student_epsilon": 0.0,
+  "target_epsilon": 0.05,
+  "targets": [
+    1,
+    2,
+    3
+  ]
+}

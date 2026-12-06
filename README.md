@@ -1,6 +1,6 @@
 # DQN Replication — Human-level Control through Deep Reinforcement Learning
 
-Replication of **Mnih et al., "Human-level control through deep reinforcement learning", *Nature* 518:529–533 (2015)**, for the course *MIAE01 — Programming and Tools for Machine Learning* (MUST, AY 2026–2027).
+Replication of **Mnih et al., "Human-level control through deep reinforcement learning", *Nature* 518:529–533 (2015)**, for the course *MIAE01 — Machine Learning Programming and Tools* (MUST, AY 2026–2027).
 
 We test the paper's central claim on a **reduced scale**: one game, 2.5M agent decisions (10M nominal raw frames). Results are reported with the deviations and counting conventions that limit the comparison; see the [paper/code audit](docs/paper-code-audit.md).
 
@@ -12,15 +12,15 @@ Seed 1 provenance and cross-machine investigation: [signed training retrospectiv
 
 Seed 1 cross-platform follow-up: [RTX 5880 training and fixed-input diagnosis](docs/seed1-5880-reproduction.md), with the completed 2.5M-step run, per-game evaluation records and environment fingerprints for Issue #38.
 
-> **All eight modules are implemented on the integration branch.** See [implementation and verification](docs/full-implementation.md) for commands, numerical details and review status.
+> **All eight modules are integrated into `main`.** See [implementation and verification](docs/full-implementation.md) for numerical details, and [course delivery](docs/course-delivery.md) for the current evidence and review checklist.
 
 | Part | State |
 |---|---|
 | Environment — conda (`environment.yml`) | ✅ verified from a clean environment (Python 3.12.16, Windows, CPU build) |
-| Environment — Colab (`requirements.txt`) | Single-session 2.5M run archived on T4. The current setup and Drive resume await hosted validation. See the [Colab runbook](docs/colab-training.md). |
+| Environment — Colab (`requirements.txt`) | Single-session 2.5M run archived on T4; the two-L4 operator export and notebook are now archived and independently checked for file integrity. Deleted VM-side records and the retained evidence scope are documented in [Issue #40 evidence](docs/evidence/issue-40/README.md). See the [Colab runbook](docs/colab-training.md). |
 | Package skeleton (`miae01_dqn/`, `pyproject.toml`) | ✅ done — importable, `pytest` green |
 | Architecture & invariants (`docs/architecture.md`) | ✅ done |
-| Module implementation (`miae01_dqn/`) | Implemented; submitted for team review |
+| Module implementation (`miae01_dqn/`) | Integrated, with independent training/evaluation acceptance recorded in Issues #13 and #39 |
 | Smoke run / main experiment | Two GPU 5k runs and a clean-environment CPU 5k run verified; all three seeds completed 2.5M decisions. See [signed report](docs/implementation-report.md), [evidence](docs/validation.md) and the [three-seed summary](docs/evidence/issue-28/summary.md). |
 
 ---
@@ -57,7 +57,7 @@ Normalization: `100 × (ours − random) / (human − random)`.
 Windows PowerShell users can follow the [step-by-step reproduction recipes](docs/reproduction-recipes.md)
 for installation, a 5k smoke run, evaluation settings, full-run commands and output inspection.
 
-### Option A — conda (the only verified path)
+### Option A — conda
 
 ```bash
 conda env create -f environment.yml
@@ -87,6 +87,20 @@ python -m pip install -r requirements-test.txt
 python -m pytest -q
 ```
 
+On Windows, installation omits the unavailable Multi-Agent ALE wheel. Core DQN
+and simulated search tests still run; real dual-player arena tests are explicitly
+skipped. Run the complete challenger suite on Linux or WSL. The supplied 5M seed 1
+checkpoint enables the three weight-dependent tests: set `MIAE01_TARGET_AGENT`
+to its location outside Git. Its required SHA-256 is
+`924f554ab4a130a80496926ac95e5e8750649df1be01ab3e2c701cb962d76bf2`.
+Use [the handoff checker](tools/import_challenger_weights.py) with the team's
+weight archive; model files remain outside the repository.
+
+For the pinned December 6 Linux verification route, create a Python 3.12 virtual
+environment, install CPU `torch==2.4.1`, then install
+`requirements-verification.txt` and this package. This route pins NumPy 2.5.5;
+the historical Conda route retains 2.5.4. Each run records its actual versions.
+
 ### Editing the code after installation
 
 `pip install -e .` is an *editable* install: the entry in `site-packages` is a link to this
@@ -103,7 +117,7 @@ python -c "import miae01_dqn; print(miae01_dqn.__file__)"
 ### Colab
 
 The [Colab runbook](docs/colab-training.md) records the completed single-session
-T4 run at `d3b95ba` and the remaining checks for the current version.
+T4 run at `d3b95ba`, the two-L4 Drive resume export, and the remaining measurement scope.
 
 ```python
 !git clone https://github.com/benyinshisan/MIAE01E1-1.git
@@ -131,10 +145,12 @@ Each run writes to `runs/<env_id>__seed<seed>__cap<capacity>__<timestamp>/` by d
 | `checkpoint.pt` | optional full training state from `--checkpoint-every-steps`; local only, copy with `metrics.jsonl` |
 | `resume.json` | optional resume history; `failure.previous.json` keeps an earlier failure record |
 
-Measured throughput on the development machine (CPU-only, no CUDA device available): **≈273 agent steps/s**.
-At that rate a 2.5M-step run would take **≈2.3 h per seed**; three seeds ≈ 7 h. A 5k-step smoke run takes under a minute.
+Measured full 2.5M runs took **3.25 h on the RTX 3080 Laptop** and **78.25 min on
+the RTX 5880 Ada** in their archived environments. These are observed runtimes,
+including periodic evaluation, rather than a hardware-only comparison. The
+December 6 clean CPU 5k smoke took **35.5 s end to end** on the 5880 host.
 
-Memory: the replay buffer stores one `uint8` array of shape `(capacity, 4, 84, 84)`, i.e. **≈5.6 GB at 200k**. The paper's 1M capacity would need ≈28 GB and is not feasible here.
+Memory: the replay buffer stores one `uint8` array of shape `(capacity, 4, 84, 84)`, i.e. **≈5.6 GB at 200k**. One million full stacks need ≈28 GB before other runtime allocations. Our archived experiments use 200k; a machine with sufficient RAM can support a larger capacity as a separately specified experiment.
 
 ### Checkpoint and exact resume
 
@@ -246,3 +262,30 @@ Full license texts and per-file provenance: **`THIRD_PARTY_NOTICES.md`**.
 | `miae01_dqn/trainer.py` | paper, Algorithm 1 | written for this replication: step-driven loop, truncation handling |
 | `miae01_dqn/network.py` | Nature DQN architecture and SB3 `NatureCNN` | implements the paper's convolutional Q-network, with SB3 `NatureCNN` as an architectural reference |
 | `miae01_dqn/{config,evaluator,runner}.py` | paper | written for this replication |
+
+
+## December 6 course delivery
+
+Prepared by **陈博文 2260031814**. The [English report](docs/deliverables/MIAE01-DQN-report.pdf),
+[editable presentation](docs/deliverables/MIAE01-DQN-presentation.pptx),
+[speaker plan and questions](docs/presentation-notes.md), and
+[source Markdown](docs/course-report.md) are ready for team review. Group number is
+omitted as requested. Classroom presentation, independent document review and
+Moodle submission are tracked in #47/#48. `v1.0` still requires all three members'
+explicit approval of the same candidate commit.
+
+The new challenger study completes 4,500 learned-policy games and 600 reference
+games. Indago-assisted win rates are 90.7%, 88.7% and 97.7% on the three frozen
+targets; its advantage over equal-cost ordinary learning is inconclusive.
+The unchanged student already wins 88% against each target. See the
+[audited matrix](docs/evidence/issue-57/formal/results.md),
+[causal evidence](docs/evidence/issue-56/README.md), and
+[reproduction entry points](docs/pong-behaviour-reproduction.md).
+
+Final verification: Linux **236 passed** with supplied weights; Windows
+**226 passed, 10 platform skips**. The fresh CPU 5k smoke completed in 35.50 s
+including evaluation. [Verification record](docs/evidence/course-delivery-20261206/README.md).
+
+The original single-player ε=0 opening study found **0/100 development failures**
+and **0/64 failures in both selected holdout sets**. Its dual-class and cross-seed
+failure acceptance conditions remain open: [complete negative result](docs/evidence/issue-25/README.md).

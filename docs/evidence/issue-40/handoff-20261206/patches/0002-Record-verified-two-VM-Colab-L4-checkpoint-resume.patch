@@ -1,0 +1,185 @@
+From 63a1889d20f6006467ca63ce16bda3329ff8aea3 Mon Sep 17 00:00:00 2001
+From: Codex <codex@localhost>
+Date: Sun, 6 Dec 2026 02:15:19 +0800
+Subject: [PATCH 2/3] Record verified two-VM Colab L4 checkpoint resume
+
+---
+ docs/colab-training.md                        | 31 +++++++++----
+ docs/evidence/issue-40/README.md              | 11 +++++
+ .../issue-40/colab-l4-drive-resume.json       | 45 +++++++++++++++++++
+ notebooks/colab_resume_smoke.ipynb            | 13 +++---
+ 4 files changed, 86 insertions(+), 14 deletions(-)
+ create mode 100644 docs/evidence/issue-40/README.md
+ create mode 100644 docs/evidence/issue-40/colab-l4-drive-resume.json
+
+diff --git a/docs/colab-training.md b/docs/colab-training.md
+index ea65d72..d69ea02 100644
+--- a/docs/colab-training.md
++++ b/docs/colab-training.md
+@@ -108,7 +108,24 @@ determine how many 5M-decision runs fit.
+ Keep the local short-run evidence and the hosted Colab measurements identified by
+ their actual execution environments.
+ 
+-## Verification status (2026-12-03)
++## Verification status (updated 2026-12-06)
++
++### Hosted L4 result: Drive resume across two VMs
++
++The 20,000-decision smoke passed on two distinct NVIDIA L4 VMs using
++`google-colab-cli` 0.8.1. Both T4 allocation attempts returned
++`FAILED_PRECONDITION` (quota or capacity). After a forced stop at the first
++checkpoint (step 2,000), the second L4 restored the run from Drive and finished
++the remaining 18,000 decisions. Non-SPS metrics, evaluations and `agent.pt`
++all matched the uninterrupted control. This satisfies the hosted cross-session
++resume check for Issue #40. [Run record and measurement details](evidence/issue-40/README.md)
++
++The checkpoint was 578,343,381 bytes. `cp` took 0.035 s to write the
++13,126,435-byte archive into the DriveFS cache. Network persistence time was
++unmeasured. The first VM read the whole archive back and verified its SHA-256.
++The new VM then cold-read it in 0.805 s and independently matched the source
++digest before extraction. T4 resume throughput, T4 CCU consumption and the
++checkpoint size for a 200,000-entry replay ring remain unmeasured.
+ 
+ ### Hosted artifact: one completed single-session T4 run
+ 
+@@ -145,14 +162,12 @@ and device name; GPU driver, CUDA/cuDNN and the ROM hash come from
+ `colab_fingerprint.json`. This is one uninterrupted 2.5M-decision session, not
+ the 5M-decision budget experiment.
+ 
+-### What is not evidenced
++### Scope of the December 1 T4 artifact and local rehearsals
+ 
+ The artifact has no `checkpoint.pt` and no `resume.json`; its config sets
+ `run.save_checkpoints: true` but has no `checkpoint_every_steps`. The notebook
+-mounts no Drive and has no resume cell: it downloads a ZIP at the end. Therefore
+-the Issue #40 Drive cross-session resume path is **not verified on hosted
+-Colab**. No hosted checkpoint size, Drive upload/download time, compute-unit
+-(CCU) consumption or session-limit observation exists. The Colab connector
++downloads a ZIP at the end. The T4 artifact supplies no Drive resume,
++compute-unit (CCU) or session-limit measurement. The Colab connector
+ returned `Unauthorized` on 2026-12-03 and again on 2026-12-05. The last check
+ could verify the local archive and rehearse the commands on CPU.
+ 
+@@ -280,8 +295,8 @@ A difference means the run is not bit-exact under the conditions in
+ rather than claiming continuity.
+ 
+ Record for Issue #40/#42: GPU name/VRAM/driver, torch/CUDA/cuDNN, replay capacity,
+-checkpoint step and file size, checkpoint write seconds, Drive upload and
+-download seconds, resumed-from step, and whether the comparison script passes.
++checkpoint step and file size, checkpoint write seconds if instrumented, DriveFS
++cache write and fresh-VM read seconds, resumed-from step, and comparison outcome.
+ Read CCU before and after the run from the Colab Resources pane; it has no
+ scriptable API here. To measure the production transfer size, repeat once with
+ `--replay-capacity 200000 --total-agent-steps 250000
+diff --git a/docs/evidence/issue-40/README.md b/docs/evidence/issue-40/README.md
+new file mode 100644
+index 0000000..aaad10f
+--- /dev/null
++++ b/docs/evidence/issue-40/README.md
+@@ -0,0 +1,11 @@
++# Issue #40 · Colab L4 Drive resume
++
++Trial `resume-drive-smoke-l4-02` passed the hosted cross-session resume check at source `eddf90e2cb18849e4fe682c3b3cba7009b1ecd8d`. The operator used `google-colab-cli` 0.8.1. The VM export records distinct boot IDs and matching environments: NVIDIA L4, 23,034 MiB, driver 580.82.07, PyTorch 2.14.1+cu130, CUDA 13.0, cuDNN 92801 and Python 3.13.16. [Original comparison JSON](colab-l4-drive-resume.json)
++
++| Stage | Observation |
++|---|---|
++| Interrupt | With a 20,000-entry replay ring, VM A reached its first complete checkpoint at step 2,000 in 21.54 s. The operator reported `kill -9`, absence of `result.json`, and the inspector output `Full checkpoint: step 2000, device cuda`. |
++| Transfer | The checkpoint occupied 578,343,381 bytes. The compressed archive occupied 13,126,435 bytes. The `upload_s` field measures 0.035 s for `cp` into the DriveFS cache. The operator verified a full readback on A. VM B cold-read all 13,126,435 bytes in 0.805 s and verified the source SHA-256. |
++| Resume and compare | B ran the remaining 18,000 decisions in 125.2 s. Its independent 20,000-decision control took 121.3 s. All three checks passed (non-SPS metrics, evaluations, final `agent.pt`). End-to-end wall time was 1,215.6 s including setup, VM allocations and Drive authorization. |
++
++The export retains the source and downloaded archive digests and the three comparison booleans. It omits `resumed_from_step`, the individual model hashes and the underlying comparison files. `first_checkpoint_s` includes the run up to the first checkpoint. Isolated checkpoint write time, network persistence latency and CCU usage were unmeasured. Both T4 requests returned `FAILED_PRECONDITION` (quota or capacity), leaving T4 resume throughput and CCU cost open. The 200,000-entry replay checkpoint size also remains unmeasured.
+diff --git a/docs/evidence/issue-40/colab-l4-drive-resume.json b/docs/evidence/issue-40/colab-l4-drive-resume.json
+new file mode 100644
+index 0000000..271f69d
+--- /dev/null
++++ b/docs/evidence/issue-40/colab-l4-drive-resume.json
+@@ -0,0 +1,45 @@
++{
++  "trial": "resume-drive-smoke-l4-02",
++  "boot_a": "bb090ca1-3270-494b-826c-92e51bd817d4",
++  "hardware_a": {
++    "gpu": "NVIDIA L4, 580.82.07, 23034 MiB",
++    "torch": "2.14.1+cu130",
++    "cuda": "13.0",
++    "cudnn": 92801,
++    "python": "3.13.16",
++    "device": "NVIDIA L4"
++  },
++  "source_commit": "eddf90e2cb18849e4fe682c3b3cba7009b1ecd8d",
++  "started_unix": 1796493193.3569155,
++  "checkpoint_step": 2000,
++  "checkpoint_bytes": 578343381,
++  "tar_bytes": 13126435,
++  "upload_s": 0.035,
++  "archive_sha256": "3c4efa020f999d490988a1d7bc50c9b635716789027e86225be69a63ed944515",
++  "first_checkpoint_s": 21.54,
++  "boot_b": "bf34733f-e129-406c-b948-91daf730f545",
++  "hardware_b": {
++    "gpu": "NVIDIA L4, 580.82.07, 23034 MiB",
++    "torch": "2.14.1+cu130",
++    "cuda": "13.0",
++    "cudnn": 92801,
++    "python": "3.13.16",
++    "device": "NVIDIA L4"
++  },
++  "download_s": 0.805,
++  "download_bytes": 13126435,
++  "archive_sha256_download": "3c4efa020f999d490988a1d7bc50c9b635716789027e86225be69a63ed944515",
++  "checks": {
++    "metrics": true,
++    "evaluations": true,
++    "agent_pt": true
++  },
++  "passed": true,
++  "resume_s": 125.2,
++  "control_s": 121.3,
++  "total_wall_s": 1215.6,
++  "notes": [
++    "Transfer timing measures cp on the mounted Drive, VM to VM.",
++    "resume_s is the resumed 20000-step run; control_s is an uninterrupted 20000-step run."
++  ]
++}
+\ No newline at end of file
+diff --git a/notebooks/colab_resume_smoke.ipynb b/notebooks/colab_resume_smoke.ipynb
+index d6634c7..b80255f 100644
+--- a/notebooks/colab_resume_smoke.ipynb
++++ b/notebooks/colab_resume_smoke.ipynb
+@@ -99,7 +99,7 @@
+    "cell_type": "code",
+    "metadata": {},
+    "source": [
+-    "# @title A · interrupt at first checkpoint and upload\n",
++    "# @title A · interrupt at first checkpoint and copy archive to Drive\n",
+     "if smoke.exists() or store.exists():\n",
+     "    raise FileExistsError('Choose a fresh TRIAL for A, or run B in a fresh runtime')\n",
+     "store.mkdir(parents=True, exist_ok=False)\n",
+@@ -121,12 +121,12 @@
+     "if f'Full checkpoint: step {interval}, device {device}' not in inspection.splitlines():\n",
+     "    raise RuntimeError('Unexpected first checkpoint step or device')\n",
+     "run('tar', '-czf', archive, '-C', work, smoke.name)\n",
+-    "uploaded_hash = digest(archive)\n",
+-    "upload_s = timed_copy(archive, store / archive.name)\n",
+-    "(store / 'handoff.sha256').write_text(uploaded_hash + chr(10))\n",
++    "source_hash = digest(archive)\n",
++    "drivefs_cache_write_s = timed_copy(archive, store / archive.name)\n",
++    "(store / 'handoff.sha256').write_text(source_hash + chr(10))\n",
+     "write_json(store / 'session-a.json', dict(trial=TRIAL, boot_a=boot, hardware_a=hardware, source_commit=source,\n",
+     "    started_unix=started, checkpoint_step=interval, checkpoint_bytes=checkpoint.stat().st_size,\n",
+-    "    tar_bytes=archive.stat().st_size, upload_cp_s=upload_s, archive_sha256_source=uploaded_hash))\n",
++    "    tar_bytes=archive.stat().st_size, drivefs_cache_write_s=drivefs_cache_write_s, archive_sha256_source=source_hash))\n",
+     "drive.flush_and_unmount()\n",
+     "print('A complete. Drive flushed. Disconnect and delete this runtime, then run Setup and B.')"
+    ],
+@@ -192,7 +192,8 @@
+     "                      if None not in (report['ccu_before'], report['ccu_after']) else None)\n",
+     "report['checkpoint_write_s'] = None\n",
+     "report['measurement_notes'] = ['CCU fields require manual balance readings; unavailable readings are null.',\n",
+-    "    'Runner does not time checkpoint writes. Transfer times measure cp on the Drive mount.',\n",
++    "    'Runner does not time checkpoint writes.',\n",
++    "    'drivefs_cache_write_s times cp into the DriveFS cache. Remote persistence latency requires separate measurement.',\n",
+     "    'Wall time spans first setup through completed comparison, including the runtime switch.']\n",
+     "destination = store / 'results.json'\n",
+     "write_json(destination, report)\n",
+-- 
+2.56.1.windows.1
+

@@ -1,0 +1,368 @@
+{
+  "reviewer": "陈博文 2260031814",
+  "date": "2026-12-06",
+  "source_main": "f1ef6ae4ac301515a524a603a783e8e18e0df5a5",
+  "scope": "Archived score and configuration audit; no new training or capacity weight replay.",
+  "comparison_note": "All decision budgets match. Original 200k seed 1 uses RTX 3080 Laptop; the six new runs use RTX 4070 Ti SUPER. Versions and checkpoint cadence also differ; paired seed names alone do not isolate capacity.",
+  "groups": [
+    {
+      "capacity": 50000,
+      "seed_means": [
+        2.066666666666667,
+        -6.366666666666666,
+        -4.633333333333334
+      ],
+      "mean": -2.977777777777778,
+      "sample_sd": 4.453754138468572,
+      "differences_vs_200k": [
+        -6.4,
+        7.400000000000001,
+        10.233333333333334
+      ],
+      "mean_difference": 3.744444444444445,
+      "difference_sample_sd": 8.898834713559932
+    },
+    {
+      "capacity": 100000,
+      "seed_means": [
+        -5.5,
+        -11.3,
+        -8.133333333333333
+      ],
+      "mean": -8.311111111111112,
+      "sample_sd": 2.9040839698093626,
+      "differences_vs_200k": [
+        -13.966666666666667,
+        2.466666666666667,
+        6.733333333333334
+      ],
+      "mean_difference": -1.5888888888888886,
+      "difference_sample_sd": 10.929691127755998
+    },
+    {
+      "capacity": 200000,
+      "seed_means": [
+        8.466666666666667,
+        -13.766666666666667,
+        -14.866666666666667
+      ],
+      "mean": -6.722222222222222,
+      "sample_sd": 13.165457047108516,
+      "differences_vs_200k": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_difference": 0.0,
+      "difference_sample_sd": 0.0
+    }
+  ],
+  "runs": [
+    {
+      "capacity": 50000,
+      "seed": 1,
+      "mean": 2.066666666666667,
+      "population_sd": 7.288956639251525,
+      "configuration_differences": {
+        "algo.replay_capacity": {
+          "reference": 200000,
+          "used": 50000
+        },
+        "run.checkpoint_every_steps": {
+          "reference": null,
+          "used": 500000
+        },
+        "run.run_name": {
+          "reference": "seed1_cap200k_complete",
+          "used": "seed1_cap50k_complete"
+        }
+      },
+      "environment": {
+        "python": "3.12.16",
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "opencv": "5.0.0",
+        "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "cuda": "12.1",
+        "cudnn": "90100",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18189910016
+      },
+      "files_sha256": {
+        "config.json": "ed1fca0dbc0a6f9d2a750bec3bf923c19ecc8665240a4aaafb017f30f2f8e63d",
+        "evaluations.json": "b801556d371279e0466eb1dd28912d18e23e824e1c0b94b7c10ae0ff45064f64",
+        "result.json": "35c8f2668446610d2c5aaf15c74441e26abcc2b2370c707be83c46117456408a",
+        "environment.json": "eb3c7b873aa7df595fe3a8d0b61e6a70ae2c2e57d983e25fd8777d080477efa6"
+      }
+    },
+    {
+      "capacity": 50000,
+      "seed": 2,
+      "mean": -6.366666666666666,
+      "population_sd": 4.3702275557330985,
+      "configuration_differences": {
+        "algo.replay_capacity": {
+          "reference": 200000,
+          "used": 50000
+        },
+        "run.checkpoint_every_steps": {
+          "reference": null,
+          "used": 500000
+        },
+        "run.run_name": {
+          "reference": "seed2_cap200k_complete",
+          "used": "seed2_cap50k_complete"
+        }
+      },
+      "environment": {
+        "python": "3.12.16",
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "opencv": "5.0.0",
+        "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "cuda": "12.1",
+        "cudnn": "90100",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18205458432
+      },
+      "files_sha256": {
+        "config.json": "80a4360466397326e9403c9d5ec40ced9abc56cc115c3512955220713ee6744f",
+        "evaluations.json": "2bd93f5bf33b01b7f75b24e64065b60a16aa2211d578561a278dfd3c7823073d",
+        "result.json": "b862423c32fff27f31544092793e6c433a86bb34d27e2ef0904af6e94d138d3f",
+        "environment.json": "571d7ad7a132464321a45a1411ce6a6da50fc0fc0d62b32f17becebcbe003a9a"
+      }
+    },
+    {
+      "capacity": 50000,
+      "seed": 3,
+      "mean": -4.633333333333334,
+      "population_sd": 4.2149205870995425,
+      "configuration_differences": {
+        "algo.replay_capacity": {
+          "reference": 200000,
+          "used": 50000
+        },
+        "run.checkpoint_every_steps": {
+          "reference": null,
+          "used": 500000
+        },
+        "run.run_name": {
+          "reference": "seed3_cap200k_complete",
+          "used": "seed3_cap50k_complete"
+        }
+      },
+      "environment": {
+        "python": "3.12.16",
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "opencv": "5.0.0",
+        "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "cuda": "12.1",
+        "cudnn": "90100",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18202611712
+      },
+      "files_sha256": {
+        "config.json": "1a6ecd2a33ccdf0e95a1ec7e8398f908fad68eb05d483567085baf738cd2175a",
+        "evaluations.json": "92d10584aae601a927a44f075a91767209d896eb6d69c13e551f6c24712df35c",
+        "result.json": "d7007fec6d515af5721d61a92b8dcc4ab8893dd2e307ce16add2179aa02a96b6",
+        "environment.json": "cea82112e88b95a46c3fad73db84473dc47e65794820234ed7e21500e0a647f2"
+      }
+    },
+    {
+      "capacity": 100000,
+      "seed": 1,
+      "mean": -5.5,
+      "population_sd": 6.974955196988724,
+      "configuration_differences": {
+        "algo.replay_capacity": {
+          "reference": 200000,
+          "used": 100000
+        },
+        "run.checkpoint_every_steps": {
+          "reference": null,
+          "used": 500000
+        },
+        "run.run_name": {
+          "reference": "seed1_cap200k_complete",
+          "used": "seed1_cap100k_complete"
+        }
+      },
+      "environment": {
+        "python": "3.12.16",
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "opencv": "5.0.0",
+        "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "cuda": "12.1",
+        "cudnn": "90100",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18194862080
+      },
+      "files_sha256": {
+        "config.json": "fc7803e622b049819f0bc9a28d61b2e9fd795a1e43e8a0d270047dd73c847203",
+        "evaluations.json": "22a3c2f99b15bf2c83833db2c5b4ac53819b3d5bbe8bc318c5ebe1f8cf7d7a68",
+        "result.json": "6d824c17f269fd1cf479bbc8f8e17df00b3bb6ca39ffaa304cc6c331132064ef",
+        "environment.json": "222c2944aec5c18ba36998f6cd6b17c5c967e1970609c0215faf9e89a51f3c94"
+      }
+    },
+    {
+      "capacity": 100000,
+      "seed": 2,
+      "mean": -11.3,
+      "population_sd": 4.282911782109612,
+      "configuration_differences": {
+        "algo.replay_capacity": {
+          "reference": 200000,
+          "used": 100000
+        },
+        "run.checkpoint_every_steps": {
+          "reference": null,
+          "used": 500000
+        },
+        "run.run_name": {
+          "reference": "seed2_cap200k_complete",
+          "used": "seed2_cap100k_complete"
+        }
+      },
+      "environment": {
+        "python": "3.12.16",
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "opencv": "5.0.0",
+        "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "cuda": "12.1",
+        "cudnn": "90100",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18192375808
+      },
+      "files_sha256": {
+        "config.json": "2c55acebc767efd6a7fb996b171bae04047d4fec374955839cd4605d839fabd2",
+        "evaluations.json": "c9a4a9a576ecc641e4761faed0292ab25a43cc8985c37e89cbe859981821e0bb",
+        "result.json": "9e0cdb7017cb6c49ddc9abae9c8b7650f090c633ec43e2d9e1d56522e0f5effa",
+        "environment.json": "5144b09d8b3df9a18cd4096c8513cdf294d86c8c3020db1f2a9f9ddbacdd403f"
+      }
+    },
+    {
+      "capacity": 100000,
+      "seed": 3,
+      "mean": -8.133333333333333,
+      "population_sd": 4.730985333122712,
+      "configuration_differences": {
+        "algo.replay_capacity": {
+          "reference": 200000,
+          "used": 100000
+        },
+        "run.checkpoint_every_steps": {
+          "reference": null,
+          "used": 500000
+        },
+        "run.run_name": {
+          "reference": "seed3_cap200k_complete",
+          "used": "seed3_cap100k_complete"
+        }
+      },
+      "environment": {
+        "python": "3.12.16",
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.5",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "opencv": "5.0.0",
+        "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "cuda": "12.1",
+        "cudnn": "90100",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 18194862080
+      },
+      "files_sha256": {
+        "config.json": "6413205263f079ac553ae410b97acbf488ae86469e316950a0332efd8d66369d",
+        "evaluations.json": "9abd95fec431319aaf3d6f3de50e7e31f6f85e0dcd959b253092e7629de41f91",
+        "result.json": "420d28a783fc8f8f37fbd84a3f527b03917c06931acf377b161eb671af939258",
+        "environment.json": "222c2944aec5c18ba36998f6cd6b17c5c967e1970609c0215faf9e89a51f3c94"
+      }
+    },
+    {
+      "capacity": 200000,
+      "seed": 1,
+      "mean": 8.466666666666667,
+      "population_sd": 7.894020240381675,
+      "configuration_differences": {},
+      "environment": {
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.4",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "available_memory_bytes": 20557602816
+      },
+      "files_sha256": {
+        "config.json": "38be047e17ba222e43d5f469b692f794bb83fb1843779baf1188379569dd06c2",
+        "evaluations.json": "c8149c6af67e3c10c3d9722bd1bb064864a09a372132d074b12f08b4decd62b2",
+        "result.json": "df34d084aec64a561d44b992bfc9a9f9113340debc2a9965bc1f42bc2580496f",
+        "environment.json": "442dca8dfc0ac95285f1d9570feca3e02d6f3d8cb9f6df4730bf5f56adaea5b9"
+      }
+    },
+    {
+      "capacity": 200000,
+      "seed": 2,
+      "mean": -13.766666666666667,
+      "population_sd": 4.152776848755006,
+      "configuration_differences": {},
+      "environment": {
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.4",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 6794862592
+      },
+      "files_sha256": {
+        "config.json": "1de7953d75e7be6086df8d89fd7231a2f3c44f95d9ae1121edd4adcc8a22b00e",
+        "evaluations.json": "1b8f689f252b1e9ebd3b21ac25783cda71b6785715d113ff1cbd80d58fa2dc2e",
+        "result.json": "63acb567e04d051b9803056687bedce4a812f9b396a525af7c57029d3390a77d",
+        "environment.json": "e33251ce0f0080559561fe02b6cce4d0a84389b233ee2c4e351b03fbb1472797"
+      }
+    },
+    {
+      "capacity": 200000,
+      "seed": 3,
+      "mean": -14.866666666666667,
+      "population_sd": 3.2427697352040825,
+      "configuration_differences": {},
+      "environment": {
+        "torch": "2.4.1+cu121",
+        "numpy": "2.5.4",
+        "gymnasium": "1.0.0",
+        "ale": "0.10.1",
+        "device": "cuda",
+        "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+        "available_memory_bytes": 28255551488
+      },
+      "files_sha256": {
+        "config.json": "8ec01fe16826166a84188da4d004a0d8cfa6ab783ad231c916ae162c16f1ba6c",
+        "evaluations.json": "21266dec3fdb9c6c448df3056be36311d899a45fc04a864c56a58dc29bc1712c",
+        "result.json": "8da315a61ed62a87ac569e98a7859655a9de4247d82354748fedf484a0602fe6",
+        "environment.json": "ed314bbf03df555d4ced91b624ce072dfdba706664ce77ca6d2166c815379867"
+      }
+    }
+  ]
+}

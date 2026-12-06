@@ -1,0 +1,74 @@
+{
+  "author": "\u9648\u535a\u6587 2260031814",
+  "branch_horizon_decisions": 600,
+  "date": "2026-12-06",
+  "epsilon_student": 0.0,
+  "epsilon_target": 0.05,
+  "fork_families": 64,
+  "fork_rule": "first outgoing ball after first ordinary point",
+  "frame_cap": 6000000,
+  "interval": "family bootstrap, 20000 replicates, seed 1256",
+  "mechanism": "alternating versus blocked controls match duration and requested direction counts; saturation/trajectory effects recorded",
+  "opening_seeds": [
+    90000,
+    90099
+  ],
+  "paired_games": 100,
+  "primary_game_metric": "student minus teacher in right-player ordinary-point share, mean of per-family differences",
+  "source_sha256": "615810cad1b28bef1cae51d06433707d2d27131b933fcf7dc0c2c4297ba1952b",
+  "student": 29102,
+  "target_seed": 1,
+  "variants": {
+    "alternating_down": {
+      "direction": 3,
+      "duration": 8,
+      "kind": "alternating",
+      "period": 1
+    },
+    "alternating_up": {
+      "direction": 2,
+      "duration": 8,
+      "kind": "alternating",
+      "period": 1
+    },
+    "base": {
+      "direction": 2,
+      "duration": 8,
+      "kind": "base",
+      "period": 1
+    },
+    "blocked_down": {
+      "direction": 3,
+      "duration": 8,
+      "kind": "blocked",
+      "period": 1
+    },
+    "blocked_up": {
+      "direction": 2,
+      "duration": 8,
+      "kind": "blocked",
+      "period": 1
+    },
+    "down": {
+      "direction": 3,
+      "duration": 8,
+      "kind": "constant",
+      "period": 1
+    },
+    "hold": {
+      "direction": 2,
+      "duration": 8,
+      "kind": "hold",
+      "period": 1
+    },
+    "up": {
+      "direction": 2,
+      "duration": 8,
+      "kind": "constant",
+      "period": 1
+    }
+  },
+  "video_diagnostic": "formal-70304, immediately after first normal point; excluded from independent families",
+  "wins": "natural completion only; timeouts remain in denominator as non-wins",
+  "zero_point_games": "undefined share; omit only from this paired share statistic and report count"
+}

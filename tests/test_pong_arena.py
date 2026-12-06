@@ -34,6 +34,15 @@ from miae01_dqn.pong_arena import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def require_real_backend_for_simulator_tests(request):
+    if request.node.originalname != 'test_process_block_is_last_two_max_then_area_resize_then_gray':
+        pytest.importorskip('pettingzoo', reason='real dual-player Pong uses Linux/WSL dependencies')
+        pytest.importorskip('multi_agent_ale_py', reason='Multi-Agent ALE 0.1.12 has no Windows wheel')
+
+
 DEFAULT_TARGET = (
     REPO_ROOT.parent
     / "MIAE01E1-1-local-training"

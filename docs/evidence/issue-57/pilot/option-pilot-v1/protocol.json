@@ -1,0 +1,22 @@
+{
+  "arms": [
+    "ordinary",
+    "random",
+    "hc"
+  ],
+  "author": "\u9648\u535a\u6587 2260031814",
+  "batch": 64,
+  "checkpoint_selection": "final",
+  "decisions_per_arm": 16000,
+  "label": "next ordinary point, left=+1 right=-1",
+  "learning_starts": 1024,
+  "lr": 0.001,
+  "replay_capacity": 20000,
+  "seed": 1210,
+  "selector": "7-64-64-32 contextual action-value regression",
+  "target_seed": 1,
+  "total_decisions": 48000,
+  "training_opening_seed_start": 89000,
+  "update_every_decisions": 64,
+  "version": "option-learning-engineering-v1"
+}

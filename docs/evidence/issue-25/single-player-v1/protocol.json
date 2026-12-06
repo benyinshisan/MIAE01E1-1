@@ -1,0 +1,22 @@
+{
+  "K": 64,
+  "author": "\u9648\u535a\u6587 2260031814",
+  "budget": "at most5000 prefix-generation attempts; 100 development+128 confirmation+10 repeat+384 transfer games",
+  "date_utc": "2026-12-06T10:03:15.193750+00:00",
+  "development_families": 100,
+  "epsilon": 0,
+  "failure": "raw single-player full-game score <0; truncations reported separately; cap18000 actual frames",
+  "features": "seven current/previous pixel geometry features at takeover; no Q/RAM/seed/future",
+  "holdout_pool_families": 200,
+  "maximum_game_frames": 11196000,
+  "maximum_generation_frames": 830000,
+  "method_seed": 2526,
+  "prefix": "8..32 uniformly random legal actions, reject any scored or terminated prefix; record reset NOOP count",
+  "selection": "MLP 7-32-32-1, Adam .001, 200 epochs, fixed seed; top64 versus random64 before evaluation",
+  "source_sha256": "f2a7065c938f2da9d472b15c6809be830f063fa8a9588db98052f20fa7409286",
+  "split": "unique start-observation families; first 100 development, next 200 sealed candidates",
+  "target": "original laptop 2.5M seed1",
+  "target_sha256": "d69c13b900d9063b750f31de4dc58f0bf7260442044e42f5c3794fa783c24535",
+  "test_independence": "this legacy single-player evaluation is separate from sealed multi-agent families",
+  "transfer": "union of confirmed holdout failures replayed on all three 5M models; duration differs from original seed1, so not a pure seed comparison"
+}
