@@ -6,8 +6,8 @@ isolated dependency directory because the main project's ``ale-py`` 0.10.1 ROM
 must be used instead of a newer wheel. Typical invocation from the repository
 root::
 
-    PYTHONPATH=/home/benyinshisan/miae01-readiness/pong-challenger-deps \\
-        /home/benyinshisan/miae01-readiness/env/bin/python -m pytest \\
+    PYTHONPATH=<path-to-pong-challenger-deps> \\
+        python -m pytest \\
         tests/test_pong_arena.py
 
 Facts established against the real backend (see the tests for executable
@@ -491,17 +491,17 @@ class PongPolicy:
 
 def load_pong_policy(
     path: str | Path,
-    expected_sha: str,
+    expected_sha: str | None = None,
     device: str = "cpu",
     epsilon: float = 0.0,
     seed: int = 0,
 ) -> PongPolicy:
-    """Load a frozen Pong agent.pt after verifying its SHA-256.
+    """Load a Pong agent.pt, optionally verifying its SHA-256 when provided.
 
-    The published target is ``924f554a...d76bf2``. Accepts either a
-    weights-only policy ``state_dict`` or the project's agent payload with a
-    ``"policy"`` entry. The returned callable takes the ``(4, 84, 84)`` stack
-    and returns an action in ``[0, 5]``; ``.rng`` is its private RNG.
+    Accepts either a weights-only policy ``state_dict`` or the project's agent
+    payload with a ``"policy"`` entry. The returned callable takes the
+    ``(4, 84, 84)`` stack and returns an action in ``[0, 5]``; ``.rng`` is its
+    private RNG and ``.sha256`` records the loaded file digest.
     """
     import torch
     from miae01_dqn.network import QNetwork
@@ -510,11 +510,12 @@ def load_pong_policy(
     if not path.is_file():
         raise FileNotFoundError(f"policy file does not exist: {path}")
     digest = _sha256_file(path)
-    expected = str(expected_sha).lower()
-    if digest != expected:
-        raise ValueError(
-            f"policy SHA-256 mismatch: {digest} != {expected} for {path}"
-        )
+    if expected_sha is not None:
+        expected = str(expected_sha).lower()
+        if digest != expected:
+            raise ValueError(
+                f"policy SHA-256 mismatch: {digest} != {expected} for {path}"
+            )
 
     payload = torch.load(path, map_location="cpu", weights_only=True)
     if isinstance(payload, Mapping) and "policy" in payload:

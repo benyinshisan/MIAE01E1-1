@@ -20,6 +20,6 @@ dependencies:
       # --- torch 故意不写在这里 ---
       # 装哪个轮子取决于机器，装完环境后手动执行一次：
       #   无 GPU：pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
-      #   有 CUDA：pip install torch==2.4.1
+      #   有 CUDA：pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cu121
       # --- 测试用 ---
       - pytest==9.2.0

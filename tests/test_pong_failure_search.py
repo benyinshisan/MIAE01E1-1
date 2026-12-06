@@ -713,8 +713,10 @@ def test_load_pong_policy_verifies_sha_and_exposes_reproducible_rng(tmp_path):
     digest = search.sha256_file(path)
 
     policy = search.load_pong_policy(path, digest, epsilon=0.0, seed=5)
+    policy_no_sha = search.load_pong_policy(path, epsilon=0.0, seed=5)
     stack = np.zeros(search.STACK_SHAPE, dtype=np.uint8)
     assert isinstance(policy(stack), int)
+    assert policy_no_sha(stack) == policy(stack)
     assert 0 <= policy(stack) < search.N_ACTIONS
     assert policy.rng is not None
 

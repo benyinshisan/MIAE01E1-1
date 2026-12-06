@@ -130,7 +130,7 @@ def load_native_policy(
                                  architecture="native-row")
 
 
-def load_imitation_policy(path, expected_sha, *, architecture, device="cpu", epsilon=0.0, seed=0):
+def load_imitation_policy(path, expected_sha=None, *, architecture, device="cpu", epsilon=0.0, seed=0):
     if architecture == "nature":
         return load_pong_policy(path, expected_sha, device=device, epsilon=epsilon, seed=seed)
     networks = {"native-row": NativeRowNetwork, "pixel-geometry": PixelGeometryNetwork}

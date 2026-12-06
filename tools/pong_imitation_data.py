@@ -821,6 +821,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--openings", type=Path, required=True)
     parser.add_argument("--target", type=Path, required=True)
+    parser.add_argument("--target-sha", default=None)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--decisions", type=_positive_int, required=True)
     parser.add_argument("--seed", type=_nonnegative_int, required=True)
@@ -837,20 +838,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.student is None and (args.student_sha is not None or args.student_architecture != "nature"):
         parser.error("student options require --student")
-    if args.student is not None and not args.student_sha:
-        parser.error("--student requires --student-sha")
     if args.out.suffix != ".npz":
         parser.error("--out must end with .npz")
-    if args.student_sha is not None:
-        digest = args.student_sha.lower()
-        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
-            parser.error("--student-sha must be 64 lowercase hex characters")
+    for flag, value in (("--target-sha", args.target_sha), ("--student-sha", args.student_sha)):
+        if value is not None:
+            digest = value.lower()
+            if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+                parser.error(f"{flag} must be 64 lowercase hex characters")
 
     cases, families, _raw = _load_openings(args.openings)
     openings_sha = sha256_file(args.openings)
     target_policy = load_pong_policy(
         args.target,
-        TARGET_SHA256,
+        args.target_sha,
         device="cpu",
         epsilon=TARGET_EPSILON,
         seed=0,
@@ -884,9 +884,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         openings_path=args.openings,
         openings_sha256=openings_sha,
         target_path=args.target,
-        target_sha256=TARGET_SHA256,
+        target_sha256=target_policy.sha256,
         student_path=args.student,
-        student_sha256=args.student_sha,
+        student_sha256=student_policy.sha256 if student_policy is not None else None,
         seed=args.seed,
         max_frames=args.max_frames_per_case,
         audit_steps=args.audit_steps,

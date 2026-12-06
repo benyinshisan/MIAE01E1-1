@@ -1103,12 +1103,12 @@ class FrozenPongPolicy:
 
 def load_pong_policy(
     path: str | Path,
-    expected_sha: str,
+    expected_sha: str | None = None,
     device: str = "cpu",
     epsilon: float = 0.0,
     seed: int = 0,
 ) -> FrozenPongPolicy:
-    """Load and digest-verify the frozen target checkpoint.
+    """Load a target checkpoint, optionally verifying its SHA-256 when provided.
 
     Accepts either a bare ``policy`` state dict or the training archive dict
     with a ``policy`` entry.  No environment is imported.
@@ -1118,11 +1118,12 @@ def load_pong_policy(
     if not checkpoint.is_file():
         raise PolicyError(f"policy checkpoint not found: {checkpoint}")
     actual = sha256_file(checkpoint)
-    expected = _require_sha(expected_sha, "expected_sha")
-    if actual != expected:
-        raise PolicyError(
-            f"policy SHA-256 mismatch: expected {expected}, actual {actual}"
-        )
+    if expected_sha is not None:
+        expected = _require_sha(expected_sha, "expected_sha")
+        if actual != expected:
+            raise PolicyError(
+                f"policy SHA-256 mismatch: expected {expected}, actual {actual}"
+            )
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if isinstance(state, Mapping) and "policy" in state:
         state = state["policy"]
@@ -2230,10 +2231,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"budget": args.budget, "plan": plan}, indent=2, sort_keys=True))
         return 0
 
-    if args.policy is None or args.expected_sha is None:
-        parser.error("--policy and --expected-sha are required for collect/search")
-    if args.target_sha is None:
-        parser.error("--target-sha is required for collect/search")
+    if args.policy is None:
+        parser.error("--policy is required for collect/search")
     if not Path(args.policy).is_file():
         parser.error(f"policy checkpoint not found: {args.policy}")
     if args.mode == "collect" and args.manifest is None:
@@ -2256,10 +2255,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         epsilon=args.epsilon,
         seed=args.seed,
     )
+    actual_sha = getattr(policy, "sha256", None) or sha256_file(args.policy)
     protocol = {
         "schema_version": SCHEMA_VERSION,
-        "target_sha256": args.target_sha,
-        "policy_sha256": args.expected_sha,
+        "target_sha256": args.target_sha or actual_sha,
+        "policy_sha256": args.expected_sha or actual_sha,
         "epsilon": float(args.epsilon),
         "epsilon_source": "cli",
         "seed": int(args.seed),

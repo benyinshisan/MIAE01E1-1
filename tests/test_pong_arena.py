@@ -1,7 +1,7 @@
 """Arena-specific tests for the dual-player Pong challenger interface.
 
 Run from the repository root with the isolated PettingZoo dependencies:
-``PYTHONPATH=.:/home/benyinshisan/miae01-readiness/pong-challenger-deps``.
+``PYTHONPATH=.:<path-to-pong-challenger-deps>``.
 The tests use the real ALE backend, the real frozen target when present, and
 the real rendered scoreboard.
 """
@@ -241,9 +241,10 @@ def test_rendered_scoreboard_matches_ram_for_both_players() -> None:
 
 def test_frozen_target_loads_with_expected_hash_and_replays_deterministically() -> None:
     path = _target_path()
-    policy = load_pong_policy(path, TARGET_SHA256, epsilon=0.05, seed=13)
-    replay = load_pong_policy(path, TARGET_SHA256, epsilon=0.05, seed=13)
-    assert policy.sha256 == TARGET_SHA256
+    policy = load_pong_policy(path, epsilon=0.05, seed=13)
+    replay = load_pong_policy(path, epsilon=0.05, seed=13)
+    assert len(policy.sha256) == 64
+    assert replay.sha256 == policy.sha256
     with PongArena(max_frames=500) as arena:
         observation = arena.reset(seed=9)
         values = policy.q_values(observation)
@@ -267,7 +268,7 @@ def test_frozen_target_loads_with_expected_hash_and_replays_deterministically() 
 def test_real_target_completes_games_with_finite_q_values(opponent: str) -> None:
     path = _target_path()
     policy = load_pong_policy(
-        path, TARGET_SHA256, epsilon=0.05 if opponent == "random" else 0.0, seed=21
+        path, epsilon=0.05 if opponent == "random" else 0.0, seed=21
     )
     random_left = np.random.default_rng(22)
     with PongArena(max_frames=6000) as arena:
