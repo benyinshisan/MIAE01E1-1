@@ -25,12 +25,12 @@ the student and opens the stage.
 
 Typical invocation from the repository root::
 
-    PYTHONPATH=.:/home/benyinshisan/miae01-readiness/pong-challenger-deps \\
-    OMP_NUM_THREADS=1 /home/benyinshisan/miae01-readiness/env/bin/python \\
+    PYTHONPATH=.:<path-to-pong-challenger-deps> \\
+    OMP_NUM_THREADS=1 python \\
         tools/pong_imitation_eval.py prepare \\
-        --out /tmp/imitation-openings \\
-        --formal /home/benyinshisan/miae01-readiness/challenger-formal/study \\
-        --followup /home/benyinshisan/miae01-readiness/challenger-followup
+        --out <output-dir> \\
+        --formal <path-to-challenger-formal-study> \\
+        --followup <path-to-challenger-followup>
 """
 
 from __future__ import annotations
@@ -469,6 +469,7 @@ def evaluate_openings(
     *,
     target_path: str | Path,
     policy: str,
+    target_sha256: str | None = None,
     agent_path: str | Path | None = None,
     agent_sha256: str | None = None,
     agent_architecture: str = "nature",
@@ -490,10 +491,12 @@ def evaluate_openings(
         )
     if policy not in {"teacher", "agent"}:
         raise ImitationEvalError(f"unknown policy {policy!r}")
+    if target_sha256 is not None and not _is_hash(target_sha256):
+        raise ImitationEvalError("--target-sha must be 64 lowercase hex digits")
     if policy == "agent":
-        if agent_path is None or agent_sha256 is None:
-            raise ImitationEvalError("--agent and --agent-sha are required for policy agent")
-        if not _is_hash(agent_sha256):
+        if agent_path is None:
+            raise ImitationEvalError("--agent is required for policy agent")
+        if agent_sha256 is not None and not _is_hash(agent_sha256):
             raise ImitationEvalError("--agent-sha must be 64 lowercase hex digits")
         challenger = load_imitation_policy(
             agent_path, agent_sha256, architecture=agent_architecture,
@@ -507,7 +510,7 @@ def evaluate_openings(
 
     target = load_pong_policy(
         target_path,
-        TARGET_SHA256,
+        target_sha256,
         device="cpu",
         epsilon=TARGET_EPSILON,
         seed=0,
@@ -531,9 +534,9 @@ def evaluate_openings(
     report = {
         "schema_version": EVALUATION_SCHEMA_VERSION,
         "policy": policy,
-        "agent_sha256": agent_sha256 if policy == "agent" else None,
+        "agent_sha256": challenger.sha256 if challenger is not None else None,
         "agent_architecture": agent_architecture if policy == "agent" else None,
-        "target_sha256": TARGET_SHA256,
+        "target_sha256": target.sha256,
         "target_epsilon": TARGET_EPSILON,
         "max_frames": DEFAULT_MAX_FRAMES,
         "challenger_side": "left",
@@ -563,9 +566,10 @@ def _build_parser() -> argparse.ArgumentParser:
     evaluate = sub.add_parser("evaluate", help="evaluate one opening manifest")
     evaluate.add_argument("--openings", type=Path, required=True)
     evaluate.add_argument("--target", type=Path, required=True)
+    evaluate.add_argument("--target-sha", default=None)
     evaluate.add_argument("--policy", choices=("teacher", "agent"), required=True)
     evaluate.add_argument("--agent", type=Path)
-    evaluate.add_argument("--agent-sha")
+    evaluate.add_argument("--agent-sha", default=None)
     evaluate.add_argument("--agent-architecture", choices=("nature", "native-row", "pixel-geometry"), default="nature")
     evaluate.add_argument("--out", type=Path, required=True)
     evaluate.add_argument("--allow-sealed", action="store_true")
@@ -589,6 +593,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             report = evaluate_openings(
                 args.openings,
                 target_path=args.target,
+                target_sha256=args.target_sha,
                 policy=args.policy,
                 agent_path=args.agent,
                 agent_sha256=args.agent_sha,

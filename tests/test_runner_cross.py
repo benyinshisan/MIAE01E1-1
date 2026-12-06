@@ -48,6 +48,7 @@ DOCUMENTED_ARTIFACTS = (
 # alphanumeric or by URL scheme punctuation. Without the lookbehind this regex
 # also matches "https://" and the escaped newline in "algo:\n".
 DRIVE_PATH = re.compile(r"(?<![A-Za-z0-9+.\-])[A-Za-z]:[\\/]")
+POSIX_HOME_PATH = re.compile(r"(?<![A-Za-z0-9_.\-/])/(?:home|Users)/[A-Za-z0-9._-]+")
 
 
 def _run_cli(log_dir: Path, seed: int = 1, **overrides) -> Path:
@@ -180,26 +181,42 @@ def test_cuda_request_is_rejected_without_cuda(tmp_path):
     assert not (tmp_path / cfg.run.run_name).exists()
 
 
-def test_no_machine_specific_paths_in_tracked_sources():
-    """Issue #13 item 3: no absolute drive paths in versioned code or config."""
-    root = Path(__file__).resolve().parents[1]
+def _iter_source_files(root: Path) -> list[str]:
+    """List tracked source/config files, or fall back to a directory walk without .git."""
     git = shutil.which("git")
-    if git is None:  # pragma: no cover - developer machine without git on PATH
-        pytest.skip("git is not available")
-    tracked = subprocess.run(
-        [git, "ls-files", "*.py", "*.yml", "*.toml"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.split()
-    assert tracked, "git returned no tracked files"
-    offenders = [
-        rel
-        for rel in tracked
-        if not rel.startswith("runs/")
-        and DRIVE_PATH.search((root / rel).read_text(encoding="utf-8", errors="ignore"))
-    ]
+    if git is not None and (root / ".git").exists():
+        proc = subprocess.run(
+            [git, "ls-files", "*.py", "*.yml", "*.toml"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout.split()
+
+    ignored = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "build", "dist", "runs"}
+    files: list[str] = []
+    for suffix in ("*.py", "*.yml", "*.toml"):
+        for path in root.rglob(suffix):
+            rel_parts = path.relative_to(root).parts
+            if any(part in ignored or part.endswith(".egg-info") for part in rel_parts):
+                continue
+            files.append(path.relative_to(root).as_posix())
+    return sorted(files)
+
+
+def test_no_machine_specific_paths_in_tracked_sources():
+    """Issue #13 item 3: no absolute local paths in versioned code or config."""
+    root = Path(__file__).resolve().parents[1]
+    tracked = _iter_source_files(root)
+    assert tracked, "no source or config files found"
+    offenders = []
+    for rel in tracked:
+        if rel.startswith("runs/"):
+            continue
+        text = (root / rel).read_text(encoding="utf-8", errors="ignore")
+        if DRIVE_PATH.search(text) or POSIX_HOME_PATH.search(text):
+            offenders.append(rel)
     assert not offenders, f"machine-specific paths in {offenders}"
 
 

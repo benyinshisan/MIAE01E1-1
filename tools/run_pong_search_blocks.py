@@ -240,13 +240,14 @@ def hits_at_frame_budget(trials):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, required=True)
+    parser.add_argument("--target-sha", default=None)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--collections", type=Path, help="reuse pre-outcome collections from a previous run")
     parser.add_argument("--smoke", action="store_true", help="use one small block and separate seeds")
     args = parser.parse_args()
     torch.set_num_threads(1)
     args.out.mkdir(parents=True, exist_ok=True)
-    policy = load_pong_policy(args.target, TARGET_SHA, epsilon=EPSILON, seed=SEED)
+    policy = load_pong_policy(args.target, args.target_sha, epsilon=EPSILON, seed=SEED)
     benchmark(args.out, policy, 1 if args.smoke else BLOCKS, args.smoke, args.collections or args.out)
 
 

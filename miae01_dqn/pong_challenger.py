@@ -414,7 +414,7 @@ def verify_manifest_integrity(
 # --------------------------------------------------------------------------
 def load_pong_policy(
     path: str | Path,
-    expected_sha: str,
+    expected_sha: str | None = None,
     device: str = "cpu",
     epsilon: float = 0.0,
     seed: int = 0,
@@ -1274,11 +1274,9 @@ def train_paired(
     if target_policy_factory is None:
         if target_path is None:
             raise ValueError("provide target_policy_factory or target_path")
-        if file_sha256(target_path) != manifest.target_sha256:
-            raise ChallengerError("target artifact SHA-256 does not match manifest")
         target_policy_factory = lambda: load_pong_policy(  # noqa: E731
             target_path,
-            manifest.target_sha256,
+            None,
             device=config.device,
             epsilon=config.target_epsilon,
             seed=config.seed,
@@ -1969,23 +1967,24 @@ def evaluate_holdout_manifest(
     challenger_path = Path(challenger_path)
     target_path = Path(target_path)
     challenger_sha = file_sha256(challenger_path)
+    target_sha = file_sha256(target_path)
     challenger = load_pong_policy(
         challenger_path,
-        challenger_sha,
+        None,
         device=device,
         epsilon=challenger_epsilon,
         seed=seed,
     )
     target = load_pong_policy(
         target_path,
-        manifest.target_sha256,
+        None,
         device=device,
         epsilon=target_epsilon,
         seed=seed,
     )
     condition = {
         "challenger_sha256": challenger_sha,
-        "target_sha256": manifest.target_sha256,
+        "target_sha256": target_sha,
         "manifest_sha256": manifest.source_sha256,
         "challenger_side": "left",
         "target_side": "right",

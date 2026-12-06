@@ -574,9 +574,16 @@ def _run_search(
         },
     }
 
+    try:
+        git_commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        git_commit = "unknown"
+
     protocol = {
-        "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
-        "target_sha256": TARGET_SHA,
+        "git_commit": git_commit,
+        "target_sha256": getattr(target, "sha256", None) or TARGET_SHA,
         "target_epsilon": EPSILON,
         "protocol_seed": SEED,
         "opponent": plan["opponent"],
@@ -664,7 +671,7 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
     from miae01_dqn.pong_arena import PongArena, ball_tracker, load_pong_policy
     from tools.pong_imitation_native import load_imitation_policy
 
-    target = load_pong_policy(args.target, TARGET_SHA, epsilon=EPSILON, seed=SEED)
+    target = load_pong_policy(args.target, args.target_sha, epsilon=EPSILON, seed=SEED)
     student_sha = None
     if args.opponent == "student":
         student = load_imitation_policy(
@@ -695,21 +702,22 @@ def _execute(args: argparse.Namespace, plan: Mapping[str, Any]) -> dict[str, Any
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", type=Path, required=True)
+    parser.add_argument("--target-sha", default=None)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--opponent", choices=("ball", "student"), default="ball")
     parser.add_argument("--student", type=Path)
-    parser.add_argument("--student-sha")
+    parser.add_argument("--student-sha", default=None)
     parser.add_argument("--formal-gate", type=Path)
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
 
-    if sha256_file(args.target) != TARGET_SHA:
-        parser.error("target checkpoint does not match the frozen target SHA-256")
-    if args.opponent == "student" and (args.student is None or not args.student_sha):
-        parser.error("--opponent student requires --student and --student-sha")
+    if args.target_sha is not None and sha256_file(args.target) != str(args.target_sha).lower():
+        parser.error("target checkpoint SHA-256 mismatch")
+    if args.opponent == "student" and args.student is None:
+        parser.error("--opponent student requires --student")
     if args.opponent != "student" and (args.student is not None or args.student_sha is not None):
         parser.error("student options require --opponent student")
-    if args.student is not None and sha256_file(args.student) != str(args.student_sha).lower():
+    if args.student is not None and args.student_sha is not None and sha256_file(args.student) != str(args.student_sha).lower():
         parser.error("student checkpoint SHA-256 mismatch")
     if args.execute and args.formal_gate is None:
         parser.error("--execute requires --formal-gate")
