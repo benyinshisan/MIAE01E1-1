@@ -10,7 +10,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import threading
@@ -206,47 +205,50 @@ def test_atomic_manifest_concurrent_appends_are_not_lost(tmp_path):
 
 
 _HOLD_LOCK_SCRIPT = """
-import sys, time
+import msvcrt
+import sys
 from pathlib import Path
 
-from miae01_dqn.pong_failure_search import _manifest_lock
-
-with _manifest_lock(Path(sys.argv[1])):
-    print("locked", flush=True)
-    time.sleep(30)
+with Path(sys.argv[1]).open("a+b") as handle:
+    handle.seek(0)
+    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    Path(sys.argv[2]).touch()
+    sys.stdin.buffer.read()
 """
 
 
-@pytest.mark.skipif(os.name != "nt", reason="Windows byte-range locks are what time out here")
+@pytest.mark.skipif(os.name != "nt", reason="Windows byte-range lock timeout")
 def test_manifest_lock_times_out_when_another_process_holds_it(tmp_path):
-    """A peer holding the sidecar lock must surface as TimeoutError, not a stall."""
+    """A peer holding the manifest lock prevents an append until release."""
 
     path = tmp_path / "manifest.json"
-    repo_root = Path(__file__).resolve().parents[1]
+    lock_path = path.with_name(path.name + ".lock")
+    ready = tmp_path / "lock-acquired"
     holder = subprocess.Popen(
-        [sys.executable, "-c", _HOLD_LOCK_SCRIPT, str(path)],
-        cwd=str(repo_root),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
+        [sys.executable, "-c", _HOLD_LOCK_SCRIPT, str(lock_path), str(ready)],
+        stdin=subprocess.PIPE,
     )
     try:
-        assert holder.stdout is not None
-        handshake = holder.stdout.readline().strip()
-        assert handshake == "locked", handshake
+        startup_deadline = time.monotonic() + 10
+        while not ready.is_file():
+            assert holder.poll() is None, "lock holder exited before acquiring the lock"
+            assert time.monotonic() < startup_deadline, "lock holder did not become ready"
+            time.sleep(0.02)
 
         started = time.monotonic()
-        with pytest.raises(TimeoutError):
+        with pytest.raises(TimeoutError, match="manifest lock busy"):
             search.append_manifest_cases(path, "d" * 64, [_case("famLock:0", 7_000)])
         elapsed = time.monotonic() - started
-        assert 1.0 <= elapsed <= 10.0, elapsed
-        # The limit is meant to be seconds, not the previous 30 s stall.
-        assert elapsed < 15.0, elapsed
+        assert 2.5 <= elapsed <= 10.0, elapsed
+        assert not path.exists()
     finally:
-        holder.kill()
-        holder.wait(timeout=10)
+        holder.stdin.close()
+        try:
+            holder.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            holder.kill()
+            holder.wait(timeout=5)
 
-    # Once the peer is gone the lock is reusable and the append succeeds.
     manifest = search.append_manifest_cases(path, "d" * 64, [_case("famLock:0", 7_000)])
     assert [case["id"] for case in manifest["cases"]] == ["famLock:0"]
 
