@@ -1,0 +1,14 @@
+{
+  "python": "3.12.16",
+  "torch": "2.4.1+cu121",
+  "numpy": "2.5.5",
+  "gymnasium": "1.0.0",
+  "ale": "0.10.1",
+  "opencv": "5.0.0",
+  "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "cuda": "12.1",
+  "cudnn": "90100",
+  "device": "cuda",
+  "device_name": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "available_memory_bytes": 18192375808
+}

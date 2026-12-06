@@ -32,9 +32,13 @@ additional training under our recipe. [Paper/code counting audit](paper-code-aud
 
 **Replay capacity.** Our 200k replay capacity retains one fifth as many entries
 as the paper's one-million-entry buffer. This changes the history available for
-sampling. Its effect on Pong score is unmeasured without a capacity comparison
-at fixed seeds, training budget and evaluation protocol. [Deviation table](deviations.md)
+sampling. A fixed-seed, fixed-budget comparison is now archived: at 50k the
+three per-seed differences against 200k are -6.400, +7.400 and +10.233 (mean
++3.744); at 100k they are -13.967, +2.467 and +6.733 (mean -1.589). The spread
+is large and the effect is not monotonic, so this does not support a simple
+"larger buffer is better" claim. [Deviation table](deviations.md)
 · [Capacity experiment #27](https://github.com/benyinshisan/MIAE01E1-1/issues/27)
+· [Archived summary](evidence/issue-28/summary.md)
 
 **Seed 1 reproducibility.** Seed 1 scored +8.467 in the RTX 3080 Laptop archive
 and −14.867 when retrained on an RTX 4070 Ti SUPER, a difference of 23.333 raw

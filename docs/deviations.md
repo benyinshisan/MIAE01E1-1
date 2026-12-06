@@ -66,8 +66,9 @@ released-code comparison for D5/D7/D8 is detailed in `paper-code-audit.md`.
 
 - The report's **Setup** section should reference this file rather than restate it.
 - Discuss plausible contributors to the score gap in the report's **Analysis of Discrepancies**.
-  The planned training-budget comparison addresses A2. A separate replay-capacity ablation
-  would address A3.
+  The training-budget comparison addresses A2. The archived 50k/100k replay-capacity
+  ablation addresses A3; see [validation.md](validation.md) and
+  [evidence/issue-28](evidence/issue-28/summary.md).
 - When the implementation lands, replace "expected effect" remarks with measured values.
 
 

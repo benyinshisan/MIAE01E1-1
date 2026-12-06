@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-05T00:36:58.241270+00:00",
+  "generated_at_utc": "2026-12-06T00:23:31.280244+00:00",
   "runs_dir": "runs",
   "output_dir": "docs/evidence/issue-28",
   "capacity": 200000,
@@ -225,7 +225,44 @@
       3
     ]
   },
-  "capacity_ablation": [],
+  "capacity_ablation": [
+    {
+      "capacity": 50000,
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "paired_seeds": 3,
+      "mean_final_return": -2.977777777777778,
+      "mean_paired_difference": 3.744444444444445,
+      "paired_differences": {
+        "1": -6.4,
+        "2": 7.400000000000001,
+        "3": 10.233333333333334
+      },
+      "mean_wall_clock_s": 3832.5574510066654,
+      "mean_rss_bytes": 2492413269.3333335
+    },
+    {
+      "capacity": 100000,
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "paired_seeds": 3,
+      "mean_final_return": -8.311111111111112,
+      "mean_paired_difference": -1.5888888888888886,
+      "paired_differences": {
+        "1": -13.966666666666667,
+        "2": 2.466666666666667,
+        "3": 6.733333333333334
+      },
+      "mean_wall_clock_s": 3814.6972762403348,
+      "mean_rss_bytes": 3904060074.6666665
+    }
+  ],
   "failure_search": {
     "available": true,
     "verified": true,
@@ -334,7 +371,5 @@
       "video_frames": 3034
     }
   },
-  "warnings": [
-    "容量消融: 未找到 200000 以外的完整运行（依赖 Issue #27）"
-  ]
+  "warnings": []
 }

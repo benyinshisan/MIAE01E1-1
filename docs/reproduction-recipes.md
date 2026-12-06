@@ -252,6 +252,6 @@ python tools/replay_pong_imitation_formal.py --root 'docs/evidence/pong-imitatio
 python -m miae01_dqn.summary --runs-dir runs --output-dir docs/evidence/issue-28 --seeds 1,2,3
 ```
 
-輸出 `summary.md`、`summary.json`、逐種子與學習曲線 CSV，以及 `learning_curve.png`。每個種子先取最終 30 局均值，主表再對種子均值計算均值與樣本標準差；缺少種子、訓練未跑滿、最終評測不是 30 局或設定不一致都會列出警告。容量消融仍依賴 #27；失敗搜索與回放命令已在第五節，PR #50 合併後即可用。
+輸出 `summary.md`、`summary.json`、逐種子與學習曲線 CSV，以及 `learning_curve.png`。每個種子先取最終 30 局均值，主表再對種子均值計算均值與樣本標準差；缺少種子、訓練未跑滿、最終評測不是 30 局或設定不一致都會列出警告。50k/100k 容量消融已接入並可在同一張表重算；失敗搜索與回放命令已在第五節，PR #50 合併後即可用。
 
 本指引完成 #29 的安裝、冒煙、主實驗、輸出檢查與失敗回放部分。失敗回放命令以 PR #50 合併提交 `80ea7a0` 為準（原始分支提交 `f369ba8`）；跨種子統計入口 #28 已可用。#13 的非實作者復跑紀錄（`docs/cross-tests-runner.md`，當時 69 passed）與 PR #32 的交叉驗證僅涵蓋其當時命令，本文件不聲稱託管 Colab 或隊友獨立複跑已完成，也不聲稱取得第五節所需的目標與學生權重。

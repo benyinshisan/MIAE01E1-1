@@ -245,4 +245,37 @@ The replay CSV labels `executed_prefix_json` (the actual joint action prefix as
 JSON) and `continuation_seed`; a blank `status` means no status was recorded.
 The default baseline command is unchanged and marks `failure_search`
 unavailable only because `--failure-search-root` was not selected.
-The capacity ablation continues to depend on the paired 50k/100k runs in #27.
+
+### Issue #27 capacity ablation (2026-12-06)
+
+Six runs completed on the RTX 4070 Ti SUPER used for the archive: replay
+capacities 50k and 100k, seeds 1, 2 and 3. Every run used the same 2.5M
+decisions / 10M nominal frames, 30-game evaluations every 1M frames and
+evaluation epsilon 0.05 as the 200k reference; only `algo.replay_capacity`
+changed. Each run has a `verification.json` with the frozen command, source
+commit, `agent.pt` SHA-256 and the maximum `rss_bytes` sample from its
+TensorBoard events.
+
+| Capacity | Seeds | Final mean | Paired difference vs 200k | Mean wall clock | Mean peak RSS |
+|---:|---|---:|---|---:|---:|
+| 50,000 | 1, 2, 3 | -2.978 | +3.744 (per seed: -6.400, +7.400, +10.233) | 3832.6 s | 2.32 GiB |
+| 100,000 | 1, 2, 3 | -8.311 | -1.589 (per seed: -13.967, +2.467, +6.733) | 3814.7 s | 3.64 GiB |
+
+The 200k reference is -6.722 +/- 13.165 across the three seed means. The
+per-seed differences are not a monotonic capacity effect: seed 1 prefers the
+200k buffer, while seeds 2 and 3 score higher at both smaller capacities. The
+combined learning curves are archived as
+[capacity_ablation_learning_curve.png](evidence/issue-28/capacity_ablation_learning_curve.png)
+with the underlying
+[capacity_ablation_learning_curve.csv](evidence/issue-28/capacity_ablation_learning_curve.csv);
+each run also has its own `curves.png` and `evaluations.json`. The archived
+[summary](evidence/issue-28/summary.md) now contains both
+`capacity_ablation` rows and `warnings` is empty. Regenerate it with the same
+default command:
+
+```bash
+python -m miae01_dqn.summary --runs-dir runs --output-dir docs/evidence/issue-28 \
+    --seeds 1,2,3 --failure-search-root docs/evidence/pong-imitation
+```
+
+The six run directories are `runs/seed{1,2,3}_cap{50k,100k}_complete/`.
