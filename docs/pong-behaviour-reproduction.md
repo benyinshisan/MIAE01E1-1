@@ -14,6 +14,14 @@ Place the checked-out Mondayindago `src` directory and this repository on
 `PYTHONPATH`; the required module is `indago_lite.pong_behaviour`. No Parking or
 BiGym runtime is needed for this module. Each worker uses one torch/BLAS thread.
 
+The exact Monday module is published at commit
+[`264b34936b5dc59e956980619a7a2eb24fe8d863`](https://github.com/can-can-need-json/Mondayindago/tree/264b34936b5dc59e956980619a7a2eb24fe8d863)
+in the author's fork and submitted upstream as
+[Mondayindago PR #18](https://github.com/benyinshisan/Mondayindago/pull/18).
+Use that revision while the PR is under review; the upstream main branch does
+not yet contain `indago_lite.pong_behaviour`. The DQN companion is
+[PR #60](https://github.com/benyinshisan/MIAE01E1-1/pull/60).
+
 Obtain the team's four-file weight archive from its custodian. The importer
 validates the three 5M target hashes and student 29102 against prior Git records
 before writing any file, and rejects a destination inside Git. In these examples
