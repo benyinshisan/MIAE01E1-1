@@ -67,6 +67,10 @@ import torch
 from miae01_dqn.network import QNetwork
 
 SCHEMA_VERSION = 1
+# How long a writer waits for the sidecar manifest lock before giving up. Short
+# on purpose: a stuck peer should surface as a TimeoutError, not stall a run for
+# half a minute. Override with MIAE01_MANIFEST_LOCK_TIMEOUT_S for slow shares.
+MANIFEST_LOCK_TIMEOUT_S = float(os.environ.get("MIAE01_MANIFEST_LOCK_TIMEOUT_S", "3.0"))
 SPLITS = ("development", "search", "holdout")
 SPLIT_ORDER = {name: index for index, name in enumerate(SPLITS)}
 N_ACTIONS = 6
@@ -497,14 +501,19 @@ def _manifest_lock(path: Path):
                 handle.seek(0)
                 # Polling releases the GIL between attempts, allowing another
                 # writer thread to finish and release its Windows byte lock.
-                deadline = time.monotonic() + 30.0
+                deadline = time.monotonic() + MANIFEST_LOCK_TIMEOUT_S
                 while True:
                     try:
                         msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
                         break
                     except OSError as exc:
-                        if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK) or time.monotonic() >= deadline:
+                        if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
                             raise
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError(
+                                f"manifest lock busy for more than "
+                                f"{MANIFEST_LOCK_TIMEOUT_S:.0f}s: {lock_path}"
+                            ) from exc
                         time.sleep(0.02)
             else:
                 import fcntl
