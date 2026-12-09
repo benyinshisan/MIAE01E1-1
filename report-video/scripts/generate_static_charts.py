@@ -1,4 +1,4 @@
-"""Generate 3Blue1Brown-themed high-DPI matplotlib charts & schematics for the 9 static slides."""
+"""Generate TokyoNight-themed high-DPI matplotlib charts & schematics for the 9 static slides."""
 from __future__ import annotations
 
 import ast
@@ -15,24 +15,26 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHARTS_DIR = REPO_ROOT / "report-video" / "cache" / "charts"
 
-# 3Blue1Brown dark palette
-BG = "#1C1C1C"
-PANEL = "#151921"
-GRID = "#2E3440"
-TEXT = "#F0F0F0"
-MUTED = "#A0A8B8"
-BLUE = "#58C4DD"
-GREEN = "#83C167"
-GOLD = "#F4D03F"
-RED = "#FC6255"
-TEAL = "#5CD0B3"
-PURPLE = "#C77DFF"
-ORANGE = "#F59E0B"
+# Unified TokyoNight palette (matching style_3b1b.py & s14-s17)
+BG = "#1A1B26"
+PANEL = "#141620"
+GRID = "#292E42"
+BORDER = "#3B4261"
+TEXT = "#C0CAF5"
+MUTED = "#7882A4"
+DIM = "#565F89"
+BLUE = "#7DCFFF"
+GREEN = "#9ECE6A"
+GOLD = "#FFD447"
+RED = "#F7768E"
+TEAL = "#73DACA"
+PURPLE = "#BB9AF7"
+ORANGE = "#FF9E64"
 
 plt.rcParams.update({
     "figure.facecolor": BG,
     "axes.facecolor": PANEL,
-    "axes.edgecolor": "#3A4252",
+    "axes.edgecolor": BORDER,
     "axes.labelcolor": TEXT,
     "xtick.color": MUTED,
     "ytick.color": TEXT,
@@ -63,18 +65,15 @@ def make_p1_arena() -> Path:
     # Left: Pong Court
     court = patches.FancyBboxPatch(
         (0.25, 0.35), 4.7, 2.75, boxstyle="round,pad=0.06,rounding_size=0.14",
-        facecolor="#11161F", edgecolor=BLUE, linewidth=2.2
+        facecolor=PANEL, edgecolor=BLUE, linewidth=2.2
     )
     ax.add_patch(court)
-    # Center dashed net
-    ax.plot([2.6, 2.6], [0.48, 2.98], linestyle="--", color="#3A4558", lw=1.6)
-    # Left paddle (Legal Opponent)
+    ax.plot([2.6, 2.6], [0.48, 2.98], linestyle="--", color=BORDER, lw=1.6)
     ax.add_patch(patches.FancyBboxPatch(
         (0.55, 1.45), 0.16, 0.78, boxstyle="round,pad=0.01,rounding_size=0.04",
         facecolor=TEAL, edgecolor=TEAL
     ))
     ax.text(1.02, 0.56, "Left: Legal\nOpponent", color=TEAL, fontsize=9.5, ha="center", va="bottom", fontweight="bold")
-    # Right paddle (Frozen 5M DQN)
     ax.add_patch(patches.FancyBboxPatch(
         (4.48, 1.15), 0.16, 0.78, boxstyle="round,pad=0.01,rounding_size=0.04",
         facecolor=BLUE, edgecolor=BLUE
@@ -90,7 +89,6 @@ def make_p1_arena() -> Path:
     ax.add_patch(patches.Circle((bx[-1], by[-1]), 0.11, facecolor=GOLD, edgecolor=TEXT, lw=1.0))
     ax.text(2.6, 2.84, "Atari Pong (ALE / Multi-Agent)", color=TEXT, fontsize=10.5, ha="center", fontweight="bold")
 
-    # Arrow -> Pixel Stack
     ax.annotate("", xy=(5.65, 1.72), xytext=(5.05, 1.72),
                 arrowprops=dict(arrowstyle="-|>", color=GOLD, lw=2.2))
 
@@ -99,35 +97,32 @@ def make_p1_arena() -> Path:
         off = i * 0.11
         ax.add_patch(patches.Rectangle(
             (5.75 + off, 1.12 - off * 0.6), 1.35, 1.35,
-            facecolor="#1B2838", edgecolor=BLUE, lw=1.4, alpha=0.88
+            facecolor="#1F2335", edgecolor=BLUE, lw=1.4, alpha=0.90
         ))
     ax.text(6.60, 0.44, "4×84×84 uint8\nRaw Pixels", color=BLUE, fontsize=9.8, ha="center", fontweight="bold")
 
-    # Arrow -> CNN + Q-head
     ax.annotate("", xy=(8.05, 1.72), xytext=(7.48, 1.72),
                 arrowprops=dict(arrowstyle="-|>", color=GOLD, lw=2.2))
 
     # Right: Nature DQN Box -> Q-values
     dqn = patches.FancyBboxPatch(
         (8.15, 0.95), 2.8, 1.65, boxstyle="round,pad=0.06,rounding_size=0.14",
-        facecolor="#13252A", edgecolor=GREEN, lw=2.0
+        facecolor="#17292A", edgecolor=GREEN, lw=2.0
     )
     ax.add_patch(dqn)
     ax.text(9.55, 2.25, "Nature DQN (PyTorch)", color=GREEN, fontsize=11, ha="center", fontweight="bold")
     ax.text(9.55, 1.78, "3 Conv → FC512 → Q(s, a)", color=TEXT, fontsize=9.5, ha="center", family="DejaVu Sans Mono")
-    # Mini action bars inside
     acts = [("NOOP", 0.45, MUTED), ("UP", 0.92, GOLD), ("DOWN", 0.30, MUTED)]
     for idx, (lbl, val, col) in enumerate(acts):
         y = 1.44 - idx * 0.20
         ax.text(8.35, y, lbl, color=col, fontsize=8.2, va="center", family="DejaVu Sans Mono", fontweight="bold")
         ax.add_patch(patches.Rectangle((9.05, y - 0.055), val * 1.65, 0.11, facecolor=col, alpha=0.88))
 
-
     return save_fig(fig, "chart_p1_arena.png")
 
 
 def make_p1_2_benchmark() -> Path:
-    """Page 2 visual: Pong Score Spectrum (Random -> Human -> Nature DQN) + Scope comparison."""
+    """Page 2 visual: Pong Score Spectrum (Random -> Human -> Nature DQN)."""
     fig, ax = plt.subplots(figsize=(7.6, 5.2))
     fig.patch.set_facecolor(BG)
     ax.set_facecolor(PANEL)
@@ -137,11 +132,10 @@ def make_p1_2_benchmark() -> Path:
     colors = [RED, GOLD, GREEN]
     y_pos = np.arange(len(labels))
 
-    ax.axvline(0, color="#556070", lw=1.3, linestyle="--")
+    ax.axvline(0, color=DIM, lw=1.3, linestyle="--")
     ax.axvline(9.3, color=GOLD, lw=1.2, linestyle=":", alpha=0.7)
 
-    bars = ax.barh(y_pos, vals, height=0.48, color=colors, alpha=0.88, edgecolor=TEXT, linewidth=0.8)
-    # Error bar for Nature DQN (±1.3 eval-game SD)
+    ax.barh(y_pos, vals, height=0.48, color=colors, alpha=0.88, edgecolor=TEXT, linewidth=0.8)
     ax.errorbar(18.9, 2, xerr=1.3, fmt="none", ecolor=TEXT, elinewidth=2.0, capsize=5)
 
     for y, v, c in zip(y_pos, vals, colors):
@@ -161,7 +155,6 @@ def make_p1_2_benchmark() -> Path:
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
 
-    # Bottom annotation banner inside figure
     ax.text(
         0.5, -0.24,
         "Why Pong? Clean pixel geometry (ball + 2 paddles) enables deep causal & search audits on student GPUs.",
@@ -171,8 +164,73 @@ def make_p1_2_benchmark() -> Path:
     return save_fig(fig, "chart_p1_2_benchmark.png")
 
 
+def make_p2_protocol() -> Path:
+    """Page 18 top-left visual + mathematical replacement for pure-text protocol table."""
+    fig = plt.figure(figsize=(8.6, 3.35))
+    fig.patch.set_facecolor(BG)
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.45, 0.95], hspace=0.40)
+
+    # Top: Horizontal Visual Scale Comparison (Horizon & Replay Cap)
+    ax = fig.add_subplot(gs[0])
+    ax.set_facecolor(PANEL)
+    protocols = [
+        "Our Project\n(2.5M→5M dec)",
+        "Torch7 Ref\n(50M iters)",
+        "Nature 2015\n(50M frames)",
+    ]
+    raw_frames_m = [20.0, 200.0, 50.0]  # 5M dec * 4 = 20M nominal; Torch7 50M iters * <=4 = 200M
+    replay_lbls = [
+        "~10M→20M nominal frames  |  200k uint8  |  30 ep (final)",
+        "≤4 frames/iter  |  1M replay  |  ε = 0.05",
+        "50M raw frames  |  1M replay  |  30 ep (best)",
+    ]
+    cols = [GREEN, PURPLE, GOLD]
+    y = np.arange(len(protocols))
+
+    bars = ax.barh(y, raw_frames_m, height=0.52, color=cols, alpha=0.88, edgecolor=TEXT, lw=0.8)
+    for b, v, lbl, c in zip(bars, raw_frames_m, replay_lbls, cols):
+        ax.text(v + 3.5, b.get_y() + b.get_height() / 2, lbl,
+                color=c, va="center", ha="left", fontsize=8.8, fontweight="bold")
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(protocols, fontsize=9.5, fontweight="bold")
+    ax.set_xlim(0, 395)
+    ax.set_xlabel("Nominal Raw Emulator Frames (Millions, 4 frames / decision)", fontsize=8.8, color=MUTED)
+    ax.set_title("Protocol Clock & Replay Capacity Comparison", fontsize=11.0, fontweight="bold", color=GOLD, pad=6)
+    ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+
+    # Bottom: Mathematical Bellman Target & Huber Objective Box
+    ax_math = fig.add_subplot(gs[1])
+    ax_math.set_facecolor(BG)
+    ax_math.set_xlim(0, 10)
+    ax_math.set_ylim(0, 2.0)
+    ax_math.axis("off")
+
+    ax_math.add_patch(patches.FancyBboxPatch(
+        (0.05, 0.08), 9.9, 1.82, boxstyle="round,pad=0.04,rounding_size=0.14",
+        facecolor=PANEL, edgecolor=BLUE, lw=1.6
+    ))
+    ax_math.text(
+        5.0, 1.35,
+        r"$y_i = r_i + \gamma(1 - d_i)\max_{a'} Q(s'_i, a'; \theta^-)$"
+        + "     "
+        + r"$\mathcal{L}(\theta) = \mathbb{E}[\mathrm{Huber}_{\delta=1}(Q(s_i, a_i; \theta) - y_i)]$",
+        color=TEXT, fontsize=11.5, ha="center", va="center"
+    )
+    ax_math.text(
+        5.0, 0.45,
+        r"Target Network Sync: $\theta^- \leftarrow \theta$ every $10{,}000$ gradient updates  ·  $\gamma = 0.99$  ·  batch $= 32$",
+        color=TEAL, fontsize=9.2, ha="center", va="center"
+    )
+
+    return save_fig(fig, "chart_p2_protocol.png")
+
+
 def make_p2_clocks() -> Path:
-    """Page 18 visual: Three Training Clocks & Schedule Timeline."""
+    """Page 18 bottom-left visual: Three Training Clocks & Schedule Timeline."""
     fig, ax = plt.subplots(figsize=(7.2, 2.7))
     fig.patch.set_facecolor(BG)
     ax.set_facecolor(PANEL)
@@ -183,16 +241,11 @@ def make_p2_clocks() -> Path:
     ax.text(0.25, 2.85, "Our 5M Decision Schedule (1 Decision = 4 Nominal Raw Frames)",
             color=GOLD, fontsize=11.5, fontweight="bold")
 
-    # Timeline bar
     y = 1.65
-    ax.plot([0.5, 9.5], [y, y], color="#4A5568", lw=4.5, solid_capstyle="round")
-    # Warm-up segment
+    ax.plot([0.5, 9.5], [y, y], color=BORDER, lw=4.5, solid_capstyle="round")
     ax.plot([0.5, 1.35], [y, y], color=RED, lw=6.5, solid_capstyle="round")
-    # Epsilon decay segment
     ax.plot([1.35, 3.2], [y, y], color=GOLD, lw=6.5, solid_capstyle="round")
-    # 2.5M segment
     ax.plot([3.2, 6.35], [y, y], color=BLUE, lw=6.5, solid_capstyle="round")
-    # 2.5M -> 5M extension
     ax.plot([6.35, 9.5], [y, y], color=GREEN, lw=6.5, solid_capstyle="round")
 
     milestones = [
@@ -218,7 +271,6 @@ def make_p3_1_ram() -> Path:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 3.6), gridspec_kw={"width_ratios": [1.0, 1.25]})
     fig.patch.set_facecolor(BG)
 
-    # Panel 1: 200k replay buffer RAM
     ax1.set_facecolor(PANEL)
     bars1 = ax1.bar(["float32", "uint8"], [22.0, 5.6], color=[RED, GREEN], width=0.52, edgecolor=TEXT, lw=0.8)
     for b, v, c in zip(bars1, [22.0, 5.6], [RED, GREEN]):
@@ -233,7 +285,6 @@ def make_p3_1_ram() -> Path:
     for sp in ("top", "right"):
         ax1.spines[sp].set_visible(False)
 
-    # Panel 2: Measured mean peak RSS
     ax2.set_facecolor(PANEL)
     caps = ["50k", "100k", "200k"]
     rss = [2.32, 3.64, 6.35]
@@ -278,7 +329,7 @@ def make_p3_1_tf32() -> Path:
         ax.spines[sp].set_visible(False)
 
     ax.text(1, 2.35, "TF32 drift\nbreaks replay!", color=RED, ha="center", fontsize=10, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="#2D1517", edgecolor=RED, lw=1.2))
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="#2E1D26", edgecolor=RED, lw=1.2))
 
     return save_fig(fig, "chart_p3_1_tf32.png")
 
@@ -295,7 +346,6 @@ def make_p3_2_qprobe(issue44: dict) -> Path:
     fig.patch.set_facecolor(BG)
     gs = fig.add_gridspec(2, 2, height_ratios=[0.85, 1.85], width_ratios=[1.1, 1.2], hspace=0.38, wspace=0.25)
 
-    # Top row: Visual Funnel
     ax_top = fig.add_subplot(gs[0, :])
     ax_top.set_facecolor(BG)
     ax_top.set_xlim(0, 10)
@@ -317,10 +367,9 @@ def make_p3_2_qprobe(issue44: dict) -> Path:
         ax_top.annotate("", xy=(x2, 0.72), xytext=(x1, 0.72),
                         arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=2.2))
 
-    # Bottom-left: Donut chart
     ax_pie = fig.add_subplot(gs[1, 0])
     ax_pie.set_facecolor(BG)
-    wedges, _ = ax_pie.pie(
+    ax_pie.pie(
         [agree, disagree],
         colors=[GREEN, RED],
         startangle=90,
@@ -331,7 +380,6 @@ def make_p3_2_qprobe(issue44: dict) -> Path:
     ax_pie.text(0, -0.22, f"{agree}/{total} higher", color=MUTED, ha="center", va="center", fontsize=9.2, fontweight="bold")
     ax_pie.set_title("Winning Action Ranked Higher?", fontsize=12, fontweight="bold", color=TEXT, pad=4)
 
-    # Bottom-right: 95% CI vs 50% chance
     ax_ci = fig.add_subplot(gs[1, 1])
     ax_ci.set_facecolor(PANEL)
     ax_ci.axvline(50.0, color=GOLD, linestyle="--", lw=1.8, label="50% Chance")
@@ -402,7 +450,7 @@ def make_p4_1_winrates(outcomes: list[dict]) -> Path:
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
 
-    ax.legend(loc="lower right", ncol=2, frameon=True, facecolor="#1A202C", edgecolor="#3A4252",
+    ax.legend(loc="lower right", ncol=2, frameon=True, facecolor="#1F2335", edgecolor=BORDER,
               fontsize=9.2, labelcolor=TEXT)
 
     return save_fig(fig, "chart_p4_1_winrates.png")
@@ -437,8 +485,7 @@ def make_p4_2_forest(contrasts: list[dict]) -> Path:
         ax.text(hi + 0.7, y, f"{d:+.1f} [{lo:+.1f}, {hi:+.1f}]", color=col,
                 va="center", ha="left", fontsize=9.8, fontweight="bold", family="DejaVu Sans Mono")
 
-    # Divider between Indago and Random groups
-    ax.axhline(2.5, color="#3A4252", linestyle=":", lw=1.2)
+    ax.axhline(2.5, color=BORDER, linestyle=":", lw=1.2)
 
     ax.set_yticks(y_pos)
     ax.set_yticklabels([r[0] for r in rows], fontsize=10.8, fontweight="bold")
@@ -459,11 +506,10 @@ def make_p4_2_concentration() -> Path:
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(5.8, 5.2), gridspec_kw={"height_ratios": [1.0, 1.35]})
     fig.patch.set_facecolor(BG)
 
-    # Top: 574 / 576 Agreement Bar
     ax1.set_facecolor(PANEL)
     ax1.barh([0], [574 / 576 * 100], color=RED, height=0.45, edgecolor=TEXT, lw=0.8)
     ax1.barh([0], [2 / 576 * 100], left=[574 / 576 * 100], color=GREEN, height=0.45)
-    ax1.text(50, 0, "574 / 576  (99.7% Identical Picks)", color=TEXT, ha="center", va="center",
+    ax1.text(50, 0, "574 / 576  (99.7% Identical Picks)", color=BG, ha="center", va="center",
              fontsize=11.5, fontweight="bold")
     ax1.set_xlim(0, 100)
     ax1.set_ylim(-0.55, 0.55)
@@ -473,11 +519,9 @@ def make_p4_2_concentration() -> Path:
     for sp in ("top", "right", "left"):
         ax1.spines[sp].set_visible(False)
 
-    # Bottom: Distinct Macros per Run out of 31
     ax2.set_facecolor(PANEL)
     methods = ["Guided Search\n(Sampling / HC)", "Random Search\n(Uniform)"]
     y = np.arange(2)
-    # Show max bars with range highlight
     ax2.barh(y, [5, 28], color=[RED, BLUE], alpha=0.35, height=0.46)
     ax2.barh(y, [4, 3], left=[1, 25], color=[RED, BLUE], alpha=0.92, height=0.46, edgecolor=TEXT, lw=1.0)
     ax2.axvline(31, color=GOLD, linestyle="--", lw=1.6)
@@ -510,6 +554,7 @@ def generate_all_charts() -> dict[str, Path]:
     return {
         "p1_arena": make_p1_arena(),
         "p1_2_benchmark": make_p1_2_benchmark(),
+        "p2_protocol": make_p2_protocol(),
         "p2_clocks": make_p2_clocks(),
         "p3_1_ram": make_p3_1_ram(),
         "p3_1_tf32": make_p3_1_tf32(),

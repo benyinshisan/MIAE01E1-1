@@ -202,7 +202,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
         left_box, left_hdr = make_panel_box(
             "Legacy Single-Player (Issue #25)",
             GOLD_C,
-            "#4A3B12",
+            "#2F2A1A",
             width=5.45,
             height=3.75,
             subtitle="Laptop 2.5M seed-1 (ε = 0) · 200-opening holdout pool",
@@ -223,7 +223,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
                 f"{dev_fail} Negative Scores (+2 to +21)",
                 "one-class labels -> failure ranking untested",
                 GOLD_C,
-                "#3B2E0D",
+                "#2F2A1A",
                 width=4.95,
                 height=0.84,
             ),
@@ -240,7 +240,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
                 "Archived intact — not replaced by 2P labels",
                 color=GOLD_C,
                 font_size=12,
-                fill_color="#3B2E0D",
+                fill_color="#2F2A1A",
                 fill_opacity=0.28,
             ),
         ).arrange(DOWN, buff=0.18)
@@ -391,7 +391,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
             "Surrogate Model",
             "Learned proxy ranks all 31\n(zero extra emulator frames)",
             stroke_color=C_REWARD,
-            fill_color="#4A3B12",
+            fill_color="#2F2A1A",
             width=3.20,
             height=1.22,
             title_size=21,
@@ -420,7 +420,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
             "Definition: A Surrogate is a fast learned model that predicts real simulator outcomes to prioritize search",
             color=C_REWARD,
             font_size=14,
-            fill_color="#3D3110",
+            fill_color="#2F2A1A",
         )
         reveal_pill.next_to(bot_row, DOWN, buff=0.45)
 
@@ -587,7 +587,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
                 "Outgoing Ball (Once/Rally)",
                 "reverts to Base Student afterward",
                 C_REWARD,
-                "#4A3B12",
+                "#2F2A1A",
                 width=3.35,
                 height=0.95,
             ),
@@ -635,7 +635,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
             "1. Surrogate Predicts Paired Gain",
             "Scores all 31 legal macros for state x_t",
             stroke_color=C_REWARD,
-            fill_color="#4A3B12",
+            fill_color="#2F2A1A",
             width=4.85,
             height=1.02,
             title_size=18,
@@ -707,7 +707,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
             "Rollback is ONLY used for offline paired evidence collection",
             color=GOLD_C,
             font_size=13,
-            fill_color="#3B2E0D",
+            fill_color="#2F2A1A",
         )
         right_col = VGroup(VGroup(tbl_box, tbl_hdr), rollback_pill).arrange(DOWN, buff=0.22)
 
@@ -806,7 +806,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
             "Real-Time Match",
             "once per outgoing rally\nnext ordinary point ±1",
             stroke_color=C_REWARD,
-            fill_color="#4A3B12",
+            fill_color="#2F2A1A",
             width=2.65,
             height=1.25,
             title_size=18,
@@ -855,7 +855,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
                 "100% Real-Time Execution",
                 "tested across 4,500 full matches next",
                 C_REWARD,
-                "#4A3B12",
+                "#2F2A1A",
                 width=3.85,
                 height=1.18,
             ),

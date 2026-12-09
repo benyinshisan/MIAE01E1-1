@@ -243,7 +243,7 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
         # Bottom separated event accounting ledger (4 clean columns via arrange_in_grid)
         ledger_cards = VGroup(
             make_metric_tile("Ordinary Points", "Primary Score", "natural rally wins", C_POS, GREEN_E, width=2.85, height=0.98),
-            make_metric_tile("Serve Penalties", "Separate Column", "left / right tracked", GOLD_C, "#4A3B12", width=2.85, height=0.98),
+            make_metric_tile("Serve Penalties", "Separate Column", "left / right tracked", GOLD_C, "#2F2A1A", width=2.85, height=0.98),
             make_metric_tile("Timeouts", "Separate Column", "0 in 200 matches", GREY_A, GREY_E, width=2.85, height=0.98),
             make_metric_tile("Ambiguous Events", "Separate Column", "0 in 200 matches", C_ENV, C_ENV_FILL, width=2.85, height=0.98),
         ).arrange_in_grid(rows=1, cols=4, buff=0.22)
@@ -434,7 +434,7 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
             "Exact Snapshot",
             "ALE state + 4-frame stack\nboth RNGs · SHA-256 lock",
             stroke_color=YELLOW,
-            fill_color="#473E10",
+            fill_color="#2F2A1A",
             width=3.20,
             height=1.22,
             title_size=20,
@@ -627,7 +627,7 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
                 f"+{up_d['mean_paired_effect']:.3f}",
                 f"95% CI [{up_ci_lo:+.3f}, {up_ci_hi:+.3f}]",
                 YELLOW,
-                "#473E10",
+                "#2F2A1A",
                 width=3.65,
                 height=0.96,
             ),
