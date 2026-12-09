@@ -199,6 +199,11 @@ def add_card(
         run.font.color.rgb = C_TEXT
 
 
+def _hex_to_rgb(hex_str: str) -> RGBColor:
+    h = hex_str.lstrip("#")
+    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+
 def add_code_card(
     slide,
     left: float,
@@ -206,28 +211,63 @@ def add_code_card(
     width: float,
     height: float,
     header: str,
-    code_lines: list[tuple[str, RGBColor]],
+    code_lines: list[tuple[str, RGBColor]] | list[str],
     accent: RGBColor = C_TEAL,
-    font_size: float = 16.5,
+    font_size: float = 15.5,
+    start_line: int = 1,
 ) -> None:
-    add_rect(slide, left, top, width, height, BG_CODE, line_color=accent, line_pt=2.0)
+    """VS Code Dark+ syntax-highlighted code editor card with titlebar & line numbers."""
+    import sys
+    sdir = str(Path(__file__).resolve().parent)
+    if sdir not in sys.path:
+        sys.path.insert(0, sdir)
+    from vscode_highlight import tokenize_python_line
+
+    # VS Code Dark+ window frame
+    add_rect(slide, left, top, width, height, RGBColor(0x1E, 0x1E, 0x1E), line_color=RGBColor(0x3C, 0x3C, 0x3C), line_pt=1.8)
+    # Titlebar strip
+    add_rect(slide, left + 0.02, top + 0.02, width - 0.04, 0.50, RGBColor(0x25, 0x25, 0x26), line_color=None, rounded=False)
+    # Subtle accent underline under titlebar
+    add_rect(slide, left + 0.02, top + 0.52, width - 0.04, 0.025, accent, line_color=None, rounded=False)
+    # macOS-style window dots
+    for di, dcol in enumerate([RGBColor(0xFF, 0x5F, 0x56), RGBColor(0xFF, 0xBD, 0x2E), RGBColor(0x27, 0xC9, 0x3F)]):
+        dot = slide.shapes.add_shape(
+            MSO_SHAPE.OVAL, Inches(left + 0.20 + di * 0.24), Inches(top + 0.19), Inches(0.15), Inches(0.15)
+        )
+        dot.fill.solid()
+        dot.fill.fore_color.rgb = dcol
+        dot.line.fill.background()
+        dot.shadow.inherit = False
+    # Filename tab text
     add_textbox(
-        slide, left + 0.22, top + 0.14, width - 0.44, 0.42, header,
-        font_name=FONT_MONO, font_size=15.5, color=C_MUTED, bold=True,
+        slide, left + 0.96, top + 0.11, width - 1.15, 0.36, header,
+        font_name=FONT_MONO, font_size=14.0, color=RGBColor(0xD4, 0xD4, 0xD4), bold=True,
     )
+    # Token-level VS Code Dark+ highlighted lines
     tb = slide.shapes.add_textbox(
-        Inches(left + 0.22), Inches(top + 0.58), Inches(width - 0.44), Inches(height - 0.70)
+        Inches(left + 0.18), Inches(top + 0.64), Inches(width - 0.36), Inches(height - 0.74)
     )
     tf = tb.text_frame
     tf.word_wrap = False
-    for idx, (txt, col) in enumerate(code_lines):
+    gutter_rgb = RGBColor(0x85, 0x85, 0x85)
+    for idx, item in enumerate(code_lines):
+        raw_txt = item[0] if isinstance(item, tuple) else item
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.line_spacing = 1.24
-        run = p.add_run()
-        run.text = txt
-        run.font.name = FONT_MONO
-        run.font.size = Pt(font_size)
-        run.font.color.rgb = col
+        # Line number gutter
+        r_num = p.add_run()
+        r_num.text = f"{start_line + idx:>3d}  " if raw_txt.strip() else "     "
+        r_num.font.name = FONT_MONO
+        r_num.font.size = Pt(font_size)
+        r_num.font.color.rgb = gutter_rgb
+        for chunk, hex_col in tokenize_python_line(raw_txt):
+            if not chunk:
+                continue
+            r = p.add_run()
+            r.text = chunk
+            r.font.name = FONT_MONO
+            r.font.size = Pt(font_size)
+            r.font.color.rgb = _hex_to_rgb(hex_col)
 
 
 def add_simple_table(
@@ -252,7 +292,7 @@ def add_simple_table(
     for ci, h in enumerate(headers):
         cell = tbl.cell(0, ci)
         cell.fill.solid()
-        cell.fill.fore_color.rgb = RGBColor(0x23, 0x28, 0x30)
+        cell.fill.fore_color.rgb = RGBColor(0x26, 0x2E, 0x3B)
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
         p = cell.text_frame.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER if ci > 0 else PP_ALIGN.LEFT
@@ -264,7 +304,7 @@ def add_simple_table(
         r.font.color.rgb = header_color
 
     for ri, row in enumerate(rows):
-        bg = BG_CARD if ri % 2 == 0 else RGBColor(0x1E, 0x20, 0x24)
+        bg = RGBColor(0x1A, 0x1F, 0x27) if ri % 2 == 0 else RGBColor(0x21, 0x27, 0x31)
         for ci, val in enumerate(row):
             cell = tbl.cell(ri + 1, ci)
             cell.fill.solid()
@@ -463,7 +503,7 @@ def build_p2(slide) -> None:
     # Right: Real PyTorch Code Card with inline comments (no redundant prose box)
     add_code_card(
         slide, 10.65, 2.12, 8.55, 5.85,
-        "miae01_dqn/agent.py (lines 104–125) · Real TD Backup & Sync",
+        "miae01_dqn/agent.py  (L104–125 · VS Code Dark+)",
         [
             ("with torch.no_grad():  # freeze target θ⁻", C_BLUE),
             ("    next_q = self.target(next_obs).max(1).values", C_TEXT),
@@ -479,8 +519,9 @@ def build_p2(slide) -> None:
             ("def sync_target(self) -> None:  # every 10k updates", C_GOLD),
             ("    self.target.load_state_dict(self.policy.state_dict())", C_TEXT),
         ],
-        accent=C_TEAL,
-        font_size=15.8,
+        accent=C_BLUE,
+        font_size=14.8,
+        start_line=104,
     )
 
     # Bottom-right: 3 compact visual KPI badges
@@ -516,7 +557,8 @@ def build_p3_1(slide) -> None:
             ("    return self.q_head(self.features(x))", C_TEXT),
         ],
         accent=C_GREEN,
-        font_size=16.5,
+        font_size=15.5,
+        start_line=45,
     )
 
     # Bottom-right: Compact TF32 switch code
@@ -526,7 +568,7 @@ def build_p3_1(slide) -> None:
         [
             ("torch.backends.cuda.matmul.allow_tf32 = False", C_GOLD),
             ("torch.backends.cudnn.allow_tf32 = False", C_GOLD),
-            ("# Fixed-weight inference sensitivity (not sole training variance)", C_MUTED),
+            ("# Fixed-weight replay sensitivity (not sole variance)", C_MUTED),
         ],
         accent=C_BLUE,
         font_size=16.5,
