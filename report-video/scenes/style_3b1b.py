@@ -53,28 +53,28 @@ from manim import (
 # ---------------------------------------------------------------------------
 # Classic 3Blue1Brown Palette (aligned with manim_skill visual-techniques.md)
 # ---------------------------------------------------------------------------
-BG_3B1B = "#1C1C1C"        # Classic 3b1b dark charcoal
-COURT_BG = "#111111"       # Deep matte black for Pong screen inside charcoal canvas
+BG_3B1B = "#1A1B26"        # Classic 3b1b dark charcoal
+COURT_BG = "#141620"       # Deep matte black for Pong screen inside charcoal canvas
 
-TEXT_MAIN = WHITE          # Pure crisp white for primary 3b1b typography
-TEXT_SUB = GREY_B          # Soft grey for secondary annotations
-TEXT_DIM = GREY_C
+TEXT_MAIN = ManimColor("#C0CAF5")          # Pure crisp white for primary 3b1b typography
+TEXT_SUB = ManimColor("#7882A4")          # Soft grey for secondary annotations
+TEXT_DIM = ManimColor("#565F89")
 
-C_AGENT = BLUE_C           # #58C4DD - Agent / Policy / Action
-C_AGENT_FILL = BLUE_E
-C_STATE = TEAL_C           # #5CD0B3 - State / Observation / Pixels
-C_STATE_FILL = TEAL_E
-C_REWARD = YELLOW          # #FFFF00 - Key highlights / Reward signal
-C_POS = GREEN_C            # #83C167 - Positive reward (+1) / Win
-C_NEG = RED_C              # #FC6255 - Negative reward (-1) / Opponent
-C_ENV = PURPLE_C           # #9A72AC - Environment / Dynamics
-C_ENV_FILL = PURPLE_E
+C_AGENT = ManimColor("#7DCFFF")           # #58C4DD - Agent / Policy / Action
+C_AGENT_FILL = ManimColor("#243559")
+C_STATE = ManimColor("#73DACA")           # #5CD0B3 - State / Observation / Pixels
+C_STATE_FILL = ManimColor("#256E5E")
+C_REWARD = ManimColor("#FFD447")          # #FFFF00 - Key highlights / Reward signal
+C_POS = ManimColor("#9ECE6A")            # #83C167 - Positive reward (+1) / Win
+C_NEG = ManimColor("#F7768E")              # #FC6255 - Negative reward (-1) / Opponent
+C_ENV = ManimColor("#BB9AF7")           # #9A72AC - Environment / Dynamics
+C_ENV_FILL = ManimColor("#2E2A4A")
 
 # Typography (Computer Modern-like serif + clean sans/mono fallback on Windows)
-FONT_SERIF = "Cambria"
-FONT_MATH = "Cambria Math"
-FONT_SANS = "Segoe UI"
-FONT_MONO = "Consolas"
+FONT_SERIF = "DejaVu Serif"
+FONT_MATH = "DejaVu Serif"
+FONT_SANS = "DejaVu Sans"
+FONT_MONO = "Liberation Mono"
 
 # ---------------------------------------------------------------------------
 # Manim Skill Layout & Opacity Contract (rules/production-quality.md)
@@ -269,7 +269,7 @@ def make_pixel_patch(rows: int = 7, cols: int = 7, cell_size: float = 0.34) -> V
                 fill_color=fill,
                 fill_opacity=0.22 + 0.72 * alpha,
             )
-            num_color = "#111111" if alpha > 0.65 else GREY_C
+            num_color = "#141620" if alpha > 0.65 else GREY_C
             num = Text(str(val), font=FONT_MONO, font_size=10, color=num_color)
             num.move_to(sq.get_center())
             cells.add(VGroup(sq, num))
