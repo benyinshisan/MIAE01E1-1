@@ -130,7 +130,7 @@ def make_heatmap_crop(rows: int = 7, cols: int = 7, cell_size: float = 0.40) -> 
         [0, 0, 0, 0, 0, 185, 0],
         [0, 0, 0, 0, 0, 0, 0],
     ]
-    dark_bg = ManimColor("#141920")
+    dark_bg = ManimColor("#141620")
     cells = VGroup()
     for r in range(rows):
         for c in range(cols):
@@ -154,7 +154,7 @@ def make_heatmap_crop(rows: int = 7, cols: int = 7, cell_size: float = 0.40) -> 
                 fill_color=fill,
                 fill_opacity=fill_op,
             )
-            num_color = "#111111" if alpha > 0.62 else GREY_C
+            num_color = "#141620" if alpha > 0.62 else GREY_C
             num = Text(str(val), font=FONT_MONO, font_size=11, color=num_color)
             num.move_to(sq.get_center())
             cells.add(VGroup(sq, num))
@@ -166,7 +166,7 @@ def make_intensity_legend(width: float = 2.8) -> VGroup:
     """Compact uint8 [0..255] grayscale legend bar for the heatmap crop."""
     n_steps = 16
     seg_w = width / n_steps
-    dark_bg = ManimColor("#141920")
+    dark_bg = ManimColor("#141620")
     bar = VGroup()
     for i in range(n_steps):
         frac = i / (n_steps - 1)

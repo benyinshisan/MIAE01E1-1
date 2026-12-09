@@ -31,26 +31,26 @@ REPORT_DIR = REPO_ROOT / "report-video"
 CACHE_DIR = REPORT_DIR / "cache"
 RENDERS_DIR = REPORT_DIR / "renders"
 
-# Exact 3b1b palette (matching style_3b1b.py)
-BG_DARK = RGBColor(0x1C, 0x1C, 0x1C)
-BG_CARD = RGBColor(0x14, 0x14, 0x14)
-BG_CODE = RGBColor(0x11, 0x13, 0x17)
-C_TEXT = RGBColor(0xF0, 0xF0, 0xF0)
-C_MUTED = RGBColor(0xB8, 0xB8, 0xB8)
-C_FOOT = RGBColor(0x8E, 0x8E, 0x8E)
-C_BLUE = RGBColor(0x58, 0xC4, 0xDD)
-C_BLUE_FILL = RGBColor(0x16, 0x2B, 0x33)
-C_TEAL = RGBColor(0x5C, 0xD0, 0xB3)
-C_TEAL_FILL = RGBColor(0x14, 0x2B, 0x27)
-C_GREEN = RGBColor(0x83, 0xC1, 0x67)
-C_GREEN_FILL = RGBColor(0x1B, 0x2E, 0x1B)
-C_RED = RGBColor(0xFC, 0x62, 0x55)
-C_RED_FILL = RGBColor(0x33, 0x1A, 0x19)
-C_GOLD = RGBColor(0xF7, 0xD9, 0x6F)
-C_GOLD_FILL = RGBColor(0x33, 0x2B, 0x14)
-C_PURPLE = RGBColor(0x9A, 0x72, 0xAC)
-C_PURPLE_FILL = RGBColor(0x28, 0x1E, 0x2E)
-C_BORDER = RGBColor(0x44, 0x44, 0x44)
+# Unified TokyoNight palette (matching style_3b1b.py & s14-s17)
+BG_DARK = RGBColor(0x1A, 0x1B, 0x26)
+BG_CARD = RGBColor(0x14, 0x16, 0x20)
+BG_CODE = RGBColor(0x14, 0x16, 0x20)
+C_TEXT = RGBColor(0xC0, 0xCA, 0xF5)
+C_MUTED = RGBColor(0x78, 0x82, 0xA4)
+C_FOOT = RGBColor(0x56, 0x5F, 0x89)
+C_BLUE = RGBColor(0x7D, 0xCF, 0xFF)
+C_BLUE_FILL = RGBColor(0x1A, 0x24, 0x38)
+C_TEAL = RGBColor(0x73, 0xDA, 0xCA)
+C_TEAL_FILL = RGBColor(0x17, 0x29, 0x2A)
+C_GREEN = RGBColor(0x9E, 0xCE, 0x6A)
+C_GREEN_FILL = RGBColor(0x1D, 0x29, 0x1C)
+C_RED = RGBColor(0xF7, 0x76, 0x8E)
+C_RED_FILL = RGBColor(0x2E, 0x1D, 0x26)
+C_GOLD = RGBColor(0xFF, 0xD4, 0x47)
+C_GOLD_FILL = RGBColor(0x2F, 0x2A, 0x1A)
+C_PURPLE = RGBColor(0xBB, 0x9A, 0xF7)
+C_PURPLE_FILL = RGBColor(0x24, 0x1F, 0x36)
+C_BORDER = RGBColor(0x3B, 0x42, 0x61)
 
 FONT_SERIF = "Liberation Serif"
 FONT_SANS = "Liberation Sans"
@@ -224,9 +224,9 @@ def add_code_card(
     from vscode_highlight import tokenize_python_line
 
     # VS Code Dark+ window frame
-    add_rect(slide, left, top, width, height, RGBColor(0x1E, 0x1E, 0x1E), line_color=RGBColor(0x3C, 0x3C, 0x3C), line_pt=1.8)
+    add_rect(slide, left, top, width, height, BG_CODE, line_color=C_BORDER, line_pt=1.8)
     # Titlebar strip
-    add_rect(slide, left + 0.02, top + 0.02, width - 0.04, 0.50, RGBColor(0x25, 0x25, 0x26), line_color=None, rounded=False)
+    add_rect(slide, left + 0.02, top + 0.02, width - 0.04, 0.50, RGBColor(0x1F, 0x23, 0x35), line_color=None, rounded=False)
     # Subtle accent underline under titlebar
     add_rect(slide, left + 0.02, top + 0.52, width - 0.04, 0.025, accent, line_color=None, rounded=False)
     # macOS-style window dots
@@ -241,7 +241,7 @@ def add_code_card(
     # Filename tab text
     add_textbox(
         slide, left + 0.96, top + 0.11, width - 1.15, 0.36, header,
-        font_name=FONT_MONO, font_size=14.0, color=RGBColor(0xD4, 0xD4, 0xD4), bold=True,
+        font_name=FONT_MONO, font_size=14.0, color=C_TEXT, bold=True,
     )
     # Token-level VS Code Dark+ highlighted lines
     tb = slide.shapes.add_textbox(
@@ -249,7 +249,7 @@ def add_code_card(
     )
     tf = tb.text_frame
     tf.word_wrap = False
-    gutter_rgb = RGBColor(0x85, 0x85, 0x85)
+    gutter_rgb = C_FOOT
     for idx, item in enumerate(code_lines):
         raw_txt = item[0] if isinstance(item, tuple) else item
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
@@ -442,32 +442,33 @@ def build_p1_2(slide) -> None:
     # Left (58%): Visual Benchmark Bar Chart
     add_picture_fitted(slide, CHARTS_DIR / "chart_p1_2_benchmark.png", 0.75, 2.05, 11.4, 8.15)
 
-    # Right (38%): 2 concise RQ cards + 1 compact context strip
+    # Right (38%): Mathematical & Visual RQ Cards (low prose)
     add_card(
-        slide, 12.45, 2.15, 6.75, 2.20,
-        "Why Nature DQN Matters",
+        slide, 12.45, 2.15, 6.75, 2.25,
+        "Core Mapping · Raw Pixels → Action",
         [
-            "• One CNN + RL algorithm across 49 Atari games from raw pixels alone — no hand-crafted features.",
+            "4×84×84 uint8  →  3 Conv + FC512  →  Q*(s, a)",
+            "Q*(s, a) = max_π E[ Σ γ^t r_t | s_0=s, a_0=a ]  (49 Atari games)",
         ],
-        accent=C_BLUE, fill_color=C_BLUE_FILL, title_size=21.5, body_size=17.5,
+        accent=C_BLUE, fill_color=C_BLUE_FILL, title_size=21.5, body_size=17.2,
     )
     add_card(
-        slide, 12.45, 4.60, 6.75, 2.55,
-        "RQ1 · Replication & Budget",
+        slide, 12.45, 4.65, 6.75, 2.55,
+        "RQ1 · Budget & Scaling (1P Pong)",
         [
-            "• Does a 2.5M-step PyTorch DQN beat Human (+9.3)?",
-            "• How much does extending 2.5M → 5M on identical hardware help?",
+            "• 2.5M steps (~10M frames) vs. Human (+9.3)",
+            "• Matched Δ: 2.5M (−6.72) → 5.0M (+15.36 ± 4.61)",
         ],
-        accent=C_GREEN, fill_color=C_GREEN_FILL, title_size=21.5, body_size=17.5,
+        accent=C_GREEN, fill_color=C_GREEN_FILL, title_size=21.5, body_size=17.2,
     )
     add_card(
-        slide, 12.45, 7.40, 6.75, 2.65,
-        "RQ2 · Diagnostics & Robustness",
+        slide, 12.45, 7.45, 6.75, 2.60,
+        "RQ2 · Q-Audit & Causal Shift (2P)",
         [
-            "• Do local Q-values match next-point outcomes?",
-            "• Can legal opponent moves shift DQN actions, and does Indago beat equal-frame training?",
+            "• Local Q-probe: Q(s, a⁺) > Q(s, a⁻) ?",
+            "• Action shift P(a_t | s_t^opp) & equal-frame Δ vs. 0",
         ],
-        accent=C_TEAL, fill_color=C_TEAL_FILL, title_size=21.5, body_size=17.5,
+        accent=C_TEAL, fill_color=C_TEAL_FILL, title_size=21.5, body_size=17.2,
     )
     add_footer(slide, "Source: Mnih et al., Nature 518 (2015); course project scope defined in docs/course-report.md.")
 
@@ -482,20 +483,8 @@ def build_p2(slide) -> None:
         accent=C_GOLD,
     )
 
-    # Top-left: Compact 4-row comparison table
-    add_simple_table(
-        slide, 0.75, 2.12, 9.6, 3.65,
-        headers=["Dimension", "Nature Paper", "Torch7", "Our Project"],
-        rows=[
-            ["Horizon", "50M frames", "50M iters", "2.5M / 5M steps"],
-            ["Raw Frames", "50M (49 games)", "≤4 / iter", "~10M / 20M"],
-            ["Replay Cap", "1,000,000", "1,000,000", "200k (uint8)"],
-            ["Eval Rule", "30 ep (best)", "ε = 0.05", "30 ep (final)"],
-        ],
-        col_widths=[2.1, 2.5, 2.2, 2.8],
-        header_color=C_GOLD,
-        font_size=16.5,
-    )
+    # Top-left: Visual Protocol Comparison + Bellman TD & Huber Math
+    add_picture_fitted(slide, CHARTS_DIR / "chart_p2_protocol.png", 0.75, 2.05, 9.6, 3.85)
 
     # Bottom-left: Visual Training Clock Timeline
     add_picture_fitted(slide, CHARTS_DIR / "chart_p2_clocks.png", 0.75, 6.02, 9.6, 4.15)
@@ -503,7 +492,7 @@ def build_p2(slide) -> None:
     # Right: Real PyTorch Code Card with inline comments (no redundant prose box)
     add_code_card(
         slide, 10.65, 2.12, 8.55, 5.85,
-        "miae01_dqn/agent.py  (L104–125 · VS Code Dark+)",
+        "miae01_dqn/agent.py  (L104–125 · TokyoNight)",
         [
             ("with torch.no_grad():  # freeze target θ⁻", C_BLUE),
             ("    next_q = self.target(next_obs).max(1).values", C_TEXT),
@@ -596,22 +585,22 @@ def build_p3_2(slide, issue44: dict) -> None:
     # Left (62%): Funnel + Donut + 95% CI Chart
     add_picture_fitted(slide, CHARTS_DIR / "chart_p3_2_qprobe.png", 0.65, 2.02, 12.1, 8.20)
 
-    # Right (35%): 3 crisp visual badges / concise cards
+    # Right (35%): Mathematical & Visual Scope Cards
     add_card(
         slide, 13.05, 2.18, 6.20, 2.45,
-        "Careful Reading",
+        "Local vs. Global Objective",
         [
-            "• Tests local next-point ranking (not global discounted return G_t).",
-            "• Scoped strictly to 1 frozen 2.5M ckpt (eval −14.87).",
+            "• Tests Q(s, a⁺) > Q(s, a⁻) on next point ≠ G_t = Σ γ^k r_{t+k}",
+            "• Scoped to 1 frozen 2.5M ckpt (eval −14.87)",
         ],
         accent=C_RED, fill_color=C_RED_FILL, title_size=21, body_size=16.8,
     )
     add_card(
         slide, 13.05, 4.88, 6.20, 2.45,
-        "Scope Boundaries",
+        "OOD Boundary (1P → 2P)",
         [
-            "• Atari Pong only; 3 fixed 5M targets for 2P tests.",
-            "• 1P pixel policies face OOD visual shifts in 2P play.",
+            "• Domain: Atari Pong · 3 fixed 5M targets",
+            "• s_t^(2P) ∉ Train(1P) → visual OOD shift",
         ],
         accent=C_GOLD, fill_color=C_GOLD_FILL, title_size=21, body_size=16.8,
     )
@@ -619,8 +608,8 @@ def build_p3_2(slide, issue44: dict) -> None:
         slide, 13.05, 7.58, 6.20, 2.45,
         "Bridge → Clip 04 (Pages 25–29)",
         [
-            "• Can legal opponent paddle moves alone flip a frozen DQN's actions?",
-            "• Next: 64 same-state causal forks (Issue #56).",
+            "• Causal query: Δs_t^opp ⇒ π(s_t) action flip?",
+            "• 64 same-state forks · 21:2 win→loss audit (#56)",
         ],
         accent=C_TEAL, fill_color=C_TEAL_FILL, title_size=21, body_size=16.8,
     )
@@ -766,12 +755,12 @@ def build_p5_2(slide) -> None:
 
     add_card(
         slide, 0.85, 2.10, 9.1, 4.55,
-        "Key References & Stack",
+        "References & Software Stack",
         [
-            "• Mnih et al., Nature 518, 529–533 (2015) & Torch7 release.",
-            "• Biagiola & Tonella, ACM TOSEM (2024) — Indago framework.",
-            "• PyTorch, ALE-Py, Gymnasium, PettingZoo, Multi-Agent ALE.",
-            "• Archived Evidence: Issues #25, #28, #40/#41, #44, #56, #57.",
+            "• Mnih et al., Nature 518 (2015) · Torch7 baseline",
+            "• Biagiola & Tonella, ACM TOSEM (2024) — Indago",
+            "• PyTorch · ALE-Py · Gymnasium · PettingZoo / Multi-Agent ALE",
+            "• Evidence Archives: Issues #25, #28, #40/#41, #44, #56, #57",
         ],
         accent=C_BLUE, fill_color=C_BLUE_FILL, title_size=22.5, body_size=17.5,
     )
@@ -780,19 +769,19 @@ def build_p5_2(slide) -> None:
         slide, 10.25, 2.10, 8.9, 4.55,
         "Team Contributions (Report Table 11)",
         [
-            "• Junhao Huang (2260032112): ReplayBuffer, Trainer, Windows verification, Part 1–2.",
-            "• Kunlong Shen (2260031685): Envs, checkpoint/resume, 5M extension, Part 2–4a.",
-            "• Bowen Chen (2260031814): QNetwork, Agent/Runner, diagnostics & causal/Indago, Part 4b–5.",
+            "• Junhao Huang (2260032112): ReplayBuffer · Trainer · Win32 · Part 1–2",
+            "• Kunlong Shen (2260031685): Envs · Resume · 5M Ext · Part 2–4a",
+            "• Bowen Chen (2260031814): QNetwork · Diagnostics · Causal/Indago · Part 4b–5",
         ],
-        accent=C_GREEN, fill_color=C_GREEN_FILL, title_size=22.5, body_size=17.2,
+        accent=C_GREEN, fill_color=C_GREEN_FILL, title_size=22.5, body_size=17.0,
     )
 
     add_card(
         slide, 0.85, 6.95, 9.1, 3.10,
-        "Dual-Course Shared Evidence",
+        "Shared Evidence Accounting",
         [
-            "• Saturday's DQN project and Monday's Indago project share the same versioned Pong evidence; experiments are counted once.",
-            "• Original Indago Parking replication is documented separately.",
+            "• DQN (Sat) ∩ Indago (Mon) = 1 shared Pong archive (counted once)",
+            "• Indago Parking replication archived separately",
         ],
         accent=C_GOLD, fill_color=C_GOLD_FILL, title_size=21.5, body_size=17.0,
     )
@@ -801,8 +790,8 @@ def build_p5_2(slide) -> None:
         slide, 10.25, 6.95, 8.9, 3.10,
         "AI Assistance & Verification",
         [
-            "• AI assisted with code drafting, data scripting, and slide visuals.",
-            "• Every metric, figure, and citation was manually verified against raw logs.",
+            "• AI-assisted: code drafting · data scripts · slide visuals",
+            "• Human-verified: 100% metrics, figures & logs cross-checked",
         ],
         accent=C_TEAL, fill_color=C_TEAL_FILL, title_size=21.5, body_size=17.0,
     )
