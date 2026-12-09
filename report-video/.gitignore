@@ -1,0 +1,26 @@
+# 本地渲染成品与中间预览（仅保留目录占位符）
+renders/*
+!renders/.gitkeep
+
+# 动画工具缓存与临时构建目录
+.venv/
+cache/
+media/
+.manim/
+node_modules/
+dist/
+out/
+__pycache__/
+
+# 音视频大文件与中间帧（不入库）
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.gif
+*.wav
+*.mp3
+*.flac
+*.aac
+*.m4a
