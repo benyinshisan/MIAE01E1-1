@@ -128,3 +128,55 @@
 
 ### Slide 4 (Page 22): Side-by-Side Comparison & Careful Verdict
 - 3-column summary grid (`Primary 2.5M` | `Matched 5.0M` | `Nature Paper 50M frames`) explicitly contrasting SD definitions + cautious takeaway: *"Longer training helped under our fixed schedule."*
+
+---
+
+## Clip 04: `CausalChallengerStudy` (`report-video/scenes/s04_causal_challenger.py`)
+**Duration**: ~1:40–2:00 across 5 click-to-advance `manim-slides` stops (Global Pages 25–29)
+**Purpose**: Present the two-player legal-opponent protocol and separated event accounting, visually refute naive single-clip causation using `formal-70304` (`21–2`, 23 ordinary points, 0 serve penalties) and the Frame-476 8-branch check, demonstrate exact same-state causal forking with real code snippet #4 (`miae01_dqn/pong_intervention.py` L83–141), show 64-family single-point reversals (`Constant UP`: `14/5/45`), and show matched alternating-vs-blocked intervals crossing zero before handing off to Clip 05.
+
+### Layout & Evidence Discipline
+- Reads real Issue #56 data directly from `docs/evidence/issue-56/causal-study-v1/summary.json` and `video-diagnostic.json`.
+- Objective academic framing throughout (never claims "fooling/hijacking" or serve-penalty causation).
+- All multi-column panels use `VGroup.arrange` / `arrange_in_grid` with top-right reserved for global page numbers `25/38`–`29/38`.
+
+### Slide 1 (Page 25): Two-Player Protocol & Separated Event Accounting
+- 3-column live pipeline (`Legal Student MLP 24→64→64→6` → `Shared Pong Court` → `Frozen 5M DQN 4070 seed-1, ε=0.05`) with `ShowPassingFlash` action/observation pulses, plus 4-column separated event ledger (`Ordinary Points`, `Serve Penalties`, `Timeouts`, `Ambiguous Events`).
+
+### Slide 2 (Page 26): Case Check — Why One `21–2` Clip Does Not Prove Causation
+- Animated `formal-70304` (`21–2`, `23 ordinary points, 0 serve penalties`) ordinary-point sequence on the left court + Frame 476 (`0–1 → 0–2`) 8-branch table on the right showing all `8/8` tested 8-decision interventions still result in Left winning the next point.
+
+### Slide 3 (Page 27): Controlled Fork — Same State, Same RNG, Legal 8-Step Intervention
+- Parallel-universe fork diagram (`Exact Snapshot` → `Control Branch` vs `Intervention Branch`) + 4-line real code card from `miae01_dqn/pong_intervention.py` (L83–141) + highlight tile: `61–64 / 64` families shift the frozen DQN's action before ball trajectory differs.
+
+### Slide 4 (Page 28): Single-Point Outcome Reversals vs. Base Student
+- Diverging horizontal bar chart of all 7 single interventions across 64 paired forks (`Loss→Win` vs `Win→Loss` + unchanged counts) + right spotlight stack for `Constant UP` (`14/64` Loss→Win, `5/64` Win→Loss, `45/64` Unchanged, net paired effect `+0.141`, 95% CI `[+0.016, +0.266]`).
+
+### Slide 5 (Page 29): Matched Window Test (`Alternating vs. Blocked`) & Handoff to Extension
+- Forest plot with vertical `0.00` reference line showing `Alt vs Blk (UP start)` (`5 pos / 12 neg`, `[-0.234, +0.016]`) and `Alt vs Blk (DN start)` (`7 pos / 3 neg`, `[-0.031, +0.156]`) both crossing zero, paddle boundary saturation caution pill, and handoff box to Clip 05 (`Indago` Pong adaptation & real-time Option Learning).
+
+---
+
+## Clip 05: `IndagoOptionSearch` (`report-video/scenes/s05_indago_search.py`)
+**Duration**: ~2:00 across 5 click-to-advance `manim-slides` stops (Global Pages 30–34)
+**Purpose**: Archive the legacy single-player negative result (`Issue #25`, 0 negative scores across 100 dev and 64/64 holdout sets), explain `Surrogate` using strict Visual-First pedagogy without fabricated timings, present the leak-free 7-feature / family-split / 31-macro protocol, show real formal offline rollback confirmation counts from `search.csv`, and introduce the real-time `OptionValues (7→64→64→32)` selector with zero rollbacks at match time.
+
+### Layout & Evidence Discipline
+- Reads real data directly from `docs/evidence/issue-25/single-player-v1/summary.json` and `docs/evidence/issue-57/formal/analysis/search.csv`.
+- Explicitly labels the two-player study as a **Pong adaptation of Indago** (separate from the original Parking replication).
+- All multi-column panels use `VGroup.arrange` / `arrange_in_grid` with top-right reserved for global page numbers `30/38`–`34/38`.
+
+### Slide 1 (Page 30): Legacy Single-Player (`Issue #25`) to Two-Player Pong Adaptation
+- Side-by-side comparison (`Issue #25` 100 dev openings `0` negative scores `+2..+21`, 200-pool holdout Random 64 / Surrogate 64 both `0` neg, `2,053,772` frames archived intact → pivot arrow → `Issue #57` mixed Win/Loss next-point labels & 31 legal macros).
+
+### Slide 2 (Page 31): Visual-First Intuition — What Is a `Surrogate`?
+- Top track (`Without Proxy`: 31 candidate macros → full real Atari emulator × 31) contrasted against bottom track (`With Fast Proxy`: 31 macros → `Fast Proxy Scorer` transforming into **`Surrogate Model`** → top #1 pick → 1 real rollout) + definition banner.
+
+### Slide 3 (Page 32): Leak-Free Inputs — 7 Pixel Features, Family Split & 31 Legal Macros
+- 3-column `arrange_in_grid(1, 3)` breakdown: exact 7 `visible_geometry(obs)` features (`NO RAM · NO seeds · NO Q`), 64 cold-start opening families split strictly by family ID, and 31 bounded legal macros (`+ Base = 32 options`).
+
+### Slide 4 (Page 33): Surrogate Ranking & Offline Rollback Confirmation
+- 3-stage vertical search flow with `ShowPassingFlash` feeding into the real 3-target formal confirmation table (`192` confirmations/target: Target 1 `37/22` vs `48/30`, Target 2 `28/30` vs `27/43`, Target 3 `33/22` vs `30/28`), plus amber pill clarifying rollback is strictly offline.
+
+### Slide 5 (Page 34): Online `Option Selector` (`7→64→64→32`) & Zero-Rollback Deployment
+- Live 4-node MLP pipeline (`7-D Pixel Context → OptionValues MLP → 32 Option Values → Real-Time Match`), warm-start + `250k` online adaptation strip, and 3-column deployment guarantee cards (`Zero State Rollbacks`, `Zero Future Information`, `100% Real-Time Execution`) handing off to `P4.1–P4.2`.

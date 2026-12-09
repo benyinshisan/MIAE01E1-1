@@ -21,14 +21,32 @@ QUALITY_MAP = {
 
 
 def ensure_ffmpeg_on_path(env: dict[str, str]) -> Path:
+    if os.name != "nt":
+        sys_ffmpeg = shutil.which("ffmpeg")
+        if sys_ffmpeg:
+            return Path(sys_ffmpeg)
     ffmpeg_src = Path(imageio_ffmpeg.get_ffmpeg_exe())
     shim_dir = Path(__file__).resolve().parent.parent / "cache" / "bin"
     shim_dir.mkdir(parents=True, exist_ok=True)
-    ffmpeg_shim = shim_dir / "ffmpeg.exe"
+    shim_name = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+    ffmpeg_shim = shim_dir / shim_name
     if not ffmpeg_shim.exists():
         shutil.copy2(ffmpeg_src, ffmpeg_shim)
+        if os.name != "nt":
+            ffmpeg_shim.chmod(0o755)
     env["PATH"] = str(shim_dir) + os.pathsep + env.get("PATH", "")
     return ffmpeg_shim
+
+
+def resolve_manim_slides_exe() -> str:
+    exe_name = "manim-slides.exe" if os.name == "nt" else "manim-slides"
+    candidate = Path(sys.executable).parent / exe_name
+    if candidate.exists():
+        return str(candidate)
+    found = shutil.which("manim-slides")
+    if found:
+        return found
+    return exe_name
 
 
 def extract_preview_frames(ffmpeg_exe: Path, video_path: Path, out_dir: Path, timestamps: list[float]) -> list[Path]:
@@ -91,7 +109,7 @@ def main() -> int:
     ffmpeg_exe = ensure_ffmpeg_on_path(env)
 
     q_flag, q_folder, width, height = QUALITY_MAP[args.quality]
-    manim_slides_exe = Path(sys.executable).parent / "manim-slides.exe"
+    manim_slides_exe = resolve_manim_slides_exe()
 
     # Both standard Scene and manim-slides Slide render cleanly via `python -m manim render`
     # (Slide automatically writes slide metadata into <cwd>/slides/ during render).
@@ -133,7 +151,7 @@ def main() -> int:
         # 1. Export editable PPTX (auto-plays each beat and freezes on last frame)
         pptx_out = slides_out / f"{scene_file.stem}_{q_folder}.pptx"
         pptx_cmd = [
-            str(manim_slides_exe),
+            manim_slides_exe,
             "convert",
             "--folder",
             str(slides_cache),
@@ -163,7 +181,7 @@ def main() -> int:
         if args.html:
             html_out = slides_out / f"{scene_file.stem}_{q_folder}.html"
             html_cmd = [
-                str(manim_slides_exe),
+                manim_slides_exe,
                 "convert",
                 "--folder",
                 str(slides_cache),

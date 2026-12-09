@@ -141,6 +141,6 @@
 - [x] **A2 (`Clip 02`)**：[`s02_dqn_mechanism.py`](../scenes/s02_dqn_mechanism.py)（7 页步进，`arrange_in_grid()`）+ B1–B2 精简英文稿 [`script_s02_dqn.md`](script_s02_dqn.md)
 - [x] **Codex (`gpt-6.2-sol`, `high`) 严格审查与修订落地**：[codex-outline-review.md](codex-outline-review.md) 全部 C1–C4 / M1–M9 / m1–m2 均已合入本定稿
 - [x] **A3 (`Clip 03`)**：[`s03_replication_budget.py`](../scenes/s03_replication_budget.py)（4 页步进：HNS 直觉 → `issue-28` 主档 → `issue-41` 4070 配对档 → 审慎结论）+ B1–B2 精简英文稿 [`script_s03_results.md`](script_s03_results.md)
-- [ ] **A4 (`Clip 04`)**：5 页步进（双人协议 → 7–8s `21–2` 普通分短片 + 8 窗口 → 64 家族分叉 `61–64/64` → `14/5/45` 反转 → 交替/分块跨零）
-- [ ] **A5 (`Clip 05`)**：5 页步进（旧单人 0 负分 → Surrogate 直觉 → 7 特征/family split/31 宏 → 真机回档确认 → 实时 Option Selector）
-- [ ] **P1–P5（9 页同母版纯 PPTX）+ 合并脚本 + 38 页全局页码 + 静态 PDF 备份 + 三人定时英文盲练（#47）**
+- [x] **A4 (`Clip 04`)**：[`s04_causal_challenger.py`](../scenes/s04_causal_challenger.py)（5 页步进：双人协议 → `21–2` 普通分短片 + 第 476 帧 8 窗口 → 64 家族同状态分叉 `61–64/64` + 4 行真实代码 → `14/5/45` 反转 → 交替/分块跨零）+ B1–B2 精简英文稿 [`script_s04_causal.md`](script_s04_causal.md)
+- [x] **A5 (`Clip 05`)**：[`s05_indago_search.py`](../scenes/s05_indago_search.py)（5 页步进：旧单人 #25 0 负分 → Visual-First Surrogate → 7 特征/family split/31 宏 → 真机回档确认 → 实时 `OptionSelector 7→64→64→32`）+ B1–B2 精简英文稿 [`script_s05_indago.md`](script_s05_indago.md)
+- [x] **P1–P5（9 页同母版纯 PPTX）+ 合并脚本 [`build_final_deck.py`](../scripts/build_final_deck.py) + 38 页全局页码 [`MIAE01-Final-Presentation.pptx`](../renders/MIAE01-Final-Presentation.pptx) + 静态 PDF 备份 [`MIAE01-Final-Presentation-Backup.pdf`](../renders/MIAE01-Final-Presentation-Backup.pdf) + 9 页讲稿 [`script_static_slides.md`](script_static_slides.md)**（待三人定时英文盲练 #47）
