@@ -15,21 +15,23 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHARTS_DIR = REPO_ROOT / "report-video" / "cache" / "charts"
 
-# Unified TokyoNight palette (matching style_3b1b.py & s14-s17)
-BG = "#1A1B26"
-PANEL = "#141620"
-GRID = "#292E42"
-BORDER = "#3B4261"
-TEXT = "#C0CAF5"
-MUTED = "#7882A4"
-DIM = "#565F89"
-BLUE = "#7DCFFF"
-GREEN = "#9ECE6A"
-GOLD = "#FFD447"
-RED = "#F7768E"
-TEAL = "#73DACA"
-PURPLE = "#BB9AF7"
-ORANGE = "#FF9E64"
+# Theme 1 · Minimalist Dark Academic / 3b1b Borderless Blackboard Palette
+BG = "#0F1115"
+PANEL = "#0F1115"       # Seamless blackboard void (no boxed plot frames)
+SURFACE = "#151921"     # Whisper-subtle fill only for court/legend
+GRID = "#222733"
+BORDER = "#2B3140"
+TEXT = "#F1F5F9"
+MUTED = "#94A3B8"
+DIM = "#64748B"
+BLUE = "#58C4DD"        # 3b1b steel cyan
+GREEN = "#83C167"       # 3b1b sage green
+GOLD = "#E5B567"        # 3b1b muted warm gold
+RED = "#E06C75"         # muted coral
+TEAL = "#58C4DD"        # unified 3b1b cyan (strict 2-accent discipline)
+PURPLE = "#64748B"      # quiet slate for secondary/control bars
+ORANGE = "#E5B567"
+SLATE = "#3B4455"
 
 plt.rcParams.update({
     "figure.facecolor": BG,
@@ -65,7 +67,7 @@ def make_p1_arena() -> Path:
     # Left: Pong Court
     court = patches.FancyBboxPatch(
         (0.25, 0.35), 4.7, 2.75, boxstyle="round,pad=0.06,rounding_size=0.14",
-        facecolor=PANEL, edgecolor=BLUE, linewidth=2.2
+        facecolor=SURFACE, edgecolor=BORDER, linewidth=1.3
     )
     ax.add_patch(court)
     ax.plot([2.6, 2.6], [0.48, 2.98], linestyle="--", color=BORDER, lw=1.6)
@@ -86,7 +88,7 @@ def make_p1_arena() -> Path:
     ax.plot(bx, by, color=GOLD, lw=2.0, linestyle=":", alpha=0.9)
     for x, y, a in zip(bx[:-1], by[:-1], [0.25, 0.45, 0.7]):
         ax.add_patch(patches.Circle((x, y), 0.08, facecolor=GOLD, alpha=a))
-    ax.add_patch(patches.Circle((bx[-1], by[-1]), 0.11, facecolor=GOLD, edgecolor=TEXT, lw=1.0))
+    ax.add_patch(patches.Circle((bx[-1], by[-1]), 0.11, facecolor=GOLD, edgecolor="none"))
     ax.text(2.6, 2.84, "Atari Pong (ALE / Multi-Agent)", color=TEXT, fontsize=10.5, ha="center", fontweight="bold")
 
     ax.annotate("", xy=(5.65, 1.72), xytext=(5.05, 1.72),
@@ -97,7 +99,7 @@ def make_p1_arena() -> Path:
         off = i * 0.11
         ax.add_patch(patches.Rectangle(
             (5.75 + off, 1.12 - off * 0.6), 1.35, 1.35,
-            facecolor="#1F2335", edgecolor=BLUE, lw=1.4, alpha=0.90
+            facecolor="#151921", edgecolor=BLUE, lw=1.4, alpha=0.90
         ))
     ax.text(6.60, 0.44, "4×84×84 uint8\nRaw Pixels", color=BLUE, fontsize=9.8, ha="center", fontweight="bold")
 
@@ -107,7 +109,7 @@ def make_p1_arena() -> Path:
     # Right: Nature DQN Box -> Q-values
     dqn = patches.FancyBboxPatch(
         (8.15, 0.95), 2.8, 1.65, boxstyle="round,pad=0.06,rounding_size=0.14",
-        facecolor="#17292A", edgecolor=GREEN, lw=2.0
+        facecolor="#151921", edgecolor=BORDER, lw=1.3
     )
     ax.add_patch(dqn)
     ax.text(9.55, 2.25, "Nature DQN (PyTorch)", color=GREEN, fontsize=11, ha="center", fontweight="bold")
@@ -135,7 +137,7 @@ def make_p1_2_benchmark() -> Path:
     ax.axvline(0, color=DIM, lw=1.3, linestyle="--")
     ax.axvline(9.3, color=GOLD, lw=1.2, linestyle=":", alpha=0.7)
 
-    ax.barh(y_pos, vals, height=0.48, color=colors, alpha=0.88, edgecolor=TEXT, linewidth=0.8)
+    ax.barh(y_pos, vals, height=0.48, color=colors, alpha=0.88, edgecolor="none")
     ax.errorbar(18.9, 2, xerr=1.3, fmt="none", ecolor=TEXT, elinewidth=2.0, capsize=5)
 
     for y, v, c in zip(y_pos, vals, colors):
@@ -149,7 +151,7 @@ def make_p1_2_benchmark() -> Path:
     ax.set_yticklabels(labels, fontsize=11, fontweight="bold")
     ax.set_xlim(-27, 29)
     ax.set_xlabel("Single-Player Atari Pong Score  (Range: -21 to +21)", fontsize=10.5, color=MUTED, labelpad=8)
-    ax.set_title("Published Atari Pong Reference Benchmarks", fontsize=13.5, fontweight="bold", color=BLUE, pad=12)
+    ax.set_title("Published Atari Pong Reference Benchmarks", fontsize=13.5, fontweight="bold", color=TEXT, pad=12)
     ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.5)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
@@ -187,7 +189,7 @@ def make_p2_protocol() -> Path:
     cols = [GREEN, PURPLE, GOLD]
     y = np.arange(len(protocols))
 
-    bars = ax.barh(y, raw_frames_m, height=0.52, color=cols, alpha=0.88, edgecolor=TEXT, lw=0.8)
+    bars = ax.barh(y, raw_frames_m, height=0.52, color=cols, alpha=0.88, edgecolor="none")
     for b, v, lbl, c in zip(bars, raw_frames_m, replay_lbls, cols):
         ax.text(v + 3.5, b.get_y() + b.get_height() / 2, lbl,
                 color=c, va="center", ha="left", fontsize=8.8, fontweight="bold")
@@ -196,7 +198,7 @@ def make_p2_protocol() -> Path:
     ax.set_yticklabels(protocols, fontsize=9.5, fontweight="bold")
     ax.set_xlim(0, 395)
     ax.set_xlabel("Nominal Raw Emulator Frames (Millions, 4 frames / decision)", fontsize=8.8, color=MUTED)
-    ax.set_title("Protocol Clock & Replay Capacity Comparison", fontsize=11.0, fontweight="bold", color=GOLD, pad=6)
+    ax.set_title("Protocol Clock & Replay Capacity Comparison", fontsize=11.0, fontweight="bold", color=TEXT, pad=6)
     ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
@@ -209,10 +211,8 @@ def make_p2_protocol() -> Path:
     ax_math.set_ylim(0, 2.0)
     ax_math.axis("off")
 
-    ax_math.add_patch(patches.FancyBboxPatch(
-        (0.05, 0.08), 9.9, 1.82, boxstyle="round,pad=0.04,rounding_size=0.14",
-        facecolor=PANEL, edgecolor=BLUE, lw=1.6
-    ))
+    ax_math.plot([0.3, 9.7], [1.92, 1.92], color=BORDER, lw=1.0)
+    ax_math.plot([0.3, 9.7], [0.06, 0.06], color=BORDER, lw=1.0)
     ax_math.text(
         5.0, 1.35,
         r"$y_i = r_i + \gamma(1 - d_i)\max_{a'} Q(s'_i, a'; \theta^-)$"
@@ -272,13 +272,13 @@ def make_p3_1_ram() -> Path:
     fig.patch.set_facecolor(BG)
 
     ax1.set_facecolor(PANEL)
-    bars1 = ax1.bar(["float32", "uint8"], [22.0, 5.6], color=[RED, GREEN], width=0.52, edgecolor=TEXT, lw=0.8)
+    bars1 = ax1.bar(["float32", "uint8"], [22.0, 5.6], color=[RED, GREEN], width=0.52, edgecolor="none")
     for b, v, c in zip(bars1, [22.0, 5.6], [RED, GREEN]):
         ax1.text(b.get_x() + b.get_width() / 2, v + 0.8, f"~{v:.1f} GB", color=c, ha="center", fontsize=11, fontweight="bold")
     ax1.annotate("~4× less\nRAM", xy=(1, 8.6), xytext=(0.56, 16.5), color=GOLD, fontsize=10.2, fontweight="bold", ha="center",
                  arrowprops=dict(arrowstyle="-|>", color=GOLD, lw=1.8))
     ax1.set_ylim(0, 26.5)
-    ax1.set_title("200k Buffer Array", fontsize=11.5, fontweight="bold", color=GREEN, pad=8)
+    ax1.set_title("200k Buffer Array", fontsize=11.5, fontweight="bold", color=TEXT, pad=8)
     ax1.set_ylabel("Host RAM (GB)", fontsize=9.5, color=MUTED)
     ax1.grid(axis="y", color=GRID, linestyle="--", alpha=0.5)
     ax1.set_axisbelow(True)
@@ -288,11 +288,11 @@ def make_p3_1_ram() -> Path:
     ax2.set_facecolor(PANEL)
     caps = ["50k", "100k", "200k"]
     rss = [2.32, 3.64, 6.35]
-    bars2 = ax2.bar(caps, rss, color=[TEAL, BLUE, GREEN], width=0.52, edgecolor=TEXT, lw=0.8)
+    bars2 = ax2.bar(caps, rss, color=[TEAL, BLUE, GREEN], width=0.52, edgecolor="none")
     for b, v in zip(bars2, rss):
         ax2.text(b.get_x() + b.get_width() / 2, v + 0.22, f"{v:.2f} GiB", color=TEXT, ha="center", fontsize=10.5, fontweight="bold")
     ax2.set_ylim(0, 7.8)
-    ax2.set_title("Measured Peak RSS", fontsize=11.5, fontweight="bold", color=BLUE, pad=8)
+    ax2.set_title("Measured Peak RSS", fontsize=11.5, fontweight="bold", color=TEXT, pad=8)
     ax2.set_ylabel("Peak RSS (GiB)", fontsize=9.5, color=MUTED)
     ax2.grid(axis="y", color=GRID, linestyle="--", alpha=0.5)
     ax2.set_axisbelow(True)
@@ -311,25 +311,25 @@ def make_p3_1_tf32() -> Path:
 
     backends = ["CPU\n(Reference)", "CUDA Default\n(TF32 ON)", "CUDA Fixed\n(TF32 OFF)"]
     matches = [4, 1, 4]
-    colors = [BLUE, RED, GREEN]
+    colors = [SLATE, RED, GREEN]
 
-    bars = ax.bar(backends, matches, color=colors, width=0.48, edgecolor=TEXT, lw=0.9)
+    bars = ax.bar(backends, matches, color=colors, width=0.48, edgecolor="none")
     for b, v, c in zip(bars, matches, colors):
         lbl = f"{v} / 4 exact"
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.16, lbl, color=c, ha="center", fontsize=12, fontweight="bold")
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.16, lbl, color=(MUTED if c == SLATE else c), ha="center", fontsize=12, fontweight="bold")
 
     ax.axhline(4, color=MUTED, linestyle=":", lw=1.2, alpha=0.7)
     ax.set_ylim(0, 4.9)
     ax.set_yticks([0, 1, 2, 3, 4])
     ax.set_ylabel("Exact Match Games (out of 4)", fontsize=10, color=MUTED)
-    ax.set_title("Fixed-Weight Replay Audit (4 SHA-256 Verified Weights)", fontsize=11.5, fontweight="bold", color=BLUE, pad=10)
+    ax.set_title("Fixed-Weight Replay Audit (4 SHA-256 Verified Weights)", fontsize=11.5, fontweight="bold", color=TEXT, pad=10)
     ax.grid(axis="y", color=GRID, linestyle="--", alpha=0.5)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
 
     ax.text(1, 2.35, "TF32 drift\nbreaks replay!", color=RED, ha="center", fontsize=10, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="#2E1D26", edgecolor=RED, lw=1.2))
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="#0F1115", edgecolor="none"))
 
     return save_fig(fig, "chart_p3_1_tf32.png")
 
@@ -358,10 +358,7 @@ def make_p3_2_qprobe(issue44: dict) -> Path:
         (7.0, 2.8, "30 Valid Pairs\n(UP vs DOWN)", GOLD),
     ]
     for x, w, txt, col in steps:
-        ax_top.add_patch(patches.FancyBboxPatch(
-            (x, 0.2), w, 1.05, boxstyle="round,pad=0.05,rounding_size=0.14",
-            facecolor=PANEL, edgecolor=col, lw=2.0
-        ))
+        ax_top.plot([x + 0.15, x + w - 0.15], [0.22, 0.22], color=col, lw=2.0)
         ax_top.text(x + w / 2, 0.72, txt, color=col, ha="center", va="center", fontsize=11, fontweight="bold")
     for x1, x2 in [(2.88, 3.52), (6.28, 6.92)]:
         ax_top.annotate("", xy=(x2, 0.72), xytext=(x1, 0.72),
@@ -392,7 +389,7 @@ def make_p3_2_qprobe(issue44: dict) -> Path:
     ax_ci.set_ylim(0, 1.0)
     ax_ci.set_yticks([])
     ax_ci.set_xlabel("Agreement Rate (%)", fontsize=10.5, color=MUTED)
-    ax_ci.set_title("Family-Cluster Bootstrap 95% CI", fontsize=12, fontweight="bold", color=BLUE, pad=8)
+    ax_ci.set_title("Family-Cluster Bootstrap 95% CI", fontsize=12, fontweight="bold", color=TEXT, pad=8)
     ax_ci.grid(axis="x", color=GRID, linestyle="--", alpha=0.5)
     for sp in ("top", "right", "left"):
         ax_ci.spines[sp].set_visible(False)
@@ -404,10 +401,10 @@ def make_p4_1_winrates(outcomes: list[dict]) -> Path:
     """Page 35 hero chart: Grouped Win Rates with 95% CI error bars across Targets 1–3."""
     lookup = {(int(r["target"]), r["arm"]): r for r in outcomes}
     arms = [
-        ("ordinary", "Ordinary", BLUE),
-        ("random", "Random-assisted", TEAL),
+        ("ordinary", "Ordinary", SLATE),
+        ("random", "Random-assisted", BLUE),
         ("hc", "Indago-assisted", GREEN),
-        ("ordinary-cost-hc", "Ord (Indago-cost)", PURPLE),
+        ("ordinary-cost-hc", "Ord (Indago-cost)", GOLD),
     ]
 
     fig, ax = plt.subplots(figsize=(9.2, 5.6))
@@ -436,7 +433,7 @@ def make_p4_1_winrates(outcomes: list[dict]) -> Path:
                     ecolor=TEXT, elinewidth=1.4, capsize=3.5, zorder=4)
         for b, v, eh in zip(bars, vals, err_hi):
             ax.text(b.get_x() + b.get_width() / 2, min(v + eh + 0.8, 102.2),
-                    f"{v:.1f}%", color=col, ha="center", va="bottom", fontsize=8.7, fontweight="bold")
+                    f"{v:.1f}%", color=(MUTED if col == SLATE else col), ha="center", va="bottom", fontsize=8.7, fontweight="bold")
 
     ax.set_xticks(x)
     ax.set_xticklabels(["Target 1\n(Seed 1 · 5M)", "Target 2\n(Seed 2 · 5M)", "Target 3\n(Seed 3 · 5M)"],
@@ -444,13 +441,13 @@ def make_p4_1_winrates(outcomes: list[dict]) -> Path:
     ax.set_ylim(45, 106)
     ax.set_ylabel("Two-Player Complete-Match Win Rate (%)", fontsize=11, color=MUTED)
     ax.set_title("Complete-Match Win Rates & 95% Crossed-Bootstrap CIs (300 Games / Bar)",
-                 fontsize=13, fontweight="bold", color=GREEN, pad=12)
+                 fontsize=13, fontweight="bold", color=TEXT, pad=12)
     ax.grid(axis="y", color=GRID, linestyle="--", alpha=0.45)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
 
-    ax.legend(loc="lower right", ncol=2, frameon=True, facecolor="#1F2335", edgecolor=BORDER,
+    ax.legend(loc="lower right", ncol=2, frameon=True, facecolor="#151921", edgecolor=BORDER,
               fontsize=9.2, labelcolor=TEXT)
 
     return save_fig(fig, "chart_p4_1_winrates.png")
@@ -492,7 +489,7 @@ def make_p4_2_forest(contrasts: list[dict]) -> Path:
     ax.set_xlim(-13.5, 31.0)
     ax.set_ylim(-0.6, 5.85)
     ax.set_xlabel("Win-Rate Difference vs. Equal-Frame Ordinary (percentage points)", fontsize=10, color=MUTED)
-    ax.set_title("Equal-Emulator-Frame Contrasts (95% Bootstrap CI)", fontsize=12.5, fontweight="bold", color=GOLD, pad=10)
+    ax.set_title("Equal-Emulator-Frame Contrasts (95% Bootstrap CI)", fontsize=12.5, fontweight="bold", color=TEXT, pad=10)
     ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
@@ -507,7 +504,7 @@ def make_p4_2_concentration() -> Path:
     fig.patch.set_facecolor(BG)
 
     ax1.set_facecolor(PANEL)
-    ax1.barh([0], [574 / 576 * 100], color=RED, height=0.45, edgecolor=TEXT, lw=0.8)
+    ax1.barh([0], [574 / 576 * 100], color=RED, height=0.45, edgecolor="none")
     ax1.barh([0], [2 / 576 * 100], left=[574 / 576 * 100], color=GREEN, height=0.45)
     ax1.text(50, 0, "574 / 576  (99.7% Identical Picks)", color=BG, ha="center", va="center",
              fontsize=11.5, fontweight="bold")
@@ -515,7 +512,7 @@ def make_p4_2_concentration() -> Path:
     ax1.set_ylim(-0.55, 0.55)
     ax1.set_yticks([])
     ax1.set_xlabel("Sampling vs. Hill Climbing Agreement (%)", fontsize=9.5, color=MUTED)
-    ax1.set_title("Search Concentration Across Paired Decisions", fontsize=11.8, fontweight="bold", color=RED, pad=8)
+    ax1.set_title("Search Concentration Across Paired Decisions", fontsize=11.8, fontweight="bold", color=TEXT, pad=8)
     for sp in ("top", "right", "left"):
         ax1.spines[sp].set_visible(False)
 
@@ -523,7 +520,7 @@ def make_p4_2_concentration() -> Path:
     methods = ["Guided Search\n(Sampling / HC)", "Random Search\n(Uniform)"]
     y = np.arange(2)
     ax2.barh(y, [5, 28], color=[RED, BLUE], alpha=0.35, height=0.46)
-    ax2.barh(y, [4, 3], left=[1, 25], color=[RED, BLUE], alpha=0.92, height=0.46, edgecolor=TEXT, lw=1.0)
+    ax2.barh(y, [4, 3], left=[1, 25], color=[RED, BLUE], alpha=0.92, height=0.46, edgecolor="none")
     ax2.axvline(31, color=GOLD, linestyle="--", lw=1.6)
     ax2.text(30.4, 1.42, "31 legal macros total", color=GOLD, ha="right", fontsize=9.2, fontweight="bold")
     ax2.text(6.2, 0, "1–5 distinct macros", color=RED, va="center", fontsize=11, fontweight="bold")
@@ -534,7 +531,7 @@ def make_p4_2_concentration() -> Path:
     ax2.set_xlim(0, 33)
     ax2.set_ylim(-0.5, 1.6)
     ax2.set_xlabel("Distinct Legal Macros Selected per Run", fontsize=9.8, color=MUTED)
-    ax2.set_title("Why HC Has Almost No Headroom (31-Macro Collapse)", fontsize=11.5, fontweight="bold", color=PURPLE, pad=8)
+    ax2.set_title("Why HC Has Almost No Headroom (31-Macro Collapse)", fontsize=11.5, fontweight="bold", color=TEXT, pad=8)
     ax2.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)
     ax2.set_axisbelow(True)
     for sp in ("top", "right"):

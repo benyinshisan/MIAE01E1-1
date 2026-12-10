@@ -1,19 +1,20 @@
-"""Build the unified 38-slide offline 3Blue1Brown-style presentation for MIAE01.
+"""Build the unified 30-slide offline 3Blue1Brown-style presentation for MIAE01.
 
 Produces:
 1. report-video/renders/MIAE01-Final-Presentation.pptx
-   - 38 slides (20.000 x 11.250 in, matching manim-slides 1920x1080 @ 96 dpi)
-   - 9 static 3b1b-themed PPTX slides (P1.1, P1.2, P2, P3.1, P3.2, P4.1, P4.2, P5.1, P5.2)
-   - 29 auto-playing 1080p60 embedded MP4 animation slides (A1..A5 from cache/slides/*.json)
-   - Global page numbers 1/38 .. 38/38 stamped cleanly at bottom-right on all 38 slides
+   - 30 slides (20.000 x 11.250 in, matching manim-slides 1920x1080 @ 96 dpi)
+   - 8 static TokyoNight PPTX slides (P1.1, P1.2, P2, P3, P4.1, P4.2, P5.1, P5.2)
+   - 22 auto-playing 1080p60 embedded MP4 animation slides:
+       * Compressed manim-slides chapters: A1' (4), A2' (3), A3 (4), A4' (2), A5 (5)
+       * 4 flagship 3b1b code-flow animations: s14 (P10), s16 (P11), s15 (P12), s17 (P21)
+   - Global page numbers 1/30 .. 30/30 stamped cleanly at bottom-right on all 30 slides
 2. report-video/renders/MIAE01-Final-Presentation-Backup.pdf
-   - 38-page static PDF backup (9 static slides + 29 settled 1080p end-frames, same 1/38..38/38)
-3. report-video/cache/qa_static/p*.png
-   - Rendered PNG previews of all 9 static slides for mandatory visual QA
+   - 30-page static PDF backup (8 static slides + 22 settled 1080p end-frames, same 1/30..30/30)
+3. report-video/cache/qa_static/static-*.png
+   - Rendered PNG previews of all 8 static slides for visual QA
 """
 from __future__ import annotations
 
-import ast
 import csv
 import json
 import subprocess
@@ -31,26 +32,28 @@ REPORT_DIR = REPO_ROOT / "report-video"
 CACHE_DIR = REPORT_DIR / "cache"
 RENDERS_DIR = REPORT_DIR / "renders"
 
-# Unified TokyoNight palette (matching style_3b1b.py & s14-s17)
-BG_DARK = RGBColor(0x1A, 0x1B, 0x26)
-BG_CARD = RGBColor(0x14, 0x16, 0x20)
-BG_CODE = RGBColor(0x14, 0x16, 0x20)
-C_TEXT = RGBColor(0xC0, 0xCA, 0xF5)
-C_MUTED = RGBColor(0x78, 0x82, 0xA4)
-C_FOOT = RGBColor(0x56, 0x5F, 0x89)
-C_BLUE = RGBColor(0x7D, 0xCF, 0xFF)
-C_BLUE_FILL = RGBColor(0x1A, 0x24, 0x38)
-C_TEAL = RGBColor(0x73, 0xDA, 0xCA)
-C_TEAL_FILL = RGBColor(0x17, 0x29, 0x2A)
-C_GREEN = RGBColor(0x9E, 0xCE, 0x6A)
-C_GREEN_FILL = RGBColor(0x1D, 0x29, 0x1C)
-C_RED = RGBColor(0xF7, 0x76, 0x8E)
-C_RED_FILL = RGBColor(0x2E, 0x1D, 0x26)
-C_GOLD = RGBColor(0xFF, 0xD4, 0x47)
-C_GOLD_FILL = RGBColor(0x2F, 0x2A, 0x1A)
-C_PURPLE = RGBColor(0xBB, 0x9A, 0xF7)
-C_PURPLE_FILL = RGBColor(0x24, 0x1F, 0x36)
-C_BORDER = RGBColor(0x3B, 0x42, 0x61)
+TOTAL_PAGES = 30
+
+# Theme 1 · Minimalist Dark Academic / Borderless 3b1b Blackboard Palette
+BG_DARK = RGBColor(0x0F, 0x11, 0x15)
+BG_CARD = RGBColor(0x15, 0x19, 0x21)
+BG_CODE = RGBColor(0x15, 0x19, 0x21)
+C_TEXT = RGBColor(0xF1, 0xF5, 0xF9)
+C_MUTED = RGBColor(0x94, 0xA3, 0xB8)
+C_FOOT = RGBColor(0x64, 0x74, 0x8B)
+C_BLUE = RGBColor(0x58, 0xC4, 0xDD)      # 3b1b steel cyan
+C_BLUE_FILL = RGBColor(0x0F, 0x11, 0x15) # borderless void
+C_TEAL = RGBColor(0x58, 0xC4, 0xDD)      # unified cyan
+C_TEAL_FILL = RGBColor(0x0F, 0x11, 0x15)
+C_GREEN = RGBColor(0x83, 0xC1, 0x67)     # 3b1b sage green (data only)
+C_GREEN_FILL = RGBColor(0x0F, 0x11, 0x15)
+C_RED = RGBColor(0xE0, 0x6C, 0x75)       # muted coral (data only)
+C_RED_FILL = RGBColor(0x0F, 0x11, 0x15)
+C_GOLD = RGBColor(0xE5, 0xB5, 0x67)      # 3b1b warm gold
+C_GOLD_FILL = RGBColor(0x0F, 0x11, 0x15)
+C_PURPLE = RGBColor(0x94, 0xA3, 0xB8)    # quiet slate
+C_PURPLE_FILL = RGBColor(0x0F, 0x11, 0x15)
+C_BORDER = RGBColor(0x26, 0x2B, 0x36)
 
 FONT_SERIF = "Liberation Serif"
 FONT_SANS = "Liberation Sans"
@@ -136,14 +139,14 @@ def add_textbox(
 
 def add_header(slide, title: str, subtitle: str, accent: RGBColor = C_BLUE) -> None:
     add_textbox(
-        slide, 0.8, 0.38, 18.4, 0.82, title,
-        font_name=FONT_SERIF, font_size=40, color=C_TEXT, bold=True, align=PP_ALIGN.CENTER,
+        slide, 0.8, 0.36, 18.4, 0.82, title,
+        font_name=FONT_SERIF, font_size=39, color=C_TEXT, bold=True, align=PP_ALIGN.CENTER,
     )
-    line = add_rect(slide, 2.2, 1.24, 15.6, 0.035, accent, line_color=None, rounded=False)
-    _ = line
+    add_rect(slide, 1.8, 1.24, 16.4, 0.018, C_BORDER, line_color=None, rounded=False)
+    add_rect(slide, 8.6, 1.23, 2.8, 0.036, accent, line_color=None, rounded=False)
     add_textbox(
-        slide, 0.8, 1.34, 18.4, 0.50, subtitle,
-        font_name=FONT_SANS, font_size=20, color=C_MUTED, align=PP_ALIGN.CENTER,
+        slide, 0.8, 1.34, 18.4, 0.48, subtitle,
+        font_name=FONT_SANS, font_size=18.5, color=C_MUTED, align=PP_ALIGN.CENTER,
     )
 
 
@@ -154,7 +157,7 @@ def add_footer(slide, text: str) -> None:
     )
 
 
-def add_page_number(slide, page_num: int, total_pages: int = 38) -> None:
+def add_page_number(slide, page_num: int, total_pages: int = TOTAL_PAGES) -> None:
     add_textbox(
         slide, 18.35, 10.52, 1.35, 0.48, f"{page_num}/{total_pages}",
         font_name=FONT_MONO, font_size=16, color=C_MUTED, bold=True, align=PP_ALIGN.RIGHT,
@@ -174,13 +177,14 @@ def add_card(
     title_size: float = 24,
     body_size: float = 18.5,
 ) -> None:
-    add_rect(slide, left, top, width, height, fill_color, line_color=accent, line_pt=2.0)
+    """Borderless 3b1b floating block: slim left accent rule + serif title + clean chalk text."""
+    add_rect(slide, left, top + 0.08, 0.048, max(0.6, height - 0.22), accent, line_color=None, rounded=False)
     add_textbox(
-        slide, left + 0.24, top + 0.16, width - 0.48, 0.52, title,
+        slide, left + 0.24, top + 0.06, width - 0.30, 0.52, title,
         font_name=FONT_SERIF, font_size=title_size, color=accent, bold=True,
     )
     tb = slide.shapes.add_textbox(
-        Inches(left + 0.24), Inches(top + 0.72), Inches(width - 0.48), Inches(height - 0.86)
+        Inches(left + 0.24), Inches(top + 0.60), Inches(width - 0.30), Inches(height - 0.66)
     )
     tf = tb.text_frame
     tf.word_wrap = True
@@ -190,133 +194,13 @@ def add_card(
     tf.margin_bottom = Inches(0.02)
     for idx, line in enumerate(body_lines):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
-        p.space_after = Pt(8)
-        p.line_spacing = 1.18
+        p.space_after = Pt(7)
+        p.line_spacing = 1.22
         run = p.add_run()
         run.text = line
         run.font.name = FONT_SANS
         run.font.size = Pt(body_size)
-        run.font.color.rgb = C_TEXT
-
-
-def _hex_to_rgb(hex_str: str) -> RGBColor:
-    h = hex_str.lstrip("#")
-    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
-
-
-def add_code_card(
-    slide,
-    left: float,
-    top: float,
-    width: float,
-    height: float,
-    header: str,
-    code_lines: list[tuple[str, RGBColor]] | list[str],
-    accent: RGBColor = C_TEAL,
-    font_size: float = 15.5,
-    start_line: int = 1,
-) -> None:
-    """VS Code Dark+ syntax-highlighted code editor card with titlebar & line numbers."""
-    import sys
-    sdir = str(Path(__file__).resolve().parent)
-    if sdir not in sys.path:
-        sys.path.insert(0, sdir)
-    from vscode_highlight import tokenize_python_line
-
-    # VS Code Dark+ window frame
-    add_rect(slide, left, top, width, height, BG_CODE, line_color=C_BORDER, line_pt=1.8)
-    # Titlebar strip
-    add_rect(slide, left + 0.02, top + 0.02, width - 0.04, 0.50, RGBColor(0x1F, 0x23, 0x35), line_color=None, rounded=False)
-    # Subtle accent underline under titlebar
-    add_rect(slide, left + 0.02, top + 0.52, width - 0.04, 0.025, accent, line_color=None, rounded=False)
-    # macOS-style window dots
-    for di, dcol in enumerate([RGBColor(0xFF, 0x5F, 0x56), RGBColor(0xFF, 0xBD, 0x2E), RGBColor(0x27, 0xC9, 0x3F)]):
-        dot = slide.shapes.add_shape(
-            MSO_SHAPE.OVAL, Inches(left + 0.20 + di * 0.24), Inches(top + 0.19), Inches(0.15), Inches(0.15)
-        )
-        dot.fill.solid()
-        dot.fill.fore_color.rgb = dcol
-        dot.line.fill.background()
-        dot.shadow.inherit = False
-    # Filename tab text
-    add_textbox(
-        slide, left + 0.96, top + 0.11, width - 1.15, 0.36, header,
-        font_name=FONT_MONO, font_size=14.0, color=C_TEXT, bold=True,
-    )
-    # Token-level VS Code Dark+ highlighted lines
-    tb = slide.shapes.add_textbox(
-        Inches(left + 0.18), Inches(top + 0.64), Inches(width - 0.36), Inches(height - 0.74)
-    )
-    tf = tb.text_frame
-    tf.word_wrap = False
-    gutter_rgb = C_FOOT
-    for idx, item in enumerate(code_lines):
-        raw_txt = item[0] if isinstance(item, tuple) else item
-        p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
-        p.line_spacing = 1.24
-        # Line number gutter
-        r_num = p.add_run()
-        r_num.text = f"{start_line + idx:>3d}  " if raw_txt.strip() else "     "
-        r_num.font.name = FONT_MONO
-        r_num.font.size = Pt(font_size)
-        r_num.font.color.rgb = gutter_rgb
-        for chunk, hex_col in tokenize_python_line(raw_txt):
-            if not chunk:
-                continue
-            r = p.add_run()
-            r.text = chunk
-            r.font.name = FONT_MONO
-            r.font.size = Pt(font_size)
-            r.font.color.rgb = _hex_to_rgb(hex_col)
-
-
-def add_simple_table(
-    slide,
-    left: float,
-    top: float,
-    width: float,
-    height: float,
-    headers: list[str],
-    rows: list[list[str]],
-    col_widths: list[float],
-    header_color: RGBColor = C_BLUE,
-    font_size: float = 16.5,
-) -> None:
-    tbl_shape = slide.shapes.add_table(
-        len(rows) + 1, len(headers), Inches(left), Inches(top), Inches(width), Inches(height)
-    )
-    tbl = tbl_shape.table
-    for ci, cw in enumerate(col_widths):
-        tbl.columns[ci].width = Inches(cw)
-
-    for ci, h in enumerate(headers):
-        cell = tbl.cell(0, ci)
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = RGBColor(0x26, 0x2E, 0x3B)
-        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        p = cell.text_frame.paragraphs[0]
-        p.alignment = PP_ALIGN.CENTER if ci > 0 else PP_ALIGN.LEFT
-        r = p.add_run()
-        r.text = h
-        r.font.name = FONT_SANS
-        r.font.size = Pt(font_size)
-        r.font.bold = True
-        r.font.color.rgb = header_color
-
-    for ri, row in enumerate(rows):
-        bg = RGBColor(0x1A, 0x1F, 0x27) if ri % 2 == 0 else RGBColor(0x21, 0x27, 0x31)
-        for ci, val in enumerate(row):
-            cell = tbl.cell(ri + 1, ci)
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = bg
-            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-            p = cell.text_frame.paragraphs[0]
-            p.alignment = PP_ALIGN.CENTER if ci > 0 else PP_ALIGN.LEFT
-            r = p.add_run()
-            r.text = val
-            r.font.name = FONT_MONO if ci > 0 else FONT_SANS
-            r.font.size = Pt(font_size - 0.5)
-            r.font.color.rgb = C_TEXT
+        run.font.color.rgb = RGBColor(0xDC, 0xE3, 0xEE)
 
 
 # ---------------------------------------------------------------------------
@@ -358,19 +242,21 @@ def add_kpi_card(
     fill_color: RGBColor = C_BLUE_FILL,
     num_size: float = 36,
 ) -> None:
-    add_rect(slide, left, top, width, height, fill_color, line_color=accent, line_pt=2.0)
+    """Borderless 3b1b floating stat anchor: luminous figure + slim hairline + label."""
     add_textbox(
-        slide, left + 0.18, top + 0.16, width - 0.36, 0.72, big_num,
-        font_name=FONT_MONO, font_size=num_size, color=accent, bold=True, align=PP_ALIGN.CENTER,
+        slide, left + 0.10, top + 0.12, width - 0.20, 0.74, big_num,
+        font_name=FONT_MONO, font_size=num_size + 2, color=accent, bold=True, align=PP_ALIGN.CENTER,
     )
+    rule_w = min(2.2, width * 0.48)
+    add_rect(slide, left + (width - rule_w) / 2.0, top + 0.86, rule_w, 0.025, C_BORDER, line_color=None, rounded=False)
     add_textbox(
-        slide, left + 0.18, top + 0.88, width - 0.36, 0.45, label,
-        font_name=FONT_SANS, font_size=18.5, color=C_TEXT, bold=True, align=PP_ALIGN.CENTER,
+        slide, left + 0.10, top + 0.94, width - 0.20, 0.44, label,
+        font_name=FONT_SERIF, font_size=18.5, color=C_TEXT, bold=True, align=PP_ALIGN.CENTER,
     )
     if sub:
         add_textbox(
-            slide, left + 0.18, top + 1.32, width - 0.36, height - 1.44, sub,
-            font_name=FONT_SANS, font_size=15.0, color=C_MUTED, align=PP_ALIGN.CENTER, line_spacing=1.15,
+            slide, left + 0.10, top + 1.36, width - 0.20, height - 1.44, sub,
+            font_name=FONT_SANS, font_size=14.5, color=C_MUTED, align=PP_ALIGN.CENTER, line_spacing=1.18,
         )
 
 
@@ -384,7 +270,7 @@ def ensure_charts() -> dict[str, Path]:
 
 
 # ---------------------------------------------------------------------------
-# 9 STATIC SLIDE BUILDERS (VISUAL-FIRST, LOW-TEXT, CHART-DRIVEN)
+# 8 STATIC SLIDE BUILDERS (VISUAL-FIRST, LOW-TEXT, CHART-DRIVEN)
 # ---------------------------------------------------------------------------
 
 def build_p1_1(slide) -> None:
@@ -395,24 +281,23 @@ def build_p1_1(slide) -> None:
         "Replicating & Stress-Testing Nature DQN on Atari Pong",
         font_name=FONT_SERIF, font_size=46, color=C_TEXT, bold=True, align=PP_ALIGN.CENTER,
     )
-    add_rect(slide, 3.0, 1.58, 14.0, 0.04, C_BLUE, rounded=False)
+    add_rect(slide, 2.2, 1.58, 15.6, 0.018, C_BORDER, rounded=False)
+    add_rect(slide, 8.2, 1.57, 3.6, 0.036, C_BLUE, rounded=False)
     add_textbox(
         slide, 1.0, 1.72, 18.0, 0.50,
-        "Junhao Huang (Part 1–2)  ·  Kunlong Shen (Part 2–4a)  ·  Bowen Chen (Part 4b–5)   |   MIAE01 Final Presentation",
+        "Junhao Huang (Part 1–2a)  ·  Kunlong Shen (Part 2b–4a)  ·  Bowen Chen (Part 4b–5)   |   MIAE01 Final Presentation",
         font_name=FONT_SANS, font_size=19, color=C_MUTED, align=PP_ALIGN.CENTER,
     )
 
-    # Center Hero Visual Diagram
     add_picture_fitted(slide, CHARTS_DIR / "chart_p1_arena.png", 1.1, 2.38, 17.8, 5.15)
 
-    # Bottom: 2 ultra-concise Track Pills (3 crisp lines each, zero prose wall)
     add_card(
         slide, 1.1, 7.72, 8.6, 2.50,
         "Track 1 · Single-Player DQN Replication",
         [
             "• 4×84×84 raw pixels → PyTorch Nature DQN (ALE/Pong-v5)",
+            "• Live code flows: ε-Greedy, uint8 ReplayBuffer, Bellman TD",
             "• Budget sweep: 2.5M 3-seed archive → 5M matched extension",
-            "• Engineering audits: uint8 RAM, TF32 replay, local Q-probe",
         ],
         accent=C_BLUE, fill_color=C_BLUE_FILL, title_size=22, body_size=17.0,
     )
@@ -439,10 +324,8 @@ def build_p1_2(slide) -> None:
         accent=C_BLUE,
     )
 
-    # Left (58%): Visual Benchmark Bar Chart
     add_picture_fitted(slide, CHARTS_DIR / "chart_p1_2_benchmark.png", 0.75, 2.05, 11.4, 8.15)
 
-    # Right (38%): Mathematical & Visual RQ Cards (low prose)
     add_card(
         slide, 12.45, 2.15, 6.75, 2.25,
         "Core Mapping · Raw Pixels → Action",
@@ -474,150 +357,75 @@ def build_p1_2(slide) -> None:
 
 
 def build_p2(slide) -> None:
-    """Page 18: Benchmark Protocol, Visual Clock Timeline & Real PyTorch Core."""
+    """Page 13: Benchmark Protocol & Three Training Clocks (clean visual layout after s15)."""
     set_slide_bg(slide)
     add_header(
         slide,
-        "Benchmark Protocol, Training Clocks & Real PyTorch Core",
+        "Benchmark Protocol & Three Training Clocks",
         "Single-player ALE/Pong-v5 · independent 30-game final-checkpoint evaluation",
         accent=C_GOLD,
     )
 
-    # Top-left: Visual Protocol Comparison + Bellman TD & Huber Math
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p2_protocol.png", 0.75, 2.05, 9.6, 3.85)
+    # Full-width side-by-side visual charts (TD code already animated live on Page 12!)
+    add_picture_fitted(slide, CHARTS_DIR / "chart_p2_protocol.png", 0.65, 2.08, 9.25, 5.20)
+    add_picture_fitted(slide, CHARTS_DIR / "chart_p2_clocks.png", 10.10, 2.08, 9.25, 5.20)
 
-    # Bottom-left: Visual Training Clock Timeline
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p2_clocks.png", 0.75, 6.02, 9.6, 4.15)
+    # Bottom row: 3 Evaluation KPI badges + 1 Key Deviation Synthesis Card
+    add_kpi_card(slide, 0.75, 7.60, 3.60, 2.45, "≤ 30", "Random No-op", "start frames per game", C_BLUE, C_BLUE_FILL, num_size=34)
+    add_kpi_card(slide, 4.65, 7.60, 3.60, 2.45, "18,000", "Frame Cap", "real frames / eval episode", C_GOLD, C_GOLD_FILL, num_size=34)
+    add_kpi_card(slide, 8.55, 7.60, 3.60, 2.45, "0.05", "Eval ε · 30 Games", "fixed final ckpt (no cherry-pick)", C_GREEN, C_GREEN_FILL, num_size=34)
 
-    # Right: Real PyTorch Code Card with inline comments (no redundant prose box)
-    add_code_card(
-        slide, 10.65, 2.12, 8.55, 5.85,
-        "miae01_dqn/agent.py  (L104–125 · TokyoNight)",
+    add_card(
+        slide, 12.45, 7.60, 6.80, 2.45,
+        "Three Key Protocol Clocks",
         [
-            ("with torch.no_grad():  # freeze target θ⁻", C_BLUE),
-            ("    next_q = self.target(next_obs).max(1).values", C_TEXT),
-            ("    expected = rewards + gamma * (~dones) * next_q", C_TEXT),
-            ("", C_TEXT),
-            ("# select Q(s, a) for executed action", C_MUTED),
-            ("predicted = self.policy(obs).gather(1, act).squeeze(1)", C_BLUE),
-            ("losses = huber_clip(predicted - expected, clip=1.0)", C_GREEN),
-            ("self.optimizer.zero_grad(set_to_none=True)", C_TEXT),
-            ("losses.sum().backward()", C_RED),
-            ("self.optimizer.step()", C_TEXT),
-            ("", C_TEXT),
-            ("def sync_target(self) -> None:  # every 10k updates", C_GOLD),
-            ("    self.target.load_state_dict(self.policy.state_dict())", C_TEXT),
+            "• Paper: 50M frames | Torch7: 50M iters | Ours: 2.5M / 5M decisions",
+            "• 1 gradient update / 4 eligible decisions; target sync every 10k updates",
         ],
-        accent=C_BLUE,
-        font_size=14.8,
-        start_line=104,
+        accent=C_TEAL, fill_color=C_TEAL_FILL, title_size=20.5, body_size=16.5,
     )
-
-    # Bottom-right: 3 compact visual KPI badges
-    add_kpi_card(slide, 10.65, 8.22, 2.72, 1.95, "≤ 30", "Random No-op", "start frames", C_BLUE, C_BLUE_FILL, num_size=30)
-    add_kpi_card(slide, 13.56, 8.22, 2.72, 1.95, "18,000", "Frame Cap", "per eval episode", C_GOLD, C_GOLD_FILL, num_size=30)
-    add_kpi_card(slide, 16.47, 8.22, 2.72, 1.95, "0.05", "Eval ε", "final ckpt only", C_GREEN, C_GREEN_FILL, num_size=30)
-
-    add_footer(slide, "Sources: docs/deviations.md, docs/paper-code-audit.md, miae01_dqn/agent.py.")
+    add_footer(slide, "Sources: docs/deviations.md, docs/paper-code-audit.md, miae01_dqn/agent.py (animated on Page 12).")
 
 
-def build_p3_1(slide) -> None:
-    """Page 23: Engineering Takeaways — Two Hero Data Charts + Compact Code Snippets."""
+def build_p3(slide, issue44: dict) -> None:
+    """Page 18: Numerical Reproducibility (TF32) & Local Q-Value Diagnostic Boundary."""
     set_slide_bg(slide)
     add_header(
         slide,
-        "Engineering Audits: Memory Efficiency & TF32 Reproducibility",
-        "Visualizing ~4× uint8 RAM savings and fixed-weight CUDA TF32 replay sensitivity",
-        accent=C_GREEN,
-    )
-
-    # Top-left: RAM & Peak RSS chart
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p3_1_ram.png", 0.75, 2.02, 9.05, 4.95)
-    # Top-right: TF32 exact match chart
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p3_1_tf32.png", 10.15, 2.02, 9.05, 4.95)
-
-    # Bottom-left: Compact uint8 forward code
-    add_code_card(
-        slide, 0.75, 7.15, 9.05, 2.45,
-        "miae01_dqn/network.py · On-the-Fly uint8 → float32 Cast",
-        [
-            ("def forward(self, x: torch.Tensor) -> torch.Tensor:", C_BLUE),
-            ("    x = x.to(dtype=torch.float32) / 255.0   # ~4x RAM saved", C_GREEN),
-            ("    return self.q_head(self.features(x))", C_TEXT),
-        ],
-        accent=C_GREEN,
-        font_size=15.5,
-        start_line=45,
-    )
-
-    # Bottom-right: Compact TF32 switch code
-    add_code_card(
-        slide, 10.15, 7.15, 9.05, 2.45,
-        "CUDA TF32 Diagnostic Switch · Restores 4/4 Exact Match",
-        [
-            ("torch.backends.cuda.matmul.allow_tf32 = False", C_GOLD),
-            ("torch.backends.cudnn.allow_tf32 = False", C_GOLD),
-            ("# Fixed-weight replay sensitivity (not sole variance)", C_MUTED),
-        ],
-        accent=C_BLUE,
-        font_size=16.5,
-    )
-
-    # Single clean bottom strip
-    add_textbox(
-        slide, 0.85, 9.75, 18.3, 0.55,
-        "Platform scope: 1P core runs on Windows; 2P Multi-Agent ALE runs on Linux/WSL · Weights & Atari ROMs stay outside Git.",
-        font_name=FONT_SANS, font_size=15.5, color=C_MUTED, align=PP_ALIGN.CENTER,
-    )
-    add_footer(slide, "Evidence: docs/course-report.md, docs/evidence/issue-57/pilot/evidence/handoff-*.json, miae01_dqn/network.py.")
-
-
-def build_p3_2(slide, issue44: dict) -> None:
-    """Page 24: Local Q-Value Diagnostic — Funnel + Donut + CI Chart Left, Crisp Scope Right."""
-    set_slide_bg(slide)
-    add_header(
-        slide,
-        "Local Q-Value Diagnostic & Generalization Boundary",
-        "Next ordinary point on one frozen 2.5M 4070 seed-1 checkpoint (Issue #44)",
+        "Engineering Audits: TF32 Reproducibility & Local Q-Value Diagnostic",
+        "Fixed-weight replay sensitivity (Issue #57) & next ordinary point probe (Issue #44)",
         accent=C_RED,
     )
 
-    # Left (62%): Funnel + Donut + 95% CI Chart
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p3_2_qprobe.png", 0.65, 2.02, 12.1, 8.20)
+    # Left: TF32 exact-match chart (uint8 RAM already animated in s16 on Page 11)
+    add_picture_fitted(slide, CHARTS_DIR / "chart_p3_1_tf32.png", 0.65, 2.02, 8.65, 6.05)
+    # Right: Funnel + Donut + 95% CI Q-probe chart
+    add_picture_fitted(slide, CHARTS_DIR / "chart_p3_2_qprobe.png", 9.55, 2.02, 9.80, 6.05)
 
-    # Right (35%): Mathematical & Visual Scope Cards
+    # Bottom synthesis strips
     add_card(
-        slide, 13.05, 2.18, 6.20, 2.45,
-        "Local vs. Global Objective",
+        slide, 0.75, 8.22, 8.55, 2.05,
+        "Numerical & Memory Takeaways",
         [
-            "• Tests Q(s, a⁺) > Q(s, a⁻) on next point ≠ G_t = Σ γ^k r_{t+k}",
-            "• Scoped to 1 frozen 2.5M ckpt (eval −14.87)",
+            "• allow_tf32=False restores 4/4 exact replay (vs. 1/4 default CUDA)",
+            "• uint8 buffer (Page 11): 22.0 GB → 5.6 GB (~4× RAM saved); 2P runs on Linux/WSL",
         ],
-        accent=C_RED, fill_color=C_RED_FILL, title_size=21, body_size=16.8,
+        accent=C_BLUE, fill_color=C_BLUE_FILL, title_size=20.0, body_size=15.8,
     )
     add_card(
-        slide, 13.05, 4.88, 6.20, 2.45,
-        "OOD Boundary (1P → 2P)",
+        slide, 9.60, 8.22, 9.65, 2.05,
+        "Local Q-Probe & 1P → 2P OOD Boundary",
         [
-            "• Domain: Atari Pong · 3 fixed 5M targets",
-            "• s_t^(2P) ∉ Train(1P) → visual OOD shift",
+            "• 9/30 (30%, 95% CI 14.3–46.7%) next-point ranking ≠ global return Σ γ^k r_{t+k}",
+            "• Visual OOD shift s_t^(2P) ∉ Train(1P) → bridges directly to 2P causal audit (Pages 19–21)",
         ],
-        accent=C_GOLD, fill_color=C_GOLD_FILL, title_size=21, body_size=16.8,
+        accent=C_RED, fill_color=C_RED_FILL, title_size=20.0, body_size=15.8,
     )
-    add_card(
-        slide, 13.05, 7.58, 6.20, 2.45,
-        "Bridge → Clip 04 (Pages 25–29)",
-        [
-            "• Causal query: Δs_t^opp ⇒ π(s_t) action flip?",
-            "• 64 same-state forks · 21:2 win→loss audit (#56)",
-        ],
-        accent=C_TEAL, fill_color=C_TEAL_FILL, title_size=21, body_size=16.8,
-    )
-    add_footer(slide, "Source: docs/evidence/issue-44/summary.json (seed1_cap200k_retrain, 256 forks, 30 valid pairs).")
+    add_footer(slide, "Sources: docs/evidence/issue-57/pilot/evidence/handoff-*.json & docs/evidence/issue-44/summary.json.")
 
 
 def build_p4_1(slide, outcomes: list[dict]) -> None:
-    """Page 35: Complete-Match Win Rates — Hero Grouped Bar + CI Chart + 3 KPI Cards."""
+    """Page 27: Complete-Match Win Rates — Hero Grouped Bar + CI Chart + 3 KPI Cards."""
     set_slide_bg(slide)
     add_header(
         slide,
@@ -626,10 +434,8 @@ def build_p4_1(slide, outcomes: list[dict]) -> None:
         accent=C_GREEN,
     )
 
-    # Left (68%): Hero Grouped Bar Chart with 95% CI whiskers + 88% baseline
     add_picture_fitted(slide, CHARTS_DIR / "chart_p4_1_winrates.png", 0.65, 2.02, 13.1, 8.25)
 
-    # Right (29%): 3 big KPI badges + 1 concise key-finding card
     add_kpi_card(
         slide, 14.05, 2.15, 5.20, 1.85,
         "4,500 / 4,500", "Naturally Completed", "0 timeouts · 0 ambiguous · 0 serve penalties",
@@ -657,7 +463,7 @@ def build_p4_1(slide, outcomes: list[dict]) -> None:
 
 
 def build_p4_2(slide, contrasts: list[dict]) -> None:
-    """Page 36: Equal-Cost Forest Plot Left + Search Concentration Visual Right."""
+    """Page 28: Equal-Cost Forest Plot Left + Search Concentration Visual Right."""
     set_slide_bg(slide)
     add_header(
         slide,
@@ -666,19 +472,16 @@ def build_p4_2(slide, contrasts: list[dict]) -> None:
         accent=C_GOLD,
     )
 
-    # Left (54%): Hero Forest Plot
     add_picture_fitted(slide, CHARTS_DIR / "chart_p4_2_forest.png", 0.65, 2.02, 10.6, 7.15)
-    # Right (42%): Search Concentration & Macro Diversity chart
     add_picture_fitted(slide, CHARTS_DIR / "chart_p4_2_concentration.png", 11.45, 2.02, 7.85, 7.15)
 
-    # Bottom: 2 crisp 1-line synthesis strips (replacing 3 long prose boxes)
-    add_rect(slide, 0.75, 9.32, 10.4, 0.92, C_BLUE_FILL, line_color=C_BLUE, line_pt=1.6)
+    add_rect(slide, 0.75, 9.38, 0.05, 0.76, C_BLUE, line_color=None, rounded=False)
     add_textbox(
         slide, 0.95, 9.42, 10.0, 0.72,
         "Equal-Cost Verdict: All 3 Indago contrasts (+1.3, +1.0, +1.7 pp) cross 0 → no overall sample-efficiency gain established.",
         font_name=FONT_SANS, font_size=16.5, color=C_TEXT, bold=True, valign=MSO_ANCHOR.MIDDLE,
     )
-    add_rect(slide, 11.45, 9.32, 7.80, 0.92, C_RED_FILL, line_color=C_RED, line_pt=1.6)
+    add_rect(slide, 11.45, 9.38, 0.05, 0.76, C_RED, line_color=None, rounded=False)
     add_textbox(
         slide, 11.65, 9.42, 7.40, 0.72,
         "Root Cause: Only 31 legal macros → Sampling already scans all; guided runs collapse to 1–5 macros.",
@@ -688,7 +491,7 @@ def build_p4_2(slide, contrasts: list[dict]) -> None:
 
 
 def build_p5_1(slide) -> None:
-    """Page 37: Key Takeaway & Future Directions — Thesis Banner + 3 Visual KPI Pillars."""
+    """Page 29: Key Takeaway & Future Directions — Thesis Banner + 3 Visual KPI Pillars."""
     set_slide_bg(slide)
     add_header(
         slide,
@@ -697,15 +500,14 @@ def build_p5_1(slide) -> None:
         accent=C_TEAL,
     )
 
-    # Hero Thesis Banner
-    add_rect(slide, 0.95, 2.08, 18.1, 1.48, C_TEAL_FILL, line_color=C_TEAL, line_pt=2.5)
+    add_rect(slide, 2.6, 2.10, 14.8, 0.02, C_BORDER, line_color=None, rounded=False)
+    add_rect(slide, 2.6, 3.52, 14.8, 0.02, C_BORDER, line_color=None, rounded=False)
     add_textbox(
         slide, 1.25, 2.22, 17.5, 1.20,
         "“Benchmark scores are only one check: reliable policy evaluation also matches budgets,\nverifies numerical settings, and tests robustness under controlled changes.”",
         font_name=FONT_SERIF, font_size=26.5, color=C_TEXT, italic=True, align=PP_ALIGN.CENTER, line_spacing=1.24,
     )
 
-    # Three Visual KPI Pillar Cards (giant hero number + concise 2-line takeaway)
     pillars = [
         (0.95, "+29.86", "1. Matched Budgets",
          "2.5M (−6.72) → 5M (+15.36 ± 4.61)\nAll 3 matched 4070 seeds beat Human (+9.3)",
@@ -718,7 +520,7 @@ def build_p5_1(slide) -> None:
          C_GREEN, C_GREEN_FILL),
     ]
     for x, big, title, sub, acc, fill in pillars:
-        add_rect(slide, x, 3.88, 5.70, 3.85, fill, line_color=acc, line_pt=2.2)
+        add_rect(slide, x + 0.4, 3.92, 4.90, 0.025, C_BORDER, line_color=None, rounded=False)
         add_textbox(slide, x + 0.2, 4.10, 5.30, 0.95, big,
                     font_name=FONT_MONO, font_size=42, color=acc, bold=True, align=PP_ALIGN.CENTER)
         add_rect(slide, x + 1.1, 5.12, 3.50, 0.035, acc, rounded=False)
@@ -727,7 +529,6 @@ def build_p5_1(slide) -> None:
         add_textbox(slide, x + 0.25, 5.88, 5.20, 1.65, sub,
                     font_name=FONT_SANS, font_size=17.0, color=C_MUTED, align=PP_ALIGN.CENTER, line_spacing=1.32)
 
-    # Bottom: 2 concise side-by-side Next Steps badges
     add_card(
         slide, 0.95, 8.05, 8.80, 2.05,
         "Next Step 1 · Expand Macro Action Space",
@@ -744,7 +545,7 @@ def build_p5_1(slide) -> None:
 
 
 def build_p5_2(slide) -> None:
-    """Page 38: References, Team Contributions & Academic Integrity (clean & scannable)."""
+    """Page 30: References, Team Contributions & Academic Integrity."""
     set_slide_bg(slide)
     add_header(
         slide,
@@ -754,7 +555,7 @@ def build_p5_2(slide) -> None:
     )
 
     add_card(
-        slide, 0.85, 2.10, 9.1, 4.55,
+        slide, 0.85, 2.25, 9.1, 3.35,
         "References & Software Stack",
         [
             "• Mnih et al., Nature 518 (2015) · Torch7 baseline",
@@ -766,18 +567,18 @@ def build_p5_2(slide) -> None:
     )
 
     add_card(
-        slide, 10.25, 2.10, 8.9, 4.55,
+        slide, 10.25, 2.25, 8.9, 3.35,
         "Team Contributions (Report Table 11)",
         [
-            "• Junhao Huang (2260032112): ReplayBuffer · Trainer · Win32 · Part 1–2",
-            "• Kunlong Shen (2260031685): Envs · Resume · 5M Ext · Part 2–4a",
-            "• Bowen Chen (2260031814): QNetwork · Diagnostics · Causal/Indago · Part 4b–5",
+            "• Junhao Huang (2260032112): ReplayBuffer · Trainer · Win32 · Part 1–2a",
+            "• Kunlong Shen (2260031685): Envs · Resume · 5M Ext · Part 2b–4a",
+            "• Bowen Chen (2260031814): QNetwork · Diag. · Causal/Indago · Part 4b–5",
         ],
         accent=C_GREEN, fill_color=C_GREEN_FILL, title_size=22.5, body_size=17.0,
     )
 
     add_card(
-        slide, 0.85, 6.95, 9.1, 3.10,
+        slide, 0.85, 6.40, 9.1, 2.35,
         "Shared Evidence Accounting",
         [
             "• DQN (Sat) ∩ Indago (Mon) = 1 shared Pong archive (counted once)",
@@ -787,7 +588,7 @@ def build_p5_2(slide) -> None:
     )
 
     add_card(
-        slide, 10.25, 6.95, 8.9, 3.10,
+        slide, 10.25, 6.40, 8.9, 2.35,
         "AI Assistance & Verification",
         [
             "• AI-assisted: code drafting · data scripts · slide visuals",
@@ -795,11 +596,11 @@ def build_p5_2(slide) -> None:
         ],
         accent=C_TEAL, fill_color=C_TEAL_FILL, title_size=21.5, body_size=17.0,
     )
-    add_footer(slide, "Thank you! Ready for 2-minute English Q&A (quick-jump index available for Pages 11–38).")
+    add_footer(slide, "Thank you! Ready for 2-minute English Q&A (quick-jump index available for Pages 10–30).")
 
 
 # ---------------------------------------------------------------------------
-# ANIMATION SLIDE EMBEDDING + AUTOPLAY TIMING
+# ANIMATION SLIDE EMBEDDING + LOSSLESS CONCAT + AUTOPLAY TIMING
 # ---------------------------------------------------------------------------
 
 def extract_frame(mp4_path: Path, out_png: Path, end_frame: bool = False) -> Path:
@@ -812,10 +613,26 @@ def extract_frame(mp4_path: Path, out_png: Path, end_frame: bool = False) -> Pat
     return out_png
 
 
+def concat_mp4s(mp4_paths: list[Path], out_mp4: Path) -> Path:
+    """Losslessly concatenate Manim partial slide clips (identical 1080p60 codec)."""
+    if len(mp4_paths) == 1:
+        return mp4_paths[0]
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    list_file = out_mp4.with_suffix(".txt")
+    list_file.write_text(
+        "\n".join(f"file '{p.resolve()}'" for p in mp4_paths) + "\n",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c", "copy", str(out_mp4)],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return out_mp4
+
+
 def attach_autoplay_timing(slide, movie_shape_id: int) -> None:
-    # python-pptx's add_movie() already appends a <p:timing> with delay="indefinite" (click-to-play).
-    # OOXML CT_Slide allows at most ONE <p:timing> child under <p:sld>; remove any existing one first
-    # so PowerPoint neither triggers a repair error nor drops autoplay.
     for existing in slide._element.findall(f"{{{P_NS}}}timing"):
         slide._element.remove(existing)
     timing_xml = (
@@ -833,39 +650,67 @@ def attach_autoplay_timing(slide, movie_shape_id: int) -> None:
     slide._element.append(etree.fromstring(timing_xml))
 
 
-def add_animation_slides(
+def _embed_video_slide(
+    prs: Presentation,
+    mp4_path: Path,
+    poster_dir: Path,
+    stem: str,
+    page_counter: list[int],
+    static_backup_mode: bool = False,
+) -> None:
+    blank_layout = prs.slide_layouts[6]
+    slide = prs.slides.add_slide(blank_layout)
+    set_slide_bg(slide)
+    if static_backup_mode:
+        end_png = extract_frame(mp4_path, poster_dir / f"end_{stem}.png", end_frame=True)
+        slide.shapes.add_picture(str(end_png), 0, 0, width=SLIDE_W, height=SLIDE_H)
+    else:
+        start_png = extract_frame(mp4_path, poster_dir / f"start_{stem}.png", end_frame=False)
+        movie = slide.shapes.add_movie(
+            str(mp4_path),
+            0, 0,
+            width=SLIDE_W,
+            height=SLIDE_H,
+            poster_frame_image=str(start_png),
+            mime_type="video/mp4",
+        )
+        attach_autoplay_timing(slide, movie.shape_id)
+    add_page_number(slide, page_counter[0], TOTAL_PAGES)
+    page_counter[0] += 1
+
+
+def add_animation_groups(
     prs: Presentation,
     scene_name: str,
+    index_groups: list[list[int]],
     page_counter: list[int],
     static_backup_mode: bool = False,
 ) -> int:
     cfg_path = CACHE_DIR / "slides" / f"{scene_name}.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-    blank_layout = prs.slide_layouts[6]
+    slides_meta = cfg["slides"]
     poster_dir = CACHE_DIR / "posters" / scene_name
-    count = 0
-    for idx, s in enumerate(cfg["slides"]):
-        mp4_path = CACHE_DIR / s["file"]
-        slide = prs.slides.add_slide(blank_layout)
-        set_slide_bg(slide)
-        if static_backup_mode:
-            end_png = extract_frame(mp4_path, poster_dir / f"end_{idx+1:02d}.png", end_frame=True)
-            slide.shapes.add_picture(str(end_png), 0, 0, width=SLIDE_W, height=SLIDE_H)
-        else:
-            start_png = extract_frame(mp4_path, poster_dir / f"start_{idx+1:02d}.png", end_frame=False)
-            movie = slide.shapes.add_movie(
-                str(mp4_path),
-                0, 0,
-                width=SLIDE_W,
-                height=SLIDE_H,
-                poster_frame_image=str(start_png),
-                mime_type="video/mp4",
-            )
-            attach_autoplay_timing(slide, movie.shape_id)
-        add_page_number(slide, page_counter[0], 38)
-        page_counter[0] += 1
-        count += 1
-    return count
+    merged_dir = CACHE_DIR / "merged_clips" / scene_name
+
+    for g_idx, indices in enumerate(index_groups):
+        mp4s = [CACHE_DIR / slides_meta[i]["file"] for i in indices]
+        tag = f"g{g_idx+1:02d}_" + "-".join(str(i) for i in indices)
+        clip_path = concat_mp4s(mp4s, merged_dir / f"{tag}.mp4")
+        _embed_video_slide(prs, clip_path, poster_dir, tag, page_counter, static_backup_mode)
+    return len(index_groups)
+
+
+def add_standalone_video_slide(
+    prs: Presentation,
+    mp4_path: Path,
+    tag: str,
+    page_counter: list[int],
+    static_backup_mode: bool = False,
+) -> None:
+    if not mp4_path.exists():
+        raise FileNotFoundError(f"Missing standalone code-flow video: {mp4_path}")
+    poster_dir = CACHE_DIR / "posters" / "codeflow"
+    _embed_video_slide(prs, mp4_path, poster_dir, tag, page_counter, static_backup_mode)
 
 
 def build_deck(static_backup_mode: bool = False) -> Presentation:
@@ -885,26 +730,34 @@ def build_deck(static_backup_mode: bool = False) -> Presentation:
     def add_static(builder, *args):
         sl = prs.slides.add_slide(blank)
         builder(sl, *args)
-        add_page_number(sl, page[0], 38)
+        add_page_number(sl, page[0], TOTAL_PAGES)
         page[0] += 1
 
-    # Exact 38-page sequence from outline.md
-    add_static(build_p1_1)                           # Page 1
-    add_static(build_p1_2)                           # Page 2
-    add_animation_slides(prs, "RLBasicsPong", page, static_backup_mode)             # Pages 3-10 (8)
-    add_animation_slides(prs, "DQNMechanism", page, static_backup_mode)             # Pages 11-17 (7)
-    add_static(build_p2)                             # Page 18
-    add_animation_slides(prs, "ReplicationBudgetCurves", page, static_backup_mode)  # Pages 19-22 (4)
-    add_static(build_p3_1)                           # Page 23
-    add_static(build_p3_2, issue44)                  # Page 24
-    add_animation_slides(prs, "CausalChallengerStudy", page, static_backup_mode)    # Pages 25-29 (5)
-    add_animation_slides(prs, "IndagoOptionSearch", page, static_backup_mode)       # Pages 30-34 (5)
-    add_static(build_p4_1, outcomes)                 # Page 35
-    add_static(build_p4_2, contrasts)                # Page 36
-    add_static(build_p5_1)                           # Page 37
-    add_static(build_p5_2)                           # Page 38
+    # === 30-Page Refactored Sequence ===
+    # Part 1 & Part 2a — Junhao Huang (Pages 1–11)
+    add_static(build_p1_1)                                                                   # Page 1
+    add_static(build_p1_2)                                                                   # Page 2
+    add_animation_groups(prs, "RLBasicsPong", [[0, 1, 2, 3, 4], [5], [6], [7]], page, static_backup_mode)  # Pages 3–6 (4)
+    add_animation_groups(prs, "DQNMechanism", [[0, 1, 2], [3], [4, 5, 6]], page, static_backup_mode)       # Pages 7–9 (3)
+    add_standalone_video_slide(prs, RENDERS_DIR / "s14_3b1b_master_flow_1080p60.mp4", "s14", page, static_backup_mode)        # Page 10
+    add_standalone_video_slide(prs, RENDERS_DIR / "s16_3b1b_replay_buffer_flow_1080p60.mp4", "s16", page, static_backup_mode) # Page 11
 
-    assert page[0] - 1 == 38, f"Expected 38 slides, got {page[0] - 1}"
+    # Part 2b, Part 3 & Part 4a — Kunlong Shen (Pages 12–21)
+    add_standalone_video_slide(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p60.mp4", "s15", page, static_backup_mode)      # Page 12
+    add_static(build_p2)                                                                     # Page 13
+    add_animation_groups(prs, "ReplicationBudgetCurves", [[0], [1], [2], [3]], page, static_backup_mode)   # Pages 14–17 (4)
+    add_static(build_p3, issue44)                                                            # Page 18
+    add_animation_groups(prs, "CausalChallengerStudy", [[0], [1]], page, static_backup_mode)               # Pages 19–20 (2)
+    add_standalone_video_slide(prs, RENDERS_DIR / "s17_3b1b_parallel_pong_flow_1080p60.mp4", "s17", page, static_backup_mode) # Page 21
+
+    # Part 4b & Part 5 — Bowen Chen (Pages 22–30)
+    add_animation_groups(prs, "IndagoOptionSearch", [[0], [1], [2], [3], [4]], page, static_backup_mode)   # Pages 22–26 (5)
+    add_static(build_p4_1, outcomes)                                                         # Page 27
+    add_static(build_p4_2, contrasts)                                                        # Page 28
+    add_static(build_p5_1)                                                                   # Page 29
+    add_static(build_p5_2)                                                                   # Page 30
+
+    assert page[0] - 1 == TOTAL_PAGES, f"Expected {TOTAL_PAGES} slides, got {page[0] - 1}"
     return prs
 
 
@@ -923,20 +776,19 @@ def build_static_only_qa_deck() -> Path:
     specs = [
         (1, build_p1_1, ()),
         (2, build_p1_2, ()),
-        (18, build_p2, ()),
-        (23, build_p3_1, ()),
-        (24, build_p3_2, (issue44,)),
-        (35, build_p4_1, (outcomes,)),
-        (36, build_p4_2, (contrasts,)),
-        (37, build_p5_1, ()),
-        (38, build_p5_2, ()),
+        (13, build_p2, ()),
+        (18, build_p3, (issue44,)),
+        (27, build_p4_1, (outcomes,)),
+        (28, build_p4_2, (contrasts,)),
+        (29, build_p5_1, ()),
+        (30, build_p5_2, ()),
     ]
     for pnum, fn, args in specs:
         sl = prs.slides.add_slide(blank)
         fn(sl, *args)
-        add_page_number(sl, pnum, 38)
+        add_page_number(sl, pnum, TOTAL_PAGES)
 
-    out_pptx = CACHE_DIR / "static_9_slides.pptx"
+    out_pptx = CACHE_DIR / "static_8_slides.pptx"
     prs.save(str(out_pptx))
     return out_pptx
 
@@ -944,27 +796,29 @@ def build_static_only_qa_deck() -> Path:
 def main() -> None:
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. Build 9 static slides QA deck & render PNGs
+    # 1. Build 8 static slides QA deck & render PNGs
     qa_dir = CACHE_DIR / "qa_static"
     qa_dir.mkdir(parents=True, exist_ok=True)
+    for old_png in qa_dir.glob("static-*.png"):
+        old_png.unlink()
     static_pptx = build_static_only_qa_deck()
     subprocess.run(
         ["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(qa_dir), str(static_pptx)],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     subprocess.run(
-        ["pdftoppm", "-png", "-r", "120", str(qa_dir / "static_9_slides.pdf"), str(qa_dir / "static")],
+        ["pdftoppm", "-png", "-r", "120", str(qa_dir / "static_8_slides.pdf"), str(qa_dir / "static")],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
-    print("Rendered 9 static QA PNGs in:", qa_dir)
+    print("Rendered 8 static QA PNGs in:", qa_dir)
 
-    # 2. Build final 38-slide interactive offline PPTX (with embedded auto-playing MP4s)
+    # 2. Build final 30-slide interactive offline PPTX (with embedded auto-playing MP4s)
     final_pptx = RENDERS_DIR / "MIAE01-Final-Presentation.pptx"
     prs_main = build_deck(static_backup_mode=False)
     prs_main.save(str(final_pptx))
-    print(f"Saved 38-slide interactive PPTX: {final_pptx} ({final_pptx.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"Saved 30-slide interactive PPTX: {final_pptx} ({final_pptx.stat().st_size / (1024*1024):.2f} MB)")
 
-    # 3. Build 38-page static PDF backup (end-frame PNGs for all 29 animations + 9 static slides)
+    # 3. Build 30-page static PDF backup (end-frame PNGs for all 22 animations + 8 static slides)
     backup_pptx = CACHE_DIR / "MIAE01-Final-Presentation-Backup.pptx"
     prs_backup = build_deck(static_backup_mode=True)
     prs_backup.save(str(backup_pptx))
@@ -973,7 +827,7 @@ def main() -> None:
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     backup_pdf = RENDERS_DIR / "MIAE01-Final-Presentation-Backup.pdf"
-    print(f"Saved 38-page static PDF backup: {backup_pdf} ({backup_pdf.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"Saved 30-page static PDF backup: {backup_pdf} ({backup_pdf.stat().st_size / (1024*1024):.2f} MB)")
 
 
 if __name__ == "__main__":

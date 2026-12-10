@@ -216,6 +216,12 @@ class RLBasicsPong(Slide, MovingCameraScene):
         court.right_paddle.move_to(court.court_point(0.86, -0.35))
         court.ball.move_to(p_lstart)
 
+        rules_line = Text(
+            "Pong Rules: UP / STAY / DOWN  ·  Miss = −1, Score = +1  ·  First to 21 (Score: −21 to +21)",
+            font=FONT_MONO,
+            font_size=13.5,
+            color=GREY_B,
+        ).next_to(court.frame, DOWN, buff=0.16)
         hook_q = make_caption_note(
             "How does a machine learn to play from scratch — with zero rules given?",
             color=YELLOW,
@@ -239,6 +245,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
                 lag_ratio=0.09,
                 run_time=0.75,
             ),
+            FadeIn(rules_line, shift=UP * 0.08, run_time=0.60),
             FadeIn(hook_q, shift=UP * 0.14, run_time=0.70),
         )
 
@@ -307,6 +314,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
 
         self.play(
             FadeOut(hook_q, shift=DOWN * 0.14),
+            FadeOut(rules_line, shift=DOWN * 0.10),
             court.ball.animate.move_to(p_mid),
             court.right_paddle.animate.move_to(p_agent_y),
             # Opacity Layering (Principle #2): dim non-agent elements while zooming in
