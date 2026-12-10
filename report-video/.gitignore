@@ -24,3 +24,6 @@ __pycache__/
 *.flac
 *.aac
 *.m4a
+
+# manim-slides 默认输出目录
+slides/
