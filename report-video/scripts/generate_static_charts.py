@@ -541,6 +541,174 @@ def make_p4_2_concentration() -> Path:
     return save_fig(fig, "chart_p4_2_concentration.png")
 
 
+
+
+def make_act5_winrates(outcomes: list[dict]) -> Path:
+    """Act 5.1 presentation chart: Clean 3-arm win rates (no equal-cost spoiler yet)."""
+    lookup = {(int(r["target"]), r["arm"]): r for r in outcomes}
+    arms = [
+        ("ordinary", "Ordinary Learning", SLATE),
+        ("random", "Random-Assisted", BLUE),
+        ("hc", "Indago-Assisted", GREEN),
+    ]
+
+    fig, ax = plt.subplots(figsize=(9.8, 6.2))
+    fig.patch.set_facecolor(BG)
+    ax.set_facecolor(PANEL)
+
+    x = np.arange(3)
+    width = 0.24
+    offsets = [-width, 0.0, width]
+
+    ax.axhline(88.0, color=GOLD, linestyle="--", lw=2.0, zorder=5, label="Unchanged Student (88.0%)")
+    ax.axhline(50.0, color=RED, linestyle=":", lw=1.5, alpha=0.75, zorder=2)
+    ax.text(-0.46, 51.2, "50% Parity", color=RED, ha="left", va="bottom",
+            fontsize=10.2, fontweight="bold", alpha=0.9, zorder=6,
+            bbox=dict(facecolor=BG, edgecolor="none", alpha=0.88, pad=1.8))
+
+    for (arm_key, arm_lbl, col), off in zip(arms, offsets):
+        vals, err_lo, err_hi = [], [], []
+        for t in (1, 2, 3):
+            r = lookup[(t, arm_key)]
+            wr = float(r["win_rate"]) * 100.0
+            lo, hi = [v * 100.0 for v in ast.literal_eval(r["crossed_95"])]
+            vals.append(wr)
+            err_lo.append(wr - lo)
+            err_hi.append(hi - wr)
+        bars = ax.bar(x + off, vals, width=width * 0.88, color=col, alpha=0.92,
+                      edgecolor="none", label=arm_lbl, zorder=3)
+        ax.errorbar(x + off, vals, yerr=[err_lo, err_hi], fmt="none",
+                    ecolor=TEXT, elinewidth=1.6, capsize=4.0, alpha=0.85, zorder=4)
+        for b, v, eh in zip(bars, vals, err_hi):
+            txt_col = TEXT if col == SLATE else col
+            ax.text(b.get_x() + b.get_width() / 2, min(v + eh + 1.0, 102.6),
+                    f"{v:.1f}%", color=txt_col, ha="center", va="bottom",
+                    fontsize=11.0, fontweight="bold")
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(["Target 1\n(5M Seed 1)", "Target 2\n(5M Seed 2)", "Target 3\n(5M Seed 3)"],
+                       fontsize=12.5, fontweight="bold")
+    ax.set_ylim(46, 108)
+    ax.set_xlim(-0.52, 2.52)
+    ax.set_ylabel("Complete-Match Win Rate (%)", fontsize=12.5, color=MUTED, labelpad=10)
+    ax.grid(axis="y", color=GRID, linestyle="--", alpha=0.45)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=2, frameon=False,
+              fontsize=11.2, labelcolor=TEXT)
+
+    return save_fig(fig, "chart_act5_winrates.png")
+
+
+def make_act5_equal_frame(contrasts: list[dict]) -> Path:
+    """Act 5.2 presentation chart: Big, uncluttered Equal-Emulator-Frame Forest Plot."""
+    lookup = {(int(r["target"]), r["comparison"]): r for r in contrasts}
+    rows = [
+        ("Indago vs. Equal-Frame Ord  (T1)", 1, "hc minus ordinary-cost-hc", GREEN, True),
+        ("Indago vs. Equal-Frame Ord  (T2)", 2, "hc minus ordinary-cost-hc", GREEN, True),
+        ("Indago vs. Equal-Frame Ord  (T3)", 3, "hc minus ordinary-cost-hc", GREEN, True),
+        ("Random vs. Equal-Frame Ord  (T1)", 1, "random minus ordinary-cost-random", MUTED, False),
+        ("Random vs. Equal-Frame Ord  (T2)", 2, "random minus ordinary-cost-random", GOLD, False),
+        ("Random vs. Equal-Frame Ord  (T3)", 3, "random minus ordinary-cost-random", MUTED, False),
+    ]
+
+    fig, ax = plt.subplots(figsize=(10.2, 6.0))
+    fig.patch.set_facecolor(BG)
+    ax.set_facecolor(PANEL)
+
+    # Subtle highlight band around zero
+    ax.axvspan(-0.3, 0.3, color=RED, alpha=0.14, zorder=1)
+    ax.axvline(0.0, color=RED, linestyle="--", lw=2.4, zorder=2)
+    ax.text(0.5, 5.58, "0 pp  (No Advantage)", color=RED, fontsize=11.5, fontweight="bold")
+
+    y_pos = np.arange(len(rows))[::-1]
+    for y, (lbl, t, comp, col, is_primary) in zip(y_pos, rows):
+        r = lookup[(t, comp)]
+        d = float(r["difference"]) * 100.0
+        lo, hi = [v * 100.0 for v in ast.literal_eval(r["crossed_95"])]
+        lw = 3.4 if is_primary else 2.2
+        ms = 11.0 if is_primary else 8.5
+        alp = 1.0 if is_primary else 0.78
+        ax.errorbar(d, y, xerr=[[d - lo], [hi - d]], fmt="o", color=col, ecolor=col,
+                    markersize=ms, elinewidth=lw, capsize=6.0, alpha=alp, zorder=4)
+        ax.text(hi + 0.9, y, f"{d:+.1f} pp  [{lo:+.1f}, {hi:+.1f}]", color=col,
+                va="center", ha="left", fontsize=11.2 if is_primary else 10.2,
+                fontweight="bold" if is_primary else "normal",
+                family="DejaVu Sans Mono", alpha=alp)
+
+    ax.axhline(2.5, color=BORDER, linestyle=":", lw=1.4)
+    ax.text(-12.8, 2.66, "PRIMARY · INDAGO", color=GREEN, fontsize=9.5, fontweight="bold")
+    ax.text(-12.8, 2.18, "REFERENCE · RANDOM", color=MUTED, fontsize=9.5, fontweight="bold")
+
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels([r[0] for r in rows], fontsize=11.5, fontweight="bold")
+    for tick, r in zip(ax.get_yticklabels(), rows):
+        tick.set_color(TEXT if r[4] else MUTED)
+
+    ax.set_xlim(-13.5, 33.5)
+    ax.set_ylim(-0.65, 5.95)
+    ax.set_xlabel("Win-Rate Difference vs. Equal-Frame Ordinary (percentage points, 95% CI)",
+                  fontsize=11.2, color=MUTED, labelpad=10)
+    ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+
+    return save_fig(fig, "chart_act5_equal_frame.png")
+
+
+def make_act5_collapse() -> Path:
+    """Act 5.3 presentation chart: Large, clean 31-macro search collapse diagnostic."""
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9.4, 6.0), gridspec_kw={"height_ratios": [1.0, 1.45]})
+    fig.patch.set_facecolor(BG)
+
+    # Top panel: 574/576 identical picks
+    ax1.set_facecolor(PANEL)
+    ax1.barh([0], [574 / 576 * 100], color=RED, height=0.52, edgecolor="none", alpha=0.92)
+    ax1.barh([0], [2 / 576 * 100], left=[574 / 576 * 100], color=GREEN, height=0.52)
+    ax1.text(49, 0, "574 / 576  Paired Decisions Identical  (99.7%)", color=BG, ha="center", va="center",
+             fontsize=13.5, fontweight="bold")
+    ax1.set_xlim(0, 100)
+    ax1.set_ylim(-0.55, 0.55)
+    ax1.set_yticks([])
+    ax1.set_xlabel("Sampling vs. Hill Climbing Agreement (%)", fontsize=11.0, color=MUTED, labelpad=6)
+    ax1.set_title("1 · Hill Climbing Rarely Differs from Plain Sampling", fontsize=13.5, fontweight="bold",
+                  color=TEXT, loc="left", pad=10)
+    for sp in ("top", "right", "left"):
+        ax1.spines[sp].set_visible(False)
+
+    # Bottom panel: Macro diversity range
+    ax2.set_facecolor(PANEL)
+    methods = ["Guided Search\n(Sampling / HC)", "Random Search\n(Uniform)"]
+    y = np.arange(2)
+    ax2.barh(y, [5, 28], color=[RED, BLUE], alpha=0.28, height=0.48)
+    ax2.barh(y, [4, 3], left=[1, 25], color=[RED, BLUE], alpha=0.92, height=0.48, edgecolor="none")
+    ax2.axvline(31, color=GOLD, linestyle="--", lw=2.0)
+    ax2.text(30.4, 1.44, "Full space = 31 legal macros", color=GOLD, ha="right",
+             fontsize=11.0, fontweight="bold")
+    ax2.text(6.2, 0, "1–5 distinct macros  (locked onto same favorites)", color=RED,
+             va="center", fontsize=12.0, fontweight="bold")
+    ax2.text(24.0, 1, "25–28 distinct macros", color=TEXT,
+             va="center", ha="right", fontsize=12.0, fontweight="bold")
+
+    ax2.set_yticks(y)
+    ax2.set_yticklabels(methods, fontsize=12.0, fontweight="bold")
+    ax2.set_xlim(0, 33.5)
+    ax2.set_ylim(-0.55, 1.65)
+    ax2.set_xlabel("Distinct Legal Opening Macros Selected per Run", fontsize=11.0, color=MUTED, labelpad=8)
+    ax2.set_title("2 · Random Search Already Covers Almost All 31 Macros", fontsize=13.5, fontweight="bold",
+                  color=TEXT, loc="left", pad=10)
+    ax2.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)
+    ax2.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax2.spines[sp].set_visible(False)
+
+    fig.tight_layout(h_pad=2.2)
+    return save_fig(fig, "chart_act5_collapse.png")
+
+
 def generate_all_charts() -> dict[str, Path]:
     issue44 = json.loads((REPO_ROOT / "docs/evidence/issue-44/summary.json").read_text(encoding="utf-8"))
     with (REPO_ROOT / "docs/evidence/issue-57/formal/analysis/outcomes.csv").open("r", encoding="utf-8", newline="") as f:
@@ -559,6 +727,9 @@ def generate_all_charts() -> dict[str, Path]:
         "p4_1_winrates": make_p4_1_winrates(outcomes),
         "p4_2_forest": make_p4_2_forest(contrasts),
         "p4_2_concentration": make_p4_2_concentration(),
+        "act5_winrates": make_act5_winrates(outcomes),
+        "act5_equal_frame": make_act5_equal_frame(contrasts),
+        "act5_collapse": make_act5_collapse(),
     }
 
 

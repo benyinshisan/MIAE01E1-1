@@ -1,13 +1,24 @@
-"""Build the 22-slide 5-Act 3Blue1Brown Story Edition for MIAE01.
+"""Build the 38-step Living Pong 3Blue1Brown Story Edition for MIAE01.
 
-Ultra-low-text, borderless #0F1115 blackboard design:
-- 5 ultra-minimalist static slides (P1, P10, P20, P21, P22) carrying only visual charts & key numbers
-- 17 auto-playing 1080p60 embedded MP4 animation slides (reusing all 5 Manim chapters + s14-s17)
-- Global page numbers 1/22 .. 22/22
+Locked structure (based on v5 LivingPong-36step + expanded speaker-friendly Act 5):
+- Act 1 (P1–P19 · Junhao Huang):
+    P1 Cover + P2–P9 RLBasicsPong (with Pong rules strip) + P10–P16 DQNMechanism
+    + P17 s14_3b1b_master_flow + P18 s16_3b1b_replay_buffer_flow + P19 s15_3b1b_q_update_flow
+- Act 2 (P20–P24 · Kunlong Shen):
+    P20 Replication Summary + P21–P24 Act2LivingPongEvolution
+- Act 3 (P25–P29 · Kunlong Shen):
+    P25–P28 Act3LivingPongAnomaly + P29 s17_3b1b_parallel_pong_flow
+- Act 4 (P30–P33 · Bowen Chen):
+    P30–P33 Act4LivingPongIndago (updated ghost-paddle & fanned-trajectory visuals)
+- Act 5 (P34–P38 · Bowen Chen — expanded 1-idea-per-slide presentation design):
+    P34 Act 5.1 · 4,500 Matches: High Win Rates (no equal-frame spoiler)
+    P35 Act 5.2 · The Plot Twist: Count Every Emulator Frame (~0 pp gain)
+    P36 Act 5.3 · Why Indago Couldn't Accelerate Further (31-macro collapse)
+    P37 Act 5.4 · One Takeaway & What Comes Next (standalone closing synthesis)
+    P38 Credits, Team Contributions & Q&A
 """
 from __future__ import annotations
 
-import csv
 import json
 import subprocess
 import sys
@@ -28,9 +39,9 @@ CHARTS_DIR = CACHE_DIR / "charts"
 RENDERS_DIR = REPORT_DIR / "renders"
 OUT_DIR = Path("/working_dir/c_3457804c473f48f0/artifacts/file_generation/ttl=63d/output")
 
-TOTAL_PAGES = 32
+TOTAL_PAGES = 38
 
-# Theme 1 · Borderless 3b1b Blackboard Palette
+# Borderless 3b1b Blackboard Palette
 BG_DARK = RGBColor(0x0F, 0x11, 0x15)
 C_TEXT = RGBColor(0xF1, 0xF5, 0xF9)
 C_SOFT = RGBColor(0xDC, 0xE3, 0xEE)
@@ -107,7 +118,7 @@ def add_header(slide, title: str, subtitle: str, accent: RGBColor = C_CYAN) -> N
     add_text(slide, 0.8, 0.42, 18.4, 0.82, title, FONT_SERIF, 40, C_TEXT, bold=True, align=PP_ALIGN.CENTER)
     add_line(slide, 2.0, 1.30, 16.0, 0.016, C_BORDER)
     add_line(slide, 8.6, 1.29, 2.8, 0.036, accent)
-    add_text(slide, 0.8, 1.40, 18.4, 0.48, subtitle, FONT_SANS, 18.5, C_MUTED, align=PP_ALIGN.CENTER)
+    add_text(slide, 0.8, 1.42, 18.4, 0.48, subtitle, FONT_SANS, 18.5, C_MUTED, align=PP_ALIGN.CENTER)
 
 
 def add_page_num(slide, page_num: int) -> None:
@@ -143,15 +154,33 @@ def add_stat_anchor(
     rw = min(2.4, width * 0.44)
     add_line(slide, left + (width - rw) / 2.0, top + 0.84, rw, 0.025, C_BORDER)
     add_text(slide, left, top + 0.94, width, 0.44, label, FONT_SERIF, 20, C_TEXT, bold=True, align=PP_ALIGN.CENTER)
-    add_text(slide, left, top + 1.38, width, 0.46, sub, FONT_SANS, 15, C_MUTED, align=PP_ALIGN.CENTER)
+    add_text(slide, left, top + 1.38, width, 0.50, sub, FONT_SANS, 15, C_MUTED, align=PP_ALIGN.CENTER)
+
+
+def add_cue_block(
+    slide,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    kicker: str,
+    body: str,
+    accent: RGBColor,
+    kicker_size: float = 21,
+    body_size: float = 16.5,
+) -> None:
+    """Borderless speaker cue with a thin vertical accent bar (zero boxed cards)."""
+    add_line(slide, left, top + 0.06, 0.055, height - 0.14, accent)
+    add_text(slide, left + 0.24, top, width - 0.24, 0.46, kicker, FONT_SERIF, kicker_size, accent, bold=True)
+    add_text(slide, left + 0.24, top + 0.48, width - 0.24, height - 0.48, body, FONT_SANS, body_size, C_SOFT, line_spacing=1.32)
 
 
 # ---------------------------------------------------------------------------
-# 5 ULTRA-MINIMALIST 3B1B STATIC SLIDES (SPOKEN-STORY FIRST)
+# STATIC SLIDES: P1, P20 + EXPANDED SPEAKER-FRIENDLY ACT 5 (P34–P38)
 # ---------------------------------------------------------------------------
 
 def build_p1_cover(slide) -> None:
-    """Page 1: Pure 3b1b Story Hook — Title + Hero Arena Visual + Minimal Speaker Credits."""
+    """Page 1: Pure 3b1b Story Hook."""
     set_bg(slide)
     add_text(
         slide, 0.8, 0.72, 18.4, 1.05,
@@ -166,10 +195,8 @@ def build_p1_cover(slide) -> None:
         FONT_SANS, 21, C_MUTED, align=PP_ALIGN.CENTER,
     )
 
-    # Hero visual floating in generous dark space
     add_picture_fitted(slide, CHARTS_DIR / "chart_p1_arena.png", 1.1, 2.85, 17.8, 5.85)
 
-    # Minimal 5-act visual breadcrumb (1 quiet line, zero boxes)
     add_text(
         slide, 1.0, 9.15, 18.0, 0.45,
         "Act 1  Pixels → DQN     ·     Act 2  Replication     ·     Act 3  The Anomaly     ·     Act 4  Challenger & Indago     ·     Act 5  The Twist",
@@ -182,8 +209,8 @@ def build_p1_cover(slide) -> None:
     )
 
 
-def build_p10_replication(slide) -> None:
-    """Page 10: Act 2 One-Slide Replication Summary (no deep multi-host detour)."""
+def build_p20_replication(slide) -> None:
+    """Page 20: Act 2 One-Slide Replication Summary."""
     set_bg(slide)
     add_header(
         slide,
@@ -194,7 +221,6 @@ def build_p10_replication(slide) -> None:
 
     add_picture_fitted(slide, CHARTS_DIR / "chart_p1_2_benchmark.png", 0.75, 2.15, 11.4, 7.65)
 
-    # Right column: 3 giant borderless 3b1b floating anchors
     add_stat_anchor(
         slide, 12.6, 2.35, 6.6,
         "+15.36", "5M Matched Extension",
@@ -221,83 +247,172 @@ def build_p10_replication(slide) -> None:
     )
 
 
-def build_p20_twist(slide) -> None:
-    """Page 20: Act 5 The Plot Twist — 4,500 Matches vs. Equal-Frame Control."""
+def build_p34_act5_winrates(slide) -> None:
+    """Page 34: Act 5.1 — High Win Rates Across 4,500 Matches (no equal-frame spoiler yet)."""
     set_bg(slide)
     add_header(
         slide,
-        "Act 5 · High Win Rates — Until We Count Every Frame",
+        "Act 5 · At First Glance, Indago Looks Dominant",
         "4,500 complete two-player matches against 3 frozen 5M DQN champions",
+        accent=C_GREEN,
+    )
+
+    add_picture_fitted(slide, CHARTS_DIR / "chart_act5_winrates.png", 0.65, 2.15, 11.85, 7.85)
+
+    add_stat_anchor(
+        slide, 13.0, 2.35, 6.2,
+        "88.7% – 97.7%", "Indago-Assisted Win Rate",
+        "90.7% (T1)  ·  88.7% (T2)  ·  97.7% (T3) across 300 games/bar",
+        C_GREEN, num_size=36,
+    )
+    add_stat_anchor(
+        slide, 13.0, 4.95, 6.2,
+        "4,500 / 4,500", "Clean Natural Finishes",
+        "0 timeouts  ·  0 left serve penalties  ·  100 held-out families",
+        C_CYAN, num_size=36,
+    )
+    add_stat_anchor(
+        slide, 13.0, 7.55, 6.2,
+        "88.0%", "Unchanged Student Baseline",
+        "Already dominates frozen DQN — so how much did search add?",
+        C_GOLD, num_size=38,
+    )
+
+    add_text(
+        slide, 0.8, 10.48, 17.2, 0.45,
+        "Two-player match win rate  ·  27 training runs / 45 frozen checkpoints × 100 families = 4,500 matches (+600 reference).",
+        FONT_SANS, 14.5, C_FOOT,
+    )
+
+
+def build_p35_act5_equal_frame(slide) -> None:
+    """Page 35: Act 5.2 — The Plot Twist: Count Every Emulator Frame."""
+    set_bg(slide)
+    add_header(
+        slide,
+        "Act 5 · The Plot Twist: Count Every Emulator Frame",
+        "When ordinary learning gets the exact same simulator frames, Indago's edge vanishes",
         accent=C_GOLD,
     )
 
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p4_1_winrates.png", 0.55, 2.02, 9.75, 6.35)
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p4_2_forest.png", 10.45, 2.02, 8.95, 6.35)
+    add_picture_fitted(slide, CHARTS_DIR / "chart_act5_equal_frame.png", 0.65, 2.15, 12.15, 7.80)
 
-    # Bottom: 3 ultra-clean floating stat anchors (zero boxes)
+    # Right column: Giant zero-delta anchor + 3 clean speaker cues
     add_stat_anchor(
-        slide, 0.85, 8.50, 5.6,
-        "90.7% – 97.7%", "Indago-Assisted Win Rate",
-        "4,500 / 4,500 matches completed naturally",
-        C_GREEN, num_size=34,
+        slide, 13.15, 2.25, 6.1,
+        "~0 pp Δ", "Net Indago Gain at Equal Frames",
+        "+1.3, +1.0, +1.7 pp — all three 95% CIs cross zero",
+        C_GOLD, num_size=44,
     )
-    add_stat_anchor(
-        slide, 7.20, 8.50, 5.6,
-        "88.0%", "Unchanged Student Baseline",
-        "Already dominates frozen 5M DQN without search",
-        C_CYAN, num_size=34,
+    add_cue_block(
+        slide, 13.25, 4.75, 5.95, 1.50,
+        "1 · Strict Equal-Frame Accounting",
+        "Ordinary learning extended to match total assisted + search frames (within ±3 frames).",
+        C_CYAN, kicker_size=19.5, body_size=15.5,
     )
-    add_stat_anchor(
-        slide, 13.55, 8.50, 5.6,
-        "~0 pp Δ", "Equal-Frame Indago Gain",
-        "+1.3, +1.0, +1.7 pp — all 95% CIs cross 0",
-        C_GOLD, num_size=34,
+    add_cue_block(
+        slide, 13.25, 6.45, 5.95, 1.50,
+        "2 · No Reliable Indago Advantage",
+        "Every Indago interval straddles 0 pp — extra simulator budget explains the headline gain.",
+        C_GREEN, kicker_size=19.5, body_size=15.5,
+    )
+    add_cue_block(
+        slide, 13.25, 8.15, 5.95, 1.45,
+        "3 · Exploratory Outlier Noted",
+        "Random on Target 2 (+9.7 pp) is unadjusted and does not generalize across T1 / T3.",
+        C_MUTED, kicker_size=19.5, body_size=15.5,
+    )
+
+    add_text(
+        slide, 0.8, 10.48, 17.2, 0.45,
+        "85,125,899 total emulator frames audited  ·  95% crossed-bootstrap confidence intervals across 100 opening families.",
+        FONT_SANS, 14.5, C_FOOT,
     )
 
 
-def build_p21_why(slide) -> None:
-    """Page 21: Act 5 Why It Collapsed (31 Macros) & One-Sentence 3b1b Moral."""
+def build_p36_act5_collapse(slide) -> None:
+    """Page 36: Act 5.3 — Why Indago Couldn't Accelerate Further (31-Macro Collapse)."""
     set_bg(slide)
     add_header(
         slide,
-        "Why Indago Couldn't Accelerate Further",
-        "In a 31-macro space, uniform sampling already covers everything",
+        "Act 5 · Why Didn't Indago Accelerate Further?",
+        "In a 31-macro search space, uniform sampling already covers nearly everything",
         accent=C_RED,
     )
 
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p4_2_concentration.png", 0.75, 2.05, 10.4, 7.85)
+    add_picture_fitted(slide, CHARTS_DIR / "chart_act5_collapse.png", 0.65, 2.15, 11.75, 7.80)
 
-    # Right side: 2 giant anchors + 1 quiet closing thesis quote
     add_stat_anchor(
-        slide, 11.75, 2.35, 3.6,
-        "31", "Legal Macros",
-        "Entire search space",
+        slide, 12.95, 2.35, 6.25,
+        "31", "Total Legal Opening Macros",
+        "Small enough for random search to cover 25–28 per run",
         C_GOLD, num_size=46,
     )
     add_stat_anchor(
-        slide, 15.65, 2.35, 3.6,
-        "1 – 5", "Guided Picks",
-        "574/576 identical",
-        C_RED, num_size=46,
+        slide, 12.95, 4.95, 6.25,
+        "574 / 576", "Sampling = Hill Climbing (99.7%)",
+        "Almost zero headroom left for local hill-climbing steps",
+        C_RED, num_size=40,
+    )
+    add_stat_anchor(
+        slide, 12.95, 7.55, 6.25,
+        "1 – 5", "Distinct Guided Picks per Run",
+        "Surrogate repeatedly locks onto the same few favorite macros",
+        C_CYAN, num_size=44,
     )
 
-    add_line(slide, 11.95, 5.10, 7.1, 0.018, C_BORDER)
     add_text(
-        slide, 11.85, 5.45, 7.3, 2.80,
-        "“A high benchmark score is only Act 1.\n\n"
-        "Freeze the champion, poke it with a legal challenger, and count every frame honestly.”",
-        FONT_SERIF, 24.5, C_TEXT, italic=True, align=PP_ALIGN.LEFT, line_spacing=1.35,
+        slide, 0.8, 10.48, 17.2, 0.45,
+        "Scalability boundary: 1 game + 31 legal macros leaves large-scale search behavior open for future work.",
+        FONT_SANS, 14.5, C_FOOT,
     )
-    add_line(slide, 11.95, 8.45, 7.1, 0.018, C_BORDER)
+
+
+def build_p37_act5_takeaway(slide) -> None:
+    """Page 37: Act 5.4 — Standalone Closing Moral, 3-Pillar Synthesis & Next Steps."""
+    set_bg(slide)
+    add_header(
+        slide,
+        "Takeaway · Beyond the Benchmark Score",
+        "Three lessons from pixels, legal challengers, and honest frame accounting",
+        accent=C_CYAN,
+    )
+
+    # Centerpiece 3b1b thesis quote
+    add_line(slide, 2.6, 2.45, 14.8, 0.018, C_BORDER)
+    add_line(slide, 8.8, 2.44, 2.4, 0.036, C_GOLD)
     add_text(
-        slide, 11.85, 8.75, 7.3, 0.90,
-        "Next: expand beyond 31 macros & add diversity-aware acquisition under equal-frame budgets.",
-        FONT_SANS, 16.0, C_MUTED, line_spacing=1.28,
+        slide, 1.4, 2.82, 17.2, 2.15,
+        "“A high benchmark score is only Act 1.\n"
+        "Freeze the champion, poke it with a legal challenger,\n"
+        "and count every frame honestly.”",
+        FONT_SERIF, 32, C_TEXT, italic=True, align=PP_ALIGN.CENTER, line_spacing=1.35,
+    )
+    add_line(slide, 2.6, 5.25, 14.8, 0.018, C_BORDER)
+
+    # Three clean borderless horizontal pillars
+    add_cue_block(
+        slide, 1.0, 5.95, 5.5, 3.35,
+        "01 · Match Budgets Honestly",
+        "2.5M steps fell short (−6.72), while 5M matched steps beat Human (+15.36 vs. +9.3).\n\nUnder equal emulator frames, Indago's headline gain disappears (~0 pp).",
+        C_GREEN, kicker_size=22, body_size=16.5,
+    )
+    add_cue_block(
+        slide, 7.25, 5.95, 5.5, 3.35,
+        "02 · Verify Causality & Numerics",
+        "Legal opponent moves rewrite a frozen 5M DQN's actions in 61–64 / 64 families before ball trajectory diverges.\n\nDisabling TF32 restores 4/4 exact replay.",
+        C_RED, kicker_size=22, body_size=16.5,
+    )
+    add_cue_block(
+        slide, 13.5, 5.95, 5.5, 3.35,
+        "03 · What Comes Next",
+        "Expand beyond 31 opening macros into richer multi-step spaces.\n\nAdd diversity-aware acquisition and always evaluate under equal-frame controls.",
+        C_GOLD, kicker_size=22, body_size=16.5,
     )
 
 
-def build_p22_credits(slide) -> None:
-    """Page 22: Minimalist Credits, Team Roles & Q&A."""
+def build_p38_credits(slide) -> None:
+    """Page 38: Minimalist Credits, Team Roles & Q&A."""
     set_bg(slide)
     add_header(
         slide,
@@ -306,7 +421,6 @@ def build_p22_credits(slide) -> None:
         accent=C_CYAN,
     )
 
-    # Left: Team
     add_line(slide, 1.6, 2.75, 0.05, 3.20, C_CYAN)
     add_text(slide, 1.95, 2.72, 7.6, 0.50, "Team & Contributions", FONT_SERIF, 25, C_CYAN, bold=True)
     add_text(
@@ -320,7 +434,6 @@ def build_p22_credits(slide) -> None:
         FONT_SANS, 17.5, C_SOFT, line_spacing=1.25,
     )
 
-    # Right: References & Integrity
     add_line(slide, 10.6, 2.75, 0.05, 3.20, C_GOLD)
     add_text(slide, 10.95, 2.72, 7.8, 0.50, "Core References & Integrity", FONT_SERIF, 25, C_GOLD, bold=True)
     add_text(
@@ -426,25 +539,31 @@ def build_story_deck(backup: bool = False) -> Presentation:
         add_page_num(sl, page[0])
         page[0] += 1
 
-    # Act 1 · From Pixels to DQN (Original Modular Act 1 + Bellman Q-Update) — Junhao Huang (Clicks 1–17)
-    add_static(build_p1_cover)                                                              # P1
-    add_anim_groups(prs, "RLBasicsPong", [[i] for i in range(8)], page, backup)             # P2–P9 (8 click-pauses)
-    add_anim_groups(prs, "DQNMechanism", [[i] for i in range(7)], page, backup)             # P10–P16 (7 click-pauses)
-    embed_video(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p60.mp4", CACHE_DIR / "posters_story/code", "s15", page, backup)  # P17
+    # Act 1 · From Pixels to DQN + Flagship Code Flows — Junhao Huang (P1–P19)
+    add_static(build_p1_cover)                                                                                   # P1
+    add_anim_groups(prs, "RLBasicsPong", [[i] for i in range(8)], page, backup)                                  # P2–P9
+    add_anim_groups(prs, "DQNMechanism", [[i] for i in range(7)], page, backup)                                  # P10–P16
+    embed_video(prs, RENDERS_DIR / "s14_3b1b_master_flow_1080p60.mp4", CACHE_DIR / "posters_story/code", "s14", page, backup)        # P17
+    embed_video(prs, RENDERS_DIR / "s16_3b1b_replay_buffer_flow_1080p60.mp4", CACHE_DIR / "posters_story/code", "s16", page, backup) # P18
+    embed_video(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p60.mp4", CACHE_DIR / "posters_story/code", "s15", page, backup)      # P19
 
-    # Act 2 · Watching DQN Learn Pong — Kunlong Shen (Clicks 18–21)
-    add_anim_groups(prs, "Act2LivingPongEvolution", [[i] for i in range(4)], page, backup)  # P18–P21 (4 click-pauses)
+    # Act 2 · Watching DQN Learn Pong — Kunlong Shen (P20–P24)
+    add_static(build_p20_replication)                                                                            # P20
+    add_anim_groups(prs, "Act2LivingPongEvolution", [[i] for i in range(4)], page, backup)                       # P21–P24
 
-    # Act 3 · The Anomaly & Birth of the Legal Challenger — Kunlong Shen (Clicks 22–25)
-    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)    # P22–P25 (4 click-pauses)
+    # Act 3 · The Anomaly & Birth of the Legal Challenger — Kunlong Shen (P25–P29)
+    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)                         # P25–P28
+    embed_video(prs, RENDERS_DIR / "s17_3b1b_parallel_pong_flow_1080p60.mp4", CACHE_DIR / "posters_story/code", "s17", page, backup) # P29
 
-    # Act 4 · Hunting Weak Spots with Indago — Bowen Chen (Clicks 26–29)
-    add_anim_groups(prs, "Act4LivingPongIndago", [[i] for i in range(4)], page, backup)     # P26–P29 (4 click-pauses)
+    # Act 4 · Hunting Weak Spots with Indago — Bowen Chen (P30–P33)
+    add_anim_groups(prs, "Act4LivingPongIndago", [[i] for i in range(4)], page, backup)                          # P30–P33
 
-    # Act 5 · The Plot Twist & Moral — Bowen Chen (Clicks 30–32)
-    add_static(build_p20_twist)                                                              # P30
-    add_static(build_p21_why)                                                                # P31
-    add_static(build_p22_credits)                                                            # P32
+    # Act 5 · Expanded Speaker-Friendly Data & Closing — Bowen Chen (P34–P38)
+    add_static(build_p34_act5_winrates)                                                                          # P34
+    add_static(build_p35_act5_equal_frame)                                                                       # P35
+    add_static(build_p36_act5_collapse)                                                                          # P36
+    add_static(build_p37_act5_takeaway)                                                                          # P37
+    add_static(build_p38_credits)                                                                                # P38
 
     assert page[0] - 1 == TOTAL_PAGES, f"Expected {TOTAL_PAGES}, got {page[0] - 1}"
     return prs
@@ -457,7 +576,7 @@ def main() -> None:
     import generate_static_charts as gsc
     gsc.generate_all_charts()
 
-    # 1. QA static 5 slides
+    # 1. QA all 7 static slides
     qa_dir = CACHE_DIR / "qa_story"
     qa_dir.mkdir(parents=True, exist_ok=True)
     for f in qa_dir.glob("story-*.png"):
@@ -465,29 +584,37 @@ def main() -> None:
     prs_qa = Presentation()
     prs_qa.slide_width = SLIDE_W
     prs_qa.slide_height = SLIDE_H
-    for pnum, fn in [(1, build_p1_cover), (30, build_p20_twist), (31, build_p21_why), (32, build_p22_credits)]:
+    for pnum, fn in [
+        (1, build_p1_cover),
+        (20, build_p20_replication),
+        (34, build_p34_act5_winrates),
+        (35, build_p35_act5_equal_frame),
+        (36, build_p36_act5_collapse),
+        (37, build_p37_act5_takeaway),
+        (38, build_p38_credits),
+    ]:
         sl = prs_qa.slides.add_slide(prs_qa.slide_layouts[6])
         fn(sl)
         add_page_num(sl, pnum)
-    qa_pptx = qa_dir / "story_5_static.pptx"
+    qa_pptx = qa_dir / "story_7_static.pptx"
     prs_qa.save(str(qa_pptx))
     subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(qa_dir), str(qa_pptx)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    subprocess.run(["pdftoppm", "-png", "-r", "120", str(qa_dir / "story_5_static.pdf"), str(qa_dir / "story")], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["pdftoppm", "-png", "-r", "120", str(qa_dir / "story_7_static.pdf"), str(qa_dir / "story")], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    # 2. Full 22-page interactive PPTX
+    # 2. Full 38-step interactive PPTX
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-Hybrid-32step.pptx"
+    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-38step.pptx"
     prs_main = build_story_deck(backup=False)
     prs_main.save(str(out_pptx))
-    print(f"Saved 32-step Hybrid Story PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"Saved 38-step Living Pong Story PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
 
-    # 3. Full 22-page static Backup PDF
-    bk_pptx = CACHE_DIR / "MIAE01-Final-Presentation-Hybrid-32step-Backup.pptx"
+    # 3. Full 38-step static Backup PDF
+    bk_pptx = CACHE_DIR / "MIAE01-Final-Presentation-LivingPong-38step-Backup.pptx"
     prs_bk = build_story_deck(backup=True)
     prs_bk.save(str(bk_pptx))
     subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(OUT_DIR), str(bk_pptx)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    out_pdf = OUT_DIR / "MIAE01-Final-Presentation-Hybrid-32step-Backup.pdf"
-    print(f"Saved 32-step Hybrid Story Backup PDF: {out_pdf} ({out_pdf.stat().st_size / (1024*1024):.2f} MB)")
+    out_pdf = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-38step-Backup.pdf"
+    print(f"Saved 38-step Living Pong Story Backup PDF: {out_pdf} ({out_pdf.stat().st_size / (1024*1024):.2f} MB)")
 
 
 if __name__ == "__main__":
