@@ -26,9 +26,9 @@ C_GOLD = "#E5B567"     # Ball & legal challenger perturbation
 C_GREEN = "#83C167"    # Baseline clean UP return
 C_CORAL = "#E06C75"    # Action flip / anomaly / miss
 
-SERIF = "Noto Serif CJK SC"
-SANS = "Noto Sans CJK SC"
-MONO = "Noto Sans Mono CJK SC"
+SERIF = "Noto Serif SC"
+SANS = "Noto Sans SC"
+MONO = "Noto Sans SC"
 
 
 def make_pong_court(
@@ -292,13 +292,13 @@ class Act3LivingPongAnomaly(Slide):
         rule_v = Line([2.1, 0.22, 0], [5.4, 0.22, 0], color=COURT_BD, stroke_width=1.4)
         verdict_title = Text("同状态分支发生动作翻转", font=SERIF, font_size=19.5, weight=BOLD, color=C_TEXT).move_to([3.75, -0.18, 0.0])
         verdict_sub = Text(
-            "严格合规的 8 步左拍移动\n在球路尚未分化前\n即改变了冻结 DQN 的动作。",
-            font=SANS, font_size=14.0, color=C_MUTED, line_spacing=1.32,
-        ).move_to([3.75, -1.18, 0.0])
+            "严格合规的 8 步左拍移动\n在球路尚未分化前即改写冻结 DQN 动作\n净逆转：14 负转胜 · 5 胜转负 · 45 不变",
+            font=SANS, font_size=13.5, color=C_MUTED, line_spacing=1.32,
+        ).move_to([3.75, -1.22, 0.0])
         bridge_lbl = Text(
-            "→ 合规挑战者的诞生",
-            font=SERIF, font_size=16.5, color=C_GOLD,
-        ).move_to([3.75, -2.25, 0.0])
+            "→ 下一步：用 Indago 搜寻薄弱点",
+            font=SERIF, font_size=16.0, color=C_GOLD,
+        ).move_to([3.75, -2.35, 0.0])
 
         self.play(
             FadeIn(final_num, scale=1.06, run_time=0.35),

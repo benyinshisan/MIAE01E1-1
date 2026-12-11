@@ -12,7 +12,6 @@ import sys
 from pathlib import Path
 
 from manim import *
-from manim_themes.manim_theme import apply_theme
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -45,9 +44,9 @@ C_YELLOW = "#FFD447"
 C_RED = "#F7768E"
 C_PURPLE = "#BB9AF7"
 
-SERIF = "Noto Serif CJK SC"
-SANS = "Noto Sans CJK SC"
-MONO = "Noto Sans Mono CJK SC"
+SERIF = "Noto Serif SC"
+SANS = "Noto Sans SC"
+MONO = "Noto Sans SC"
 
 PSEUDO_LINES = [
     "q_next = max_a target_Q(s', a)",
@@ -129,14 +128,6 @@ class FlatPseudocodeBlock:
 
 
 class ThreeB1BQUpdateFlow(Scene):
-    def setup(self):
-        apply_theme(
-            manim_scene=self,
-            theme_name="TokyoNight",
-            themes_dir="/tmp/manim_themes_cache",
-            skip_default_constructor_adjustment=True,
-        )
-
     def construct(self):
         self.camera.background_color = BG_COLOR
 
@@ -202,7 +193,7 @@ class ThreeB1BQUpdateFlow(Scene):
         ).arrange(RIGHT, buff=0.08)
         legend_tgt = VGroup(
             Square(side_length=0.16, fill_color=C_PURPLE, fill_opacity=0.85, stroke_width=0),
-            MarkupText("目标网络 <i>target_Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i>⁻)", font=SERIF, font_size=12.0, color=C_PURPLE),
+            MarkupText("目标网络 <i>target_Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span size='68%' rise='4200'>−</span>)", font=SERIF, font_size=12.0, color=C_PURPLE),
         ).arrange(RIGHT, buff=0.08)
         legends = VGroup(legend_pol, legend_tgt).arrange(RIGHT, buff=0.45).move_to([-2.62, 2.68, 0])
 
@@ -273,7 +264,7 @@ class ThreeB1BQUpdateFlow(Scene):
             stroke_color=PANEL_BD, stroke_width=1.0,
         ).move_to([-2.62, -2.42, 0])
         math_eq = MarkupText(
-            '<i>y</i> = <i>r</i> + <i>γ</i> · max<sub><i>a</i></sub> <i>Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i>⁻)   =   1.0 + 0.99 × 0.85   =   <span foreground="#FFD447"><b>1.84</b></span>',
+            '<i>y</i> = <i>r</i> + <i>γ</i> · max<sub><i>a</i></sub> <i>Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span size="68%" rise="4200">−</span>)   =   1.0 + 0.99 × 0.85   =   <span foreground="#FFD447"><b>1.84</b></span>',
             font=SERIF, font_size=14.2, color=C_WHITE,
         ).move_to([-2.62, -1.96, 0])
         huber_eq = MarkupText(
@@ -281,7 +272,7 @@ class ThreeB1BQUpdateFlow(Scene):
             font=SERIF, font_size=12.8, color=C_MUTED,
         ).move_to([-2.62, -2.52, 0])
         sync_note = MarkupText(
-            '目标网络同步：每 10,000 次梯度更新复制 <i>θ</i>⁻ ← <i>θ</i>',
+            '目标网络同步：每 10,000 次梯度更新复制 <i>θ</i><span size="68%" rise="4200">−</span> ← <i>θ</i>',
             font=SERIF, font_size=12.5, color=TEAL_ACC,
         ).move_to([-2.62, -2.98, 0])
 

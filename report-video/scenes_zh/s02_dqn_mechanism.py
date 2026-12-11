@@ -213,7 +213,7 @@ def make_q_bars_stage() -> tuple[VGroup, VGroup]:
     up_row = None
 
     for name, val, col in actions:
-        lbl = Text(name, font="Noto Sans CJK SC", font_size=14, color=col if col == C_POS else GREY_A)
+        lbl = Text(name, font="Noto Sans SC", font_size=14, color=col if col == C_POS else GREY_A)
         lbl_box = RoundedRectangle(corner_radius=0.0, width=0.76, height=0.22, stroke_opacity=0, fill_opacity=0)
         lbl.move_to(lbl_box.get_right() + LEFT * (lbl.width / 2))
         lbl_cell = VGroup(lbl_box, lbl)
@@ -471,8 +471,8 @@ class DQNMechanism(Slide, MovingCameraScene):
         # First-appearance Q(s, a) symbol explanation strip
         q_sep = Line([-5.8, -2.48, 0], [5.8, -2.48, 0], color=GREY_D, stroke_width=1.1)
         def _sym_item(sym: str, en: str, zh: str, col: str) -> VGroup:
-            s_tok = Text(f"{sym} ({en})", font="Noto Sans CJK SC", font_size=16, color=col)
-            z_tok = Text(f"：{zh}", font="Noto Sans CJK SC", font_size=15, color=GREY_A)
+            s_tok = Text(f"{sym} ({en})", font="Noto Sans SC", font_size=16, color=col)
+            z_tok = Text(f"：{zh}", font="Noto Sans SC", font_size=15, color=GREY_A)
             return VGroup(s_tok, z_tok).arrange(RIGHT, buff=0.03)
 
         q_item_q = _sym_item("Q", "Quality", "动作价值（预期未来总回报）", C_POS)

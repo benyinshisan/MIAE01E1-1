@@ -1,13 +1,14 @@
-"""Build the 100% Simplified Chinese 38-step Living Pong 3Blue1Brown Story Edition for MIAE01."""
+"""Build the 38-slide Simplified Chinese Living Pong 3Blue1Brown Story Edition."""
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 from lxml import etree
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -19,9 +20,13 @@ REPORT_DIR = REPO_ROOT / "report-video"
 CACHE_DIR = REPORT_DIR / "cache_zh"
 CHARTS_DIR = CACHE_DIR / "charts"
 RENDERS_DIR = REPORT_DIR / "renders_zh"
-OUT_DIR = Path("/working_dir/c_3457804c473f48f0/artifacts/file_generation/ttl=63d/output")
+OUT_DIR = REPORT_DIR / "renders"
+FFMPEG_BIN = REPORT_DIR / "cache" / "bin"
+FFMPEG = str(FFMPEG_BIN / ("ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"))
+if not Path(FFMPEG).exists():
+    FFMPEG = "ffmpeg"
 
-TOTAL_PAGES = 42
+TOTAL_PAGES = 38
 
 # Borderless 3b1b Blackboard Palette
 BG_DARK = RGBColor(0x0F, 0x11, 0x15)
@@ -35,9 +40,9 @@ C_GOLD = RGBColor(0xE5, 0xB5, 0x67)
 C_GREEN = RGBColor(0x83, 0xC1, 0x67)
 C_RED = RGBColor(0xE0, 0x6C, 0x75)
 
-FONT_SERIF = "Noto Serif CJK SC"
-FONT_SANS = "Noto Sans CJK SC"
-FONT_MONO = "Noto Sans Mono CJK SC"
+FONT_SERIF = "Noto Serif SC"
+FONT_SANS = "Noto Sans SC"
+FONT_MONO = "Noto Sans SC"
 
 SLIDE_W = Inches(20.0)
 SLIDE_H = Inches(11.25)
@@ -156,7 +161,7 @@ def add_cue_block(
 
 
 # ---------------------------------------------------------------------------
-# STATIC SLIDES (CHINESE): P1, P20, P34–P38
+# STATIC SLIDES (CHINESE): P1, P20, P35–P39
 # ---------------------------------------------------------------------------
 
 def build_p1_cover(slide) -> None:
@@ -225,7 +230,7 @@ def build_p20_replication(slide) -> None:
     )
 
 
-def build_p25_challenger_bridge(slide) -> None:
+def build_challenger_bridge_static(slide) -> None:
     set_bg(slide)
     add_header(
         slide,
@@ -284,7 +289,7 @@ def build_p25_challenger_bridge(slide) -> None:
     )
 
 
-def build_p34_act5_winrates(slide) -> None:
+def build_p35_act5_winrates(slide) -> None:
     set_bg(slide)
     add_header(
         slide,
@@ -321,7 +326,7 @@ def build_p34_act5_winrates(slide) -> None:
     )
 
 
-def build_p35_act5_equal_frame(slide) -> None:
+def build_p36_act5_equal_frame(slide) -> None:
     set_bg(slide)
     add_header(
         slide,
@@ -364,7 +369,7 @@ def build_p35_act5_equal_frame(slide) -> None:
     )
 
 
-def build_p36_act5_collapse(slide) -> None:
+def build_p37_act5_collapse(slide) -> None:
     set_bg(slide)
     add_header(
         slide,
@@ -401,7 +406,7 @@ def build_p36_act5_collapse(slide) -> None:
     )
 
 
-def build_p37_act5_takeaway(slide) -> None:
+def build_p38_act5_takeaway(slide) -> None:
     set_bg(slide)
     add_header(
         slide,
@@ -441,7 +446,7 @@ def build_p37_act5_takeaway(slide) -> None:
     )
 
 
-def build_p38_credits(slide) -> None:
+def build_p39_credits(slide) -> None:
     set_bg(slide)
     add_header(
         slide,
@@ -494,7 +499,7 @@ def build_p38_credits(slide) -> None:
 
 def extract_frame(mp4_path: Path, out_png: Path, end_frame: bool = False) -> Path:
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["ffmpeg", "-y"]
+    cmd = [FFMPEG, "-y"]
     if end_frame:
         cmd += ["-sseof", "-0.08"]
     cmd += ["-i", str(mp4_path), "-frames:v", "1", str(out_png)]
@@ -507,12 +512,42 @@ def concat_mp4s(mp4_paths: list[Path], out_mp4: Path) -> Path:
         return mp4_paths[0]
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     list_file = out_mp4.with_suffix(".txt")
-    list_file.write_text("\n".join(f"file '{p.resolve()}'" for p in mp4_paths) + "\n", encoding="utf-8")
+    list_file.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in mp4_paths) + "\n", encoding="utf-8")
     subprocess.run(
-        ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c", "copy", str(out_mp4)],
+        [FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", str(list_file), "-c", "copy", str(out_mp4)],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     return out_mp4
+
+
+def resolve_p21_montage() -> Path:
+    """Use the coordinator's montage when available, otherwise a local placeholder."""
+    real_mp4 = RENDERS_DIR / "p21_learning_montage_zh_1080p60.mp4"
+    if real_mp4.exists():
+        return real_mp4
+
+    placeholder = REPORT_DIR / "cache" / "placeholder_p21.mp4"
+    if not placeholder.exists():
+        placeholder.parent.mkdir(parents=True, exist_ok=True)
+        png = placeholder.with_suffix(".png")
+        image = Image.new("RGB", (1920, 1080), (15, 17, 21))
+        draw = ImageDraw.Draw(image)
+        font_path = Path("C:/Windows/Fonts/NotoSansSC-VF.ttf")
+        font = ImageFont.truetype(str(font_path), 92) if font_path.exists() else ImageFont.load_default()
+        text = "P21 占位"
+        box = draw.textbbox((0, 0), text, font=font)
+        draw.text(((1920 - (box[2] - box[0])) / 2, (1080 - (box[3] - box[1])) / 2), text, font=font, fill=(241, 245, 249))
+        image.save(png)
+        subprocess.run(
+            [
+                FFMPEG, "-y", "-loop", "1", "-framerate", "30", "-i", str(png),
+                "-t", "5", "-r", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart", str(placeholder),
+            ],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+    print(f"WARNING: P21 montage not found; using temporary placeholder: {placeholder}")
+    return placeholder
 
 
 def attach_autoplay(slide, movie_shape_id: int) -> None:
@@ -576,37 +611,54 @@ def build_story_deck(backup: bool = False) -> Presentation:
     embed_video(prs, RENDERS_DIR / "s16_3b1b_replay_buffer_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s16", page, backup) # P18
     embed_video(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s15", page, backup)      # P19
 
-    # Act 2 (P20–P24) + Challenger Transition Bridge (P25)
+    # Act 2 (P20–P21) + Challenger Transition Bridge (P22–P25, P24 embeds real 21:2 demo)
     add_static(build_p20_replication)                                                                            # P20
-    add_anim_groups(prs, "Act2LivingPongEvolution", [[i] for i in range(4)], page, backup)                       # P21–P24
-    add_anim_groups(prs, "ChallengerStoryBridge", [[i] for i in range(4)], page, backup)                         # P25–P28
+    embed_video(prs, resolve_p21_montage(), CACHE_DIR / "posters_story/code", "p21_montage", page, backup)        # P21
+    add_anim_groups(prs, "ChallengerStoryBridge", [[0], [1]], page, backup)                                      # P22–P23
+    embed_video(prs, RENDERS_DIR / "p24_challenger_21_2_zh_1080p30.mp4", CACHE_DIR / "posters_story/code", "p24_demo", page, backup) # P24
+    add_anim_groups(prs, "ChallengerStoryBridge", [[3]], page, backup)                                           # P25
 
-    # Act 3 (P26–P30)
-    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)                         # P25–P28
-    embed_video(prs, RENDERS_DIR / "s17_3b1b_parallel_pong_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s17", page, backup) # P29
+    # Act 3 (P26–P29)
+    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)                         # P26–P29
 
     # Act 4 (P30–P33)
     add_anim_groups(prs, "Act4LivingPongIndago", [[i] for i in range(4)], page, backup)                          # P30–P33
 
-    # Act 5 (P34–P38)
-    add_static(build_p34_act5_winrates)                                                                          # P34
-    add_static(build_p35_act5_equal_frame)                                                                       # P35
-    add_static(build_p36_act5_collapse)                                                                          # P36
-    add_static(build_p37_act5_takeaway)                                                                          # P37
-    add_static(build_p38_credits)                                                                                # P38
+    # Act 5 and closing (P34–P38)
+    add_static(build_p35_act5_winrates)                                                                          # P34
+    add_static(build_p36_act5_equal_frame)                                                                       # P35
+    add_static(build_p37_act5_collapse)                                                                          # P36
+    add_static(build_p38_act5_takeaway)                                                                          # P37
+    add_static(build_p39_credits)                                                                                # P38
 
     assert page[0] - 1 == TOTAL_PAGES, f"Expected {TOTAL_PAGES}, got {page[0] - 1}"
     return prs
 
 
-def main() -> None:
+def regenerate_static_charts() -> None:
     scripts_dir = str(Path(__file__).resolve().parent)
     if scripts_dir not in sys.path:
         sys.path.insert(0, scripts_dir)
-    import generate_static_charts_zh as gsc
-    gsc.generate_all_charts()
+    try:
+        import generate_static_charts_zh as gsc
+    except ModuleNotFoundError as exc:
+        if exc.name != "matplotlib":
+            raise
+        chart_python = shutil.which("python")
+        if chart_python is None:
+            raise RuntimeError("Matplotlib is unavailable in both the Manim venv and system Python") from exc
+        print(f"Matplotlib is not in the Manim venv; regenerating charts with: {chart_python}")
+        subprocess.run([chart_python, str(REPORT_DIR / "scripts" / "generate_static_charts_zh.py")], check=True)
+    else:
+        gsc.generate_all_charts()
 
-    # 1. QA all 7 static slides
+
+def main() -> None:
+    regenerate_static_charts()
+    soffice = shutil.which("soffice")
+    pdftoppm = shutil.which("pdftoppm")
+
+    # 1. Keep the seven-static-slide QA deck; PDF conversion is optional locally.
     qa_dir = CACHE_DIR / "qa_story"
     qa_dir.mkdir(parents=True, exist_ok=True)
     for f in qa_dir.glob("story-*.png"):
@@ -617,34 +669,40 @@ def main() -> None:
     for pnum, fn in [
         (1, build_p1_cover),
         (20, build_p20_replication),
-        (38, build_p34_act5_winrates),
-        (39, build_p35_act5_equal_frame),
-        (40, build_p36_act5_collapse),
-        (41, build_p37_act5_takeaway),
-        (42, build_p38_credits),
+        (34, build_p35_act5_winrates),
+        (35, build_p36_act5_equal_frame),
+        (36, build_p37_act5_collapse),
+        (37, build_p38_act5_takeaway),
+        (38, build_p39_credits),
     ]:
         sl = prs_qa.slides.add_slide(prs_qa.slide_layouts[6])
         fn(sl)
         add_page_num(sl, pnum)
     qa_pptx = qa_dir / "story_7_static_zh.pptx"
     prs_qa.save(str(qa_pptx))
-    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(qa_dir), str(qa_pptx)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    subprocess.run(["pdftoppm", "-png", "-r", "120", str(qa_dir / "story_7_static_zh.pdf"), str(qa_dir / "story")], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if soffice and pdftoppm:
+        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(qa_dir), str(qa_pptx)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run([pdftoppm, "-png", "-r", "120", str(qa_dir / "story_7_static_zh.pdf"), str(qa_dir / "story")], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        print("WARNING: soffice/pdftoppm unavailable; skipped static-QA PDF rendering (chart PNGs are available).")
 
-    # 2. Full 38-step interactive Chinese PPTX
+    # 2. Full 38-slide interactive Chinese PPTX.
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-42step-ZH.pptx"
+    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-38step-ZH.pptx"
     prs_main = build_story_deck(backup=False)
     prs_main.save(str(out_pptx))
-    print(f"Saved 42-step Chinese PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"Saved 38-slide Chinese PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
 
-    # 3. Full 38-step static Chinese Backup PDF
-    bk_pptx = CACHE_DIR / "MIAE01-Final-Presentation-LivingPong-42step-ZH-Backup.pptx"
-    prs_bk = build_story_deck(backup=True)
-    prs_bk.save(str(bk_pptx))
-    subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", str(OUT_DIR), str(bk_pptx)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    out_pdf = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-42step-ZH-Backup.pdf"
-    print(f"Saved 42-step Chinese Backup PDF: {out_pdf} ({out_pdf.stat().st_size / (1024*1024):.2f} MB)")
+    # 3. Backup PDF is optional because LibreOffice is not installed on this machine.
+    if soffice:
+        bk_pptx = CACHE_DIR / "MIAE01-Final-Presentation-LivingPong-38step-ZH-Backup.pptx"
+        prs_bk = build_story_deck(backup=True)
+        prs_bk.save(str(bk_pptx))
+        subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT_DIR), str(bk_pptx)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        out_pdf = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-38step-ZH-Backup.pdf"
+        print(f"Saved 38-slide Chinese Backup PDF: {out_pdf} ({out_pdf.stat().st_size / (1024*1024):.2f} MB)")
+    else:
+        print("WARNING: soffice unavailable; skipped the backup PPTX/PDF build.")
 
 
 if __name__ == "__main__":

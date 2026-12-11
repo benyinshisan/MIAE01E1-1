@@ -1,78 +1,39 @@
-# MIAE01 Pong DQN 期末展示交接文档（Handoff Summary）
+# MIAE01 Pong DQN 期末展示交接文档（Handoff Summary — 38 页定稿版）
 
 - **更新日期**：2026-12-11
 - **仓库与分支**：`benyinshisan/MIAE01E1-1` · 分支 `feat/report-video`
-- **当前阶段**：**42 页中文定稿版（Living Pong 3Blue1Brown 故事版）已完成并视觉核验**；待最终确认后按相同 42 页结构同步切换回答辩用英文版并逐页做防溢出审计。
+- **当前阶段**：**38 页中文定稿版（Living Pong 3Blue1Brown 故事版）已本地全量渲染、实机视频合成并经 PowerPoint 逐页视觉核验**。
+- **核心成品**：`report-video/renders/MIAE01-Final-Presentation-LivingPong-38step-ZH.pptx`（20.43 MB，31 页自动播放内嵌视频 + 7 页静态页，页脚 `1/38`–`38/38`）。
 
 ---
 
-## 1. 最新 42 页结构总览（中文定稿版）
+## 1. 最新 38 页结构总览（中文定稿版）
 
 | 页码 | 幕次 / 场景 | 负责人 | 核心内容与最新改动 |
 | --- | --- | --- | --- |
 | P1 | 封面（静态） | 黄俊皓 | 标题、双人 Pong 架构图、五幕总览 |
-| P2–P9 | `RLBasicsPong`（8 页动画） | 黄俊皓 | **已修复 P2**：仅讲纯 Pong 游戏规则（无 `-1/+1` 奖励剧透，奖励留在 P6） |
-| P10–P16 | `DQNMechanism`（7 页动画） | 黄俊皓 | **已修复 P14**：修复 6 个 Q 值面板圆角拉伸重叠；整体上移并新增首次出现的 **`Q (Quality) / s (State) / a (Action)` 符号解析条** |
-| P17–P19 | `s14 / s16 / s15`（3 页代码动画） | 黄俊皓 | 主循环、200k uint8 ReplayBuffer（省 4× 内存）、TD 更新代码流 |
-| P20 | 第二幕复现总览（静态） | 沈坤龙 | **已强化对比图**：在参考基准柱状图中新增并高亮 **★ 本项目复现 2.5M（`−6.72 ± 13.17`）** 与 **★ 本项目复现 5.0M（`+15.36 ± 4.61`）** |
-| P21–P24 | `Act2LivingPongEvolution`（4 页动画） | 沈坤龙 | **已升级三段过程动画**：带实时记分牌与球路尾迹——P21 初期 0M 乱抖连丢 2 分 → P22 中期 2.5M 动作增多、多拍接慢球但漏高速球 → P23 后期 5.0M 精准拦截连得 2 分 → P24 工程核验 |
-| **P25–P28** | **`ChallengerStoryBridge`（新增 4 页动画）** | **沈坤龙 / 陈博文** | **全新挑战者转折动画**：P25 击败自带默认程序→冻结 DQN→提出挑战者（指标 1：`Score(挑战者) > Score(冻结 DQN)`）→ P26 行为克隆+像素几何训练路线（`ball_tracker` 79,484 示范 → 24 维几何 → `24→64→64→6` MLP，98.09% 准确率）→ P27 战胜冻结 DQN（`258/300 = 86.0%`，最大分差 `21:2`）并在深挖最大分差时发现对手微扰触发 DQN 动作骤变 → P28 指标升级（**`min Score(冻结 DQN)`**）自然衔接第三至五幕 |
-| P29–P32 | `Act3LivingPongAnomaly`（4 页动画） | 沈坤龙 | 第三幕：同状态因果分叉（`61–64 / 64` 动作翻转、`Constant UP` 14 负转胜 / 5 胜转负） |
-| P33 | `s17`（1 页代码动画） | 沈坤龙 | 双人并行环境与因果分叉代码流 |
-| P34–P37 | `Act4LivingPongIndago`（4 页动画） | 陈博文 | 第四幕：Indago 适配 Pong（31 个合法开局宏、7 维特征、在线 Option Selector、零回滚） |
-| P38–P42 | 第五幕与结尾（5 页静态） | 陈博文 | 胜率初看（`90.7% / 88.7% / 97.7%`）→ 等帧反转（`+1.3 / +1.0 / +1.7 pp`，95% CI 均跨 0）→ 31 宏空间坍缩（`574/576 = 99.7%`）→ 总结启示 → 成员分工与致谢 |
+| P2–P9 | `RLBasicsPong`（8 页动画） | 黄俊皓 | **已修复 P2**（纯 Pong 规则，不剧透奖励）；**已修复 P9**（中英文同步明确区分左侧天青框「完整 `84 × 84` 全场灰度图，含左对手拍 + 球 + 右 DQN 拍 + 计分板」与右侧碧青框「`7 × 7` 局部像素放大」） |
+| P10–P16 | `DQNMechanism`（7 页动画） | 黄俊皓 | **已修复 P13**（6 个 Q 值面板排版与首次出现的 `Q / s / a` 符号解析条）与 Noto SC 上标字形 |
+| P17–P19 | `s14 / s16 / s15`（3 页代码动画） | 黄俊皓 | $\varepsilon$-Greedy、200k `uint8` ReplayBuffer（省 4× 内存）、Bellman TD 更新代码流 |
+| P20 | 第二幕复现总览（静态） | 沈坤龙 | 高亮 **★ 本项目复现 2.5M（`−6.72 ± 13.17`）** 与 **★ 本项目复现 5.0M（`+15.36 ± 4.61`）**、`4×` RAM、TF32=OFF `4/4` 精确回放 |
+| **P21** | **4×4 实机学习演化单页动画**（`p21_learning_montage_zh_1080p60.mp4`） | 沈坤龙 | **旧 P21–P24 整合升级为单页 1080p60 旗舰动画**：左侧 0.00M–5.00M 16 阶段真实 6× 加速 ALE Pong 逐格展开成 4×4 矩阵（持续实时播放），右侧同步绘制 `runs/pong-budget-5m-seed{1,2,3}/evaluations.json` 真实 3 种子均值 `±1σ` 曲线至 `+15.36 ± 4.61` 并衔接挑战者压力测试 |
+| **P22–P25** | **`ChallengerStoryBridge`（4 页转折动画，P24 为实机合成）** | 沈坤龙 | P22 冻结 5M DQN 提出合法挑战者 → P23 `ball_tracker` 79,484 示范 + 24 维几何 + MLP 行为克隆（98.09% 准确率）→ **P24 左侧 `258/300`（86.0%）胜利卡片 + 右侧叠入仓库真实 `21:2` 对局录像后半段（`25.0s–50.57s`，`17:0 → 20:1 → 20:2 → 21:2`）** → P25 目标升级为 `min Score(冻结 DQN)` |
+| P26–P29 | `Act3LivingPongAnomaly`（4 页动画） | 沈坤龙 | 第三幕同状态因果分叉（`61–64 / 64` 动作翻转）；**已删去原 P30 并行代码页**，并在 P29 补入 `净逆转：14 负转胜 · 5 胜转负 · 45 不变` 与过渡句 `→ 下一步：用 Indago 搜寻薄弱点` |
+| P30–P33 | `Act4LivingPongIndago`（4 页动画） | 陈博文 | 第四幕：Indago 适配 Pong（31 个合法开局宏、7 维特征、在线 Option Selector、正式对局零回滚） |
+| P34–P38 | 第五幕与结尾（5 页静态） | 陈博文 | 4,500 局胜率初看（`90.7% / 88.7% / 97.7%`）→ 严格等帧反转（`+1.3 / +1.0 / +1.7 pp`，95% CI 全跨 0）→ 31 宏空间坍缩（`574/576 = 99.7%`）→ 总结金句 → 成员分工与 Q&A |
 
 ---
 
-## 2. 核心已核验数据（严格保持一致）
+## 2. 本地一键复现命令
 
-- **Nature 2015 单人参考基准**：Random `-20.7` · Human `+9.3` · Paper DQN `18.9 ± 1.3`（50M 帧）。
-- **本项目单人复现**：`200k uint8` ReplayBuffer（`22.0 GB → 5.6 GB` RAM，4× 节省）；目标网络每 `10,000` 次更新同步。
-  - 主档 2.5M（3 种子）：`-6.722 ± 13.165`。
-  - 同机配对 5.0M 延展（RTX 4070，3 种子）：`-14.500 ± 0.635 → +15.356 ± 4.610`（增益 `+29.856 ± 4.317`，3/3 种子均超 `+9.3`）。
-  - 数值可复现性：关闭 CUDA TF32 后固定权重推理实现 `4/4` 精确一致回放。
-- **阶段 1 像素挑战者（行为克隆 + 像素几何）**：
-  - 教师：`pong_arena.ball_tracker`（RGB 定位球与左拍），采集 `79,484` 条决策（`71,455` 独特帧栈）。
-  - 模型：纯 4×84×84 灰度图提取 6 项球/拍几何特征（24 维输入）→ `24 → 64 → 64 → 6` MLP，12 轮 Adam `lr=0.001`，每批 128（64 待发 + 64 其他），验证集动作准确率 `98.09%`，待发召回 `100%`。
-  - 正式评测（3 种子 × 100 未见开局）：**`258 / 300` 胜（`86.0%`，95% CI `77.7%–93.0%`）**；种子明细 `29102: 90/100 (+7.83)`、`29103: 89/100 (+7.73)`、`29104: 79/100 (+5.54)`；0 超时，0 左侧发球罚分；最大分差完整实战 **`21 : 2`**（23 分全为普通得分）。
-- **第三幕因果分叉**：`64` 个同状态分叉家族中 `61–64 / 64` 在球路分化前出现动作翻转；`Constant UP` 导致 `14` 负转胜、`5` 胜转负、`45` 不变；交替 vs 分块置信区间均跨 0。
-- **第四至五幕 Indago 与等帧审计**：
-  - `31` 个合法开局宏、`7` 维特征、在线 `Option Selector`（正式对局零回滚）。
-  - 共 `4,500` 场学习策略对局（`2,700` 主实验 + `1,800` 等帧常规对照）+ `600` 场参考 = `85,125,899` 模拟器帧；`0` 超时、`0` 左侧发球罚分。
-  - 未改学生基线 `88.0%`；Indago 辅助 `90.7% (T1) / 88.7% (T2) / 97.7% (T3)`。
-  - 等帧对照（±3 帧）：Indago 净差 `+1.3 / +1.0 / +1.7 pp`（三条 95% CI 均跨 0）；Random T2 `+9.7 pp` 为未校正探索性离群值。
-  - 搜索坍缩：Sampling = HC 达 `574 / 576 (99.7%)`；Guided 仅选 `1–5` 个宏 vs Random `25–28 / 31`。
+```powershell
+# 1. 重建 P21 1080p60 动画（若调整视觉参数）
+.\.venv-train\Scripts\python.exe report-video\scripts\render_p21_learning_montage.py --clips-dir report-video\cache\montage_clips --out report-video\renders_zh\p21_learning_montage_zh_1080p60.mp4
 
----
+# 2. 重合成 P24 实机 21:2 动画
+.\report-video\.venv\Scripts\python.exe report-video\scripts\compose_p24_real_demo.py
 
-## 3. 实机视频与权重核查结论
-
-- **单人 0M / 2.5M / 5M 训练权重与录屏**：GitHub 仓库 `.gitignore` 明确排除了全部检查点（`*.pt` / `*.pth` / `*.ckpt` / `*.th`）、`videos/` 目录与 Atari ROM（`*.bin`），仓库中不包含单人三阶段实机视频或可直接加载推理的权重。
-- **仓库唯一现成实机录屏**：`docs/evidence/pong-imitation/demo/pong-challenger-win-21-2.mp4`（`1280×960`、60fps、50.57 秒，深色背景 + 两侧比分 HUD，记录种子 `29102` 像素挑战者以 `21:2` 击败冻结 5M DQN 的完整双人实机对局）。
-
----
-
-## 4. 仓库源码与配套文档清单
-
-- **规划与演讲文档**（`report-video/planning/`）：
-  - `handoff-summary.md`（本交接文档）
-  - `easy-spoken-speech.md`（弱基础极简口语英文讲稿，待随 42 页英文版补入 P25–P28 讲词）
-  - `qa-bank.md`（15 道课堂核心 Q&A）
-  - `outline.md`（大纲，待同步为 42 页英文版）
-- **中文动画与组片源码**：
-  - `report-video/scenes_zh/`（全部 11 个 `.py` 文件，含新增 `s23_challenger_story.py`、修复后的 `s02_dqn_mechanism.py` 与升级后的 `s19_act2_living_pong_evolution.py`）
-  - `report-video/scripts/generate_static_charts_zh.py`（已高亮 2.5M & 5.0M 复现柱）
-  - `report-video/scripts/build_story_deck_zh.py`（42 页中文 PPTX + Backup PDF 构建脚本）
-- **英文动画与组片源码**（`report-video/scenes/` & `report-video/scripts/`）：
-  - `s01_rl_basics.py`（已修复 P2 纯 Pong 规则）
-  - `build_story_deck.py`（当前仍为 38 页英文版，下一步同步升级为 42 页）
-
----
-
-## 5. 下一步待办（Next Steps）
-
-1. **确认中文 42 页定稿**（以及是否将 `docs/evidence/pong-imitation/demo/pong-challenger-win-21-2.mp4` 精选片段嵌入 P27，或补充本地 0M/2.5M/5M 实机录屏）。
-2. **同步切回答辩用英文 42 页版**：
-   - 将中文版 4 项定稿升级完整移植到英文版：`scenes/s02_dqn_mechanism.py`（P14 `Q/s/a` 符号解析与排版）、`scripts/generate_static_charts.py`（P20 复现柱高亮）、`scenes/s19_act2_living_pong_evolution.py`（P21–P23 三阶段多拍过程）、新增英文版 `scenes/s23_challenger_story.py`（P25–P28 挑战者四页动画）、更新 `scripts/build_story_deck.py`（42 页）。
-   - **逐页做英文防溢出与换行检查**（因为英文单词通常更长，需渲染并视觉核验每一页修改与新增画面）。
-   - 同步更新 `easy-spoken-speech.md`（补入 P25–P28 极简口语讲词）与 `outline.md`（42 页）。
+# 3. 装订 38 页中文 PPTX 并用本机 PowerPoint 导出全页 QA 拼图
+.\report-video\.venv\Scripts\python.exe report-video\scripts\build_story_deck_zh.py
+.\report-video\.venv\Scripts\python.exe report-video\scripts\qa_story_deck_zh.py
+```

@@ -1098,9 +1098,11 @@ class RLBasicsPong(Slide, MovingCameraScene):
         # =====================================================================
         self.next_slide(
             notes=(
-                "[Page 10 — The Real Challenge: 84×84 Processed Pixels → DQN]\n"
+                "[Page 10 — The Real Challenge: Full 84×84 Court Pixels → DQN]\n"
                 "There is one big challenge. The Agent never gets clean coordinates—"
-                "only an 84-by-84 grid of processed pixels. "
+                "only the full 84-by-84 grayscale court resized from the 210×160 screen "
+                "(including the left opponent paddle, ball, right DQN paddle, and scoreboard); "
+                "the right panel zooms into a 7×7 local patch of that full frame. "
                 "How do we map pixels to actions? Deep Q-Networks."
             ),
         )
@@ -1131,7 +1133,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
 
         t_px, u_px, sub_px = make_header_group(
             "The Real Challenge: Processed Pixels",
-            subtitle_text="Input observation: 84 × 84 grayscale uint8 frame (7 × 7 zoomed crop shown)",
+            subtitle_text="Input observation: full 84 × 84 grayscale court (right shows a 7 × 7 local zoom)",
             title_size=36,
             underline_color=C_STATE,
             subtitle_color=GREY_B,
@@ -1150,9 +1152,23 @@ class RLBasicsPong(Slide, MovingCameraScene):
         court.ball.move_to(court.court_point(0.54, 0.04))
         court.right_paddle.move_to(court.court_point(0.86, 0.02))
 
-        left_caption = make_label("What we see: ball & paddles", font_size=15, color=GREY_A).next_to(
-            court.frame, UP, buff=0.16
+        full_obs_box = SurroundingRectangle(
+            court.frame,
+            color=C_AGENT,
+            buff=0.07,
+            stroke_width=2.2,
         )
+        left_caption = make_label("Full Input: 84 × 84 Grayscale Court", font_size=15, color=C_AGENT).next_to(
+            full_obs_box, UP, buff=0.14
+        )
+        left_sub = make_label(
+            "Includes left opponent · ball · right DQN · score (210×160 resized)",
+            font_size=12.5,
+            color=GREY_B,
+        )
+        if left_sub.width > full_obs_box.width + 0.35:
+            left_sub.scale_to_fit_width(full_obs_box.width + 0.35)
+        left_sub.next_to(full_obs_box, DOWN, buff=0.15)
 
         self.play(
             FadeOut(disc_stage, shift=DOWN * 0.22),
@@ -1160,7 +1176,9 @@ class RLBasicsPong(Slide, MovingCameraScene):
             ReplacementTransform(underline, u_px),
             ReplacementTransform(subtitle, sub_px),
             FadeIn(court, shift=RIGHT * 0.28),
+            Create(full_obs_box),
             FadeIn(left_caption, shift=UP * 0.08),
+            FadeIn(left_sub, shift=UP * 0.08),
             run_time=0.80,
             rate_func=smooth,
         )
@@ -1176,13 +1194,15 @@ class RLBasicsPong(Slide, MovingCameraScene):
         pixel_grid = make_heatmap_crop(rows=7, cols=7, cell_size=0.39)
         grid_border = SurroundingRectangle(pixel_grid, color=C_STATE, buff=0.025, stroke_width=2.0)
         px_brace = Brace(grid_border, RIGHT, color=C_STATE, buff=0.15)
-        px_dim = make_serif("Full frame:\n84 × 84\ngrayscale", font_size=20, color=C_STATE)
-        px_dim.next_to(px_brace, RIGHT, buff=0.15)
+        px_dim = make_serif("7 × 7 Local Zoom\nfrom full 84 × 84\ncourt frame", font_size=17, color=C_STATE)
+        px_dim.next_to(px_brace, RIGHT, buff=0.14)
 
         right_visual = VGroup(pixel_grid, grid_border, px_brace, px_dim)
+        if right_visual.width > p8_right.width:
+            right_visual.scale_to_fit_width(p8_right.width)
         right_visual.move_to(p8_right.get_center() + UP * 0.08)
 
-        right_caption = make_label("What the Agent sees: 7 × 7 zoomed crop", font_size=15, color=C_STATE).next_to(
+        right_caption = make_label("Local Zoom (7 × 7 Pixel Patch)", font_size=15, color=C_STATE).next_to(
             grid_border, UP, buff=0.16
         )
         legend = make_intensity_legend(width=grid_border.width * 0.78)

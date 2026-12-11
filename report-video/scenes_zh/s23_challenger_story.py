@@ -1,10 +1,10 @@
 """Transition · Challenger Story Bridge (4 manim-slides animated pages, ZH).
 
 Theme 1 Borderless 3b1b Blackboard (#0F1115):
-  Click 1 (P25): DQN beats built-in Pong AI -> Freeze DQN -> Introduce Challenger (Metric 1: Challenger > Frozen DQN)
-  Click 2 (P26): Challenger training pipeline (RGB tracker demos -> 24-dim pixel geometry -> 24->64->64->6 BC classifier)
-  Click 3 (P27): Victory over Frozen DQN (258/300 = 86.0%, 21:2 max-margin win) -> Discovering opponent perturbation anomaly
-  Click 4 (P28): Metric Upgrade (min Frozen DQN Score) -> Targeted Challenger training & bridge to Act 3 Causal + Act 4 Indago
+  Click 1 (P22): DQN beats built-in Pong AI -> Freeze DQN -> Introduce Challenger (Metric 1: Challenger > Frozen DQN)
+  Click 2 (P23): Challenger training pipeline (RGB tracker demos -> 24-dim pixel geometry -> 24->64->64->6 BC classifier)
+  Click 3 (P24): Victory over Frozen DQN (258/300 = 86.0%, 21:2 max-margin win) -> Discovering opponent perturbation anomaly
+  Click 4 (P25): Metric Upgrade (min Frozen DQN Score) -> Targeted Challenger training & bridge to Act 3 Causal + Act 4 Indago
 """
 from __future__ import annotations
 
@@ -25,9 +25,9 @@ C_GREEN = "#83C167"
 C_CORAL = "#E06C75"
 C_PURPLE = "#B084EB"
 
-SERIF = "Noto Serif CJK SC"
-SANS = "Noto Sans CJK SC"
-MONO = "Noto Sans Mono CJK SC"
+SERIF = "Noto Serif SC"
+SANS = "Noto Sans SC"
+MONO = "Noto Sans SC"
 
 
 def _make_header(title_markup: str, accent: str) -> tuple[VGroup, Line, Line]:
@@ -42,7 +42,7 @@ class ChallengerStoryBridge(Slide):
         self.camera.background_color = ManimColor(BG_COLOR)
 
         # ==================================================================
-        # CLICK 1 (P25): DQN Beats Built-in AI -> Freeze DQN -> Challenger
+        # CLICK 1 (P22): DQN Beats Built-in AI -> Freeze DQN -> Challenger
         # ==================================================================
         title, r_bg, r_hi = _make_header(
             "转折 1 · 击败自带基准之后，为何训练<span foreground='#58C4DD'>挑战者</span>？",
@@ -140,7 +140,7 @@ class ChallengerStoryBridge(Slide):
         self.next_slide()
 
         # ==================================================================
-        # CLICK 2 (P26): How the Challenger Is Trained (Repository Method)
+        # CLICK 2 (P23): How the Challenger Is Trained (Repository Method)
         # ==================================================================
         s1_stage = VGroup(
             court_box, net, l_pad, r_pad, ball, lbl_left, lbl_right, court_cap,
@@ -242,7 +242,7 @@ class ChallengerStoryBridge(Slide):
         self.next_slide()
 
         # ==================================================================
-        # CLICK 3 (P27): Beat Frozen DQN (86%, 21:2) -> Discover Anomaly!
+        # CLICK 3 (P24): Beat Frozen DQN (86%, 21:2) -> Discover Anomaly!
         # ==================================================================
         s2_stage = VGroup(pipe_cards, pipe_arrows, p2_note, p2_pill)
         t3, r_bg3, r_hi3 = _make_header(
@@ -269,42 +269,32 @@ class ChallengerStoryBridge(Slide):
             left_grp, color=C_GREEN, buff=0.26, stroke_width=1.6,
             fill_color=COURT_BG, fill_opacity=0.80, corner_radius=0.12,
         )
-        left_panel = VGroup(left_box, left_grp).move_to([-3.35, 0.25, 0.0])
+        left_panel = VGroup(left_box, left_grp).move_to([-3.35, 0.20, 0.0])
 
-        # Right panel: Mini animated Pong court showing perturbation anomaly on 21:2
-        mc = np.array([3.30, 0.45, 0.0])
-        mcw, mch = 5.4, 2.85
+        # Right panel: Exact 4:3 (768x576 px) viewport frame for the real 21:2 demo video overlay
+        mc = np.array([3.20, 0.20, 0.0])
+        mcw, mch = 768.0 / 135.0, 576.0 / 135.0
         m_box = Rectangle(
-            width=mcw, height=mch, fill_color=COURT_BG, fill_opacity=0.95,
-            stroke_color=C_CORAL, stroke_width=1.8,
+            width=mcw, height=mch, fill_color="#0D1119", fill_opacity=1.0,
+            stroke_color=C_CORAL, stroke_width=2.2,
         ).move_to(mc)
-        m_net = DashedLine(mc + UP * (mch / 2 - 0.12), mc + DOWN * (mch / 2 - 0.12), dash_length=0.10, color=COURT_BD, stroke_width=1.0)
-        m_lpad = Rectangle(width=0.12, height=0.55, fill_color=C_CYAN, fill_opacity=0.95, stroke_width=0).move_to(
-            mc + np.array([-mcw / 2 + 0.32, 0.0, 0.0])
-        )
-        m_rpad = Rectangle(width=0.12, height=0.55, fill_color=C_GREEN, fill_opacity=0.95, stroke_width=0).move_to(
-            mc + np.array([mcw / 2 - 0.32, 0.15, 0.0])
-        )
-        m_ball = Dot(mc + np.array([-0.55, 0.18, 0.0]), radius=0.08, color=C_GOLD)
-        m_path = Arrow(
-            mc + np.array([-0.55, 0.18, 0.0]), mc + np.array([1.75, 0.32, 0.0]),
-            buff=0.05, color=C_GOLD, stroke_width=2.2, tip_length=0.16,
-        )
-        m_hdr = Text("深挖 21:2 最大分差时的意外发现：", font=SERIF, font_size=15.0, weight=BOLD, color=C_CORAL).next_to(
-            m_box, UP, buff=0.14
-        ).align_to(m_box, LEFT)
+        m_hdr = Text("实机录像 · 21:2 最大分差后半段（seed 29102 vs 冻结 5M DQN）", font=SERIF, font_size=14.0, weight=BOLD, color=C_CORAL)
+        if m_hdr.width > mcw + 0.10:
+            m_hdr.scale_to_fit_width(mcw + 0.10)
+        m_hdr.next_to(m_box, UP, buff=0.14).align_to(m_box, LEFT)
         m_alert = MarkupText(
-            "球路完全相同 · 左拍微扰  →  右侧 DQN <span foreground='#E06C75'><b>动作骤变失效！</b></span>",
-            font=SANS, font_size=12.8, color=C_SOFT,
-        ).next_to(m_box, DOWN, buff=0.16)
-        if m_alert.width > 5.8:
-            m_alert.scale_to_fit_width(5.8)
+            "深挖此局发现反常：相同球路下左拍微扰  →  右侧 DQN <span foreground='#E06C75'><b>动作骤变失效！</b></span>",
+            font=SANS, font_size=12.6, color=C_SOFT,
+        )
+        if m_alert.width > mcw + 0.20:
+            m_alert.scale_to_fit_width(mcw + 0.20)
+        m_alert.next_to(m_box, DOWN, buff=0.14)
 
         p3_bottom = MarkupText(
             "关键转折：既然合法对手的微扰能让冻结 DQN 突然失效，我们就不止满足于「赢下它」——"
             "而是要<span foreground='#E5B567'><b>系统性压低它的得分</b></span>！",
-            font=SERIF, font_size=15.5, color=C_TEXT,
-        ).move_to(DOWN * 2.85)
+            font=SERIF, font_size=15.2, color=C_TEXT,
+        ).move_to(DOWN * 3.05)
         if p3_bottom.width > 12.6:
             p3_bottom.scale_to_fit_width(12.6)
 
@@ -316,31 +306,21 @@ class ChallengerStoryBridge(Slide):
             run_time=0.70,
         )
         title, r_bg, r_hi = t3, r_bg3, r_hi3
-        self.play(FadeIn(left_panel, shift=RIGHT * 0.15, run_time=0.65))
-        self.play(Circumscribe(margin_badge, color=C_GOLD, buff=0.05, run_time=0.70))
+        self.play(FadeIn(left_panel, shift=RIGHT * 0.15, run_time=0.60))
+        self.play(Circumscribe(margin_badge, color=C_GOLD, buff=0.05, run_time=0.60))
         self.play(
-            FadeIn(m_hdr, m_box, m_net, m_lpad, m_rpad, m_ball, run_time=0.50),
-            Create(m_path, run_time=0.45),
+            FadeIn(m_hdr, shift=UP * 0.06, run_time=0.45),
+            Create(m_box, run_time=0.50),
         )
-        # Animate left paddle slight legal perturbation -> right DQN panics/flips!
-        dqn_flip_lbl = Text("UP ⇄ DOWN !", font=MONO, font_size=13.5, weight=BOLD, color=C_CORAL).next_to(
-            m_rpad, LEFT, buff=0.14
-        )
-        self.play(
-            m_lpad.animate.shift(UP * 0.55),
-            m_rpad.animate.shift(DOWN * 0.72).set_fill(C_CORAL),
-            FadeIn(dqn_flip_lbl, scale=1.15),
-            Flash(m_rpad.get_center(), color=C_CORAL, line_length=0.18, flash_radius=0.25),
-            run_time=0.80,
-        )
-        self.play(FadeIn(m_alert, shift=UP * 0.08), FadeIn(p3_bottom, shift=UP * 0.10), run_time=0.60)
+        self.play(FadeIn(m_alert, shift=UP * 0.08), FadeIn(p3_bottom, shift=UP * 0.10), run_time=0.55)
+        self.wait(0.20)
         self.next_slide()
 
         # ==================================================================
-        # CLICK 4 (P28): Metric Upgrade -> Minimize Frozen DQN Score!
+        # CLICK 4 (P25): Metric Upgrade -> Minimize Frozen DQN Score!
         # ==================================================================
         s3_stage = VGroup(
-            left_panel, m_hdr, m_box, m_net, m_lpad, m_rpad, m_ball, m_path, dqn_flip_lbl, m_alert, p3_bottom
+            left_panel, m_hdr, m_box, m_alert, p3_bottom
         )
         t4, r_bg4, r_hi4 = _make_header(
             "转折 4 · 目标升级：让冻结 DQN <span foreground='#E06C75'>得分尽可能最小</span>",

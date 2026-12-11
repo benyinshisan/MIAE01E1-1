@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 
 from manim import *
-from manim_themes.manim_theme import apply_theme
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -43,9 +42,9 @@ C_YELLOW = "#FFD447"
 PANEL_BG = "#141620"
 PANEL_BD = "#3B4261"
 
-SERIF = "Noto Serif CJK SC"
-SANS = "Noto Sans CJK SC"
-MONO = "Noto Sans Mono CJK SC"
+SERIF = "Noto Serif SC"
+SANS = "Noto Sans SC"
+MONO = "Noto Sans SC"
 
 PSEUDO_LINES = [
     "actions = [NOOP, FIRE, UP, DOWN]",
@@ -162,14 +161,6 @@ class FlatPseudocodeBlock:
 
 
 class ThreeB1BMasterFlow(Scene):
-    def setup(self):
-        apply_theme(
-            manim_scene=self,
-            theme_name="TokyoNight",
-            themes_dir="/tmp/manim_themes_cache",
-            skip_default_constructor_adjustment=True,
-        )
-
     def construct(self):
         self.camera.background_color = BG_COLOR
 

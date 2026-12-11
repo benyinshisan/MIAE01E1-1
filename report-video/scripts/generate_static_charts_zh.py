@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import numpy as np
 
-# Register system Noto Sans CJK font collections so Matplotlib renders all CJK glyphs cleanly
+# Optional Linux Noto collections; Windows uses the installed Noto Sans SC font.
 for _ttc in (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
@@ -52,7 +52,7 @@ plt.rcParams.update({
     "ytick.color": TEXT,
     "text.color": TEXT,
     "font.family": "sans-serif",
-    "font.sans-serif": ["Noto Sans CJK SC", "Noto Sans CJK JP", "DejaVu Sans"],
+    "font.sans-serif": ["Noto Sans SC", "DejaVu Sans"],
     "axes.unicode_minus": False,
     "savefig.facecolor": BG,
     "savefig.edgecolor": BG,

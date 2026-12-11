@@ -23,9 +23,9 @@ C_GOLD = "#E5B567"
 C_GREEN = "#83C167"
 C_CORAL = "#E06C75"
 
-SERIF = "Noto Serif CJK SC"
-SANS = "Noto Sans CJK SC"
-MONO = "Noto Sans Mono CJK SC"
+SERIF = "Noto Serif SC"
+SANS = "Noto Sans SC"
+MONO = "Noto Sans SC"
 
 
 class Act4LivingPongIndago(Slide):

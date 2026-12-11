@@ -71,10 +71,10 @@ C_ENV = ManimColor("#BB9AF7")           # #9A72AC - Environment / Dynamics
 C_ENV_FILL = ManimColor("#2E2A4A")
 
 # Typography (Computer Modern-like serif + clean sans/mono fallback on Windows)
-FONT_SERIF = "Noto Serif CJK SC"
-FONT_MATH = "Noto Serif CJK SC"
-FONT_SANS = "Noto Sans CJK SC"
-FONT_MONO = "Noto Sans Mono CJK SC"
+FONT_SERIF = "Noto Serif SC"
+FONT_MATH = "Noto Serif SC"
+FONT_SANS = "Noto Sans SC"
+FONT_MONO = "Noto Sans SC"
 
 # ---------------------------------------------------------------------------
 # Manim Skill Layout & Opacity Contract (rules/production-quality.md)
@@ -174,10 +174,16 @@ def make_title(text: str, font_size: int = 40, color: str = TEXT_MAIN) -> Text:
 
 
 def make_serif(text: str, font_size: int = 28, color: str = TEXT_MAIN) -> Text:
+    if "θ⁻" in text:
+        markup = text.replace("θ⁻", 'θ<span size="68%" rise="4200">−</span>')
+        return MarkupText(markup, font=FONT_SERIF, font_size=font_size, color=color)
     return Text(text, font=FONT_SERIF, font_size=font_size, color=color)
 
 
 def make_label(text: str, font_size: int = 22, color: str = TEXT_SUB) -> Text:
+    if "θ⁻" in text:
+        markup = text.replace("θ⁻", 'θ<span size="68%" rise="4200">−</span>')
+        return MarkupText(markup, font=FONT_SANS, font_size=font_size, color=color)
     return Text(text, font=FONT_SANS, font_size=font_size, color=color)
 
 

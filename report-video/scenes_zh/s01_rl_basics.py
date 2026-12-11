@@ -2,17 +2,17 @@
 
 Redesigned following the `manim` skill guidelines (16 Visual Design Principles,
 Visual Design Pattern Catalog, Production Quality Checklist, and Scene Planning)
-while preserving exact alignment with the 38-page MIAE01 presentation contract
-(Global Pages 3–10, 8 `manim-slides` stops, B1–B2 narration, Codex M6 accuracy):
+while preserving exact alignment with the 39-page MIAE01 presentation contract
+(Global Pages 2–9, 8 `manim-slides` stops, B1–B2 narration, Codex M6 accuracy):
 
-  - Slide 1 (Page 3): FULL_CENTER + Question Frame — Sparse inviting Pong build
-  - Slide 2 (Page 4): Seamless loop=True Pong rally with TracedPath physics
-  - Slide 3 (Page 5): MovingCameraScene Zoom + Opacity Layering + ON-object controls
-  - Slide 4 (Page 6): DUAL_PANEL Continuous Morphing (Agent & Environment cards)
-  - Slide 5 (Page 7): Split-Channel Semantic Loop (State s_t / Action a_t / Reward r_t)
-  - Slide 6 (Page 8): Live Pipeline Data Flow + Concrete Values -> Return G
-  - Slide 7 (Page 9): Linked Dual Panel + ValueTracker(gamma) + Interactive Slider
-  - Slide 8 (Page 10): Persistent Context + 7x7 Heatmap Crop of 84x84 Frame -> DQN
+  - Slide 1 (Page 2): FULL_CENTER + Question Frame — Sparse inviting Pong build
+  - Slide 2 (Page 3): Seamless loop=True Pong rally with TracedPath physics
+  - Slide 3 (Page 4): MovingCameraScene Zoom + Opacity Layering + ON-object controls
+  - Slide 4 (Page 5): DUAL_PANEL Continuous Morphing (Agent & Environment cards)
+  - Slide 5 (Page 6): Split-Channel Semantic Loop (State s_t / Action a_t / Reward r_t)
+  - Slide 6 (Page 7): Live Pipeline Data Flow + Concrete Values -> Return G
+  - Slide 7 (Page 8): Linked Dual Panel + ValueTracker(gamma) + Interactive Slider
+  - Slide 8 (Page 9): Persistent Context + 7x7 Heatmap Crop of 84x84 Frame -> DQN
 """
 
 from __future__ import annotations
@@ -194,7 +194,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         self.camera.frame.save_state()
 
         # =====================================================================
-        # SLIDE 1 (Page 3): FULL_CENTER + QUESTION FRAME — SPARSE OPENING BUILD
+        # SLIDE 1 (Page 2): FULL_CENTER + QUESTION FRAME — SPARSE OPENING BUILD
         # =====================================================================
         title, underline, subtitle = make_header_group(
             "什么是强化学习？",
@@ -250,12 +250,12 @@ class RLBasicsPong(Slide, MovingCameraScene):
         )
 
         # =====================================================================
-        # SLIDE 2 (Page 4, loop=True): SEAMLESS LOOPING PONG RALLY
+        # SLIDE 2 (Page 3, loop=True): SEAMLESS LOOPING PONG RALLY
         # =====================================================================
         self.next_slide(
             loop=True,
             notes=(
-                "[第 3–4 页 — 开场引入（循环）]\n"
+                "[第 2–3 页 — 开场引入（循环）]\n"
                 "让我们通过 Atari Pong 来回顾强化学习。"
                 "想象在没有任何规则提示下，从零教电脑打球，它该如何学习？"
             ),
@@ -296,11 +296,11 @@ class RLBasicsPong(Slide, MovingCameraScene):
         self.remove(ball_trail)
 
         # =====================================================================
-        # SLIDE 3 (Page 5): CAMERA ZOOM DETAIL + OPACITY LAYERING — MEET AGENT
+        # SLIDE 3 (Page 4): CAMERA ZOOM DETAIL + OPACITY LAYERING — MEET AGENT
         # =====================================================================
         self.next_slide(
             notes=(
-                "[第 5 页 — 认识智能体]\n"
+                "[第 4 页 — 认识智能体]\n"
                 "首先，学习者就是智能体（Agent），它只能控制右侧这块蓝色球拍。"
             ),
         )
@@ -376,11 +376,11 @@ class RLBasicsPong(Slide, MovingCameraScene):
         self.play(Indicate(court.right_paddle, color=BLUE_A, scale_factor=1.10), run_time=0.50)
 
         # =====================================================================
-        # SLIDE 4 (Page 6): DUAL_PANEL CONTINUOUS MORPHING (AGENT & ENVIRONMENT)
+        # SLIDE 4 (Page 5): DUAL_PANEL CONTINUOUS MORPHING (AGENT & ENVIRONMENT)
         # =====================================================================
         self.next_slide(
             notes=(
-                "[第 6 页 — 智能体与环境]\n"
+                "[第 5 页 — 智能体与环境]\n"
                 "拉远视角：右侧球拍是智能体，其余一切——球场、球、对手和物理规则——都是环境。"
             ),
         )
@@ -487,11 +487,11 @@ class RLBasicsPong(Slide, MovingCameraScene):
         self.play(FadeIn(cap_s4, shift=UP * 0.10), run_time=0.50)
 
         # =====================================================================
-        # SLIDE 5 (Page 7): SPLIT-CHANNEL SEMANTIC LOOP (STATE / ACTION / REWARD)
+        # SLIDE 5 (Page 6): SPLIT-CHANNEL SEMANTIC LOOP (STATE / ACTION / REWARD)
         # =====================================================================
         self.next_slide(
             notes=(
-                "[第 7 页 — 五要素反馈闭环]\n"
+                "[第 6 页 — 五要素反馈闭环]\n"
                 "两者循环交互：环境给出状态 s_t（预处理画面），智能体选择动作 a_t（上移/停留/下移），"
                 "得分奖励 +1，失分 −1，其余步为 0。"
             ),
@@ -617,11 +617,11 @@ class RLBasicsPong(Slide, MovingCameraScene):
         )
 
         # =====================================================================
-        # SLIDE 6 (Page 8): LIVE PIPELINE DATA FLOW + CONCRETE VALUES -> RETURN G
+        # SLIDE 6 (Page 7): LIVE PIPELINE DATA FLOW + CONCRETE VALUES -> RETURN G
         # =====================================================================
         self.next_slide(
             notes=(
-                "[第 8 页 — 实时交互与累积回报 G]\n"
+                "[第 7 页 — 实时交互与累积回报 G]\n"
                 "观察一个完整周期：智能体击球得分获得 +1。"
                 "它的目标不仅是眼前这一分，而是未来全部累积奖励 G = r_1 + r_2 + r_3 + ..."
             ),
@@ -753,11 +753,11 @@ class RLBasicsPong(Slide, MovingCameraScene):
         self.wait(0.25)
 
         # =====================================================================
-        # SLIDE 7 (Page 9): LINKED DUAL PANEL + ValueTracker(γ) + SLIDER
+        # SLIDE 7 (Page 8): LINKED DUAL PANEL + ValueTracker(γ) + SLIDER
         # =====================================================================
         self.next_slide(
             notes=(
-                "[第 9 页 — 折扣因子 γ = 0.99]\n"
+                "[第 8 页 — 折扣因子 γ = 0.99]\n"
                 "思考：眼前的 1 分和 200 步后的 1 分同等重要吗？"
                 "越近的奖励越确定，因此每步权重乘以 0.99，从 1.00 衰减至 0.13，这就是折扣因子 γ = 0.99。"
             ),
@@ -1030,7 +1030,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         gamma_badge.move_to(slider_readout.get_center() + UP * 0.04)
 
         sub_disc_named = safe_text(
-            "指标：未来奖励权重与决策延迟 k（γ = 0.99：0.99⁵⁰ ≈ 0.61，0.99²⁰⁰ ≈ 0.13）",
+            "指标：未来奖励权重与决策延迟 k（γ = 0.99：0.99^50 ≈ 0.61，0.99^200 ≈ 0.13）",
             font=FONT_SANS,
             font_size=15,
             color=GREY_B,
@@ -1089,13 +1089,15 @@ class RLBasicsPong(Slide, MovingCameraScene):
         self.wait(0.25)
 
         # =====================================================================
-        # SLIDE 8 (Page 10): HEATMAP CROP OF 84x84 PROCESSED FRAME -> BRIDGE DQN
+        # SLIDE 8 (Page 9): HEATMAP CROP OF 84x84 PROCESSED FRAME -> BRIDGE DQN
         # =====================================================================
         self.next_slide(
             notes=(
-                "[第 10 页 — 真正挑战：84×84 预处理像素 → DQN]\n"
-                "真正的挑战在于：智能体拿不到球和球拍的坐标，只能看到 84×84 的灰度像素矩阵。"
-                "如何从像素直接映射到动作？答案就是深度 Q 网络（DQN）。"
+                "[第 9 页 — 真正挑战：完整 84×84 全场像素 → DQN]\n"
+                "真正的挑战在于：智能体拿不到球和球拍的坐标，只能看到由 210×160 全屏直接缩放得到的"
+                "完整 84×84 全场灰度图（包含左侧对手球拍、球、右侧 DQN 球拍与计分板）；"
+                "右侧只是放大展示其中 7×7 的局部像素矩阵。"
+                "如何从整张像素画面直接映射到动作？答案就是深度 Q 网络（DQN）。"
             ),
         )
 
@@ -1125,7 +1127,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
 
         t_px, u_px, sub_px = make_header_group(
             "真正挑战：只看预处理像素",
-            subtitle_text="输入观测：84 × 84 灰度 uint8 帧（右侧展示 7 × 7 局部放大）",
+            subtitle_text="输入观测：整张 84 × 84 全场灰度图（右侧仅放大其中 7 × 7 局部像素）",
             title_size=36,
             underline_color=C_STATE,
             subtitle_color=GREY_B,
@@ -1144,9 +1146,23 @@ class RLBasicsPong(Slide, MovingCameraScene):
         court.ball.move_to(court.court_point(0.54, 0.04))
         court.right_paddle.move_to(court.court_point(0.86, 0.02))
 
-        left_caption = make_label("人类视角：球与球拍", font_size=15, color=GREY_A).next_to(
-            court.frame, UP, buff=0.16
+        full_obs_box = SurroundingRectangle(
+            court.frame,
+            color=C_AGENT,
+            buff=0.07,
+            stroke_width=2.2,
         )
+        left_caption = make_label("完整输入：84 × 84 全场灰度图", font_size=15, color=C_AGENT).next_to(
+            full_obs_box, UP, buff=0.14
+        )
+        left_sub = make_label(
+            "含左对手拍 · 球 · 右 DQN 拍 · 计分板（210×160 全屏缩放）",
+            font_size=12.5,
+            color=GREY_B,
+        )
+        if left_sub.width > full_obs_box.width + 0.35:
+            left_sub.scale_to_fit_width(full_obs_box.width + 0.35)
+        left_sub.next_to(full_obs_box, DOWN, buff=0.15)
 
         self.play(
             FadeOut(disc_stage, shift=DOWN * 0.22),
@@ -1154,7 +1170,9 @@ class RLBasicsPong(Slide, MovingCameraScene):
             ReplacementTransform(underline, u_px),
             ReplacementTransform(subtitle, sub_px),
             FadeIn(court, shift=RIGHT * 0.28),
+            Create(full_obs_box),
             FadeIn(left_caption, shift=UP * 0.08),
+            FadeIn(left_sub, shift=UP * 0.08),
             run_time=0.80,
             rate_func=smooth,
         )
@@ -1170,13 +1188,15 @@ class RLBasicsPong(Slide, MovingCameraScene):
         pixel_grid = make_heatmap_crop(rows=7, cols=7, cell_size=0.39)
         grid_border = SurroundingRectangle(pixel_grid, color=C_STATE, buff=0.025, stroke_width=2.0)
         px_brace = Brace(grid_border, RIGHT, color=C_STATE, buff=0.15)
-        px_dim = make_serif("完整画面：\n84 × 84\n灰度图", font_size=19, color=C_STATE)
-        px_dim.next_to(px_brace, RIGHT, buff=0.15)
+        px_dim = make_serif("7 × 7 局部放大\n取自 84 × 84\n完整全场", font_size=17, color=C_STATE)
+        px_dim.next_to(px_brace, RIGHT, buff=0.14)
 
         right_visual = VGroup(pixel_grid, grid_border, px_brace, px_dim)
+        if right_visual.width > p8_right.width:
+            right_visual.scale_to_fit_width(p8_right.width)
         right_visual.move_to(p8_right.get_center() + UP * 0.08)
 
-        right_caption = make_label("智能体视角：7 × 7 局部像素矩阵", font_size=15, color=C_STATE).next_to(
+        right_caption = make_label("局部像素放大（7 × 7 区域）", font_size=15, color=C_STATE).next_to(
             grid_border, UP, buff=0.16
         )
         legend = make_intensity_legend(width=grid_border.width * 0.78)
