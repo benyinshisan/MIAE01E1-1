@@ -7,7 +7,6 @@ Follows manim-3b1b-codeflow:
 """
 from __future__ import annotations
 
-import html
 import sys
 from pathlib import Path
 
@@ -17,15 +16,10 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from vscode_highlight import (
-    VSCODE_ARROW,
-    VSCODE_LINE_BORDER,
-    VSCODE_LINE_HL,
-    tokenize_python_line,
-)
+from story_code_panel import UPDATE_LINES, CodePanel
 
 # Unified TokyoNight Palette
-BG_COLOR = "#1A1B26"
+BG_COLOR = "#0F1115"
 PANEL_BG = "#141620"
 PANEL_BD = "#3B4261"
 
@@ -48,98 +42,19 @@ SERIF = "Noto Serif SC"
 SANS = "Noto Sans SC"
 MONO = "Noto Sans SC"
 
-PSEUDO_LINES = [
-    "q_next = max_a target_Q(s', a)",
-    "y      = r + gamma * q_next",
-    "q_pred = policy_Q(s, act)",
-    "delta  = y - q_pred",
-    "loss   = huber_loss(delta, 1.0)",
-    "theta -= learning_rate * grad(loss)",
-    "if updates % 10000 == 0: sync()",
-]
-
-
-def make_pseudo_line(code: str, font_size: float = 11.2) -> MarkupText:
-    parts = []
-    for chunk, hex_col in tokenize_python_line(code):
-        if not chunk:
-            continue
-        parts.append(f'<span foreground="{hex_col}">{html.escape(chunk)}</span>')
-    return MarkupText("".join(parts), font=MONO, font_size=font_size, disable_ligatures=True)
-
-
-class FlatPseudocodeBlock:
-    def __init__(self, filename: str, lines: list[str], width: float = 5.05, height: float = 3.25):
-        self.bg = Rectangle(
-            width=width, height=height,
-            fill_color=PANEL_BG, fill_opacity=0.96,
-            stroke_color=PANEL_BD, stroke_width=1.0,
-        )
-        self.hdr = Text(filename, font=MONO, font_size=10.8, color=C_MUTED)
-        self.hdr.align_to(self.bg, UL).shift(RIGHT * 0.18 + DOWN * 0.10)
-        self.rule = Line(
-            self.bg.get_corner(UL) + DOWN * 0.31,
-            self.bg.get_corner(UR) + DOWN * 0.31,
-            color=PANEL_BD, stroke_width=0.9,
-        )
-
-        self.code_mobs: list[MarkupText] = []
-        self.row_ys: list[float] = []
-        line_step = 0.38
-        top_y = self.bg.get_top()[1] - 0.56
-        left_x = self.bg.get_left()[0] + 0.24
-
-        for i, src in enumerate(lines):
-            y = top_y - i * line_step
-            self.row_ys.append(y)
-            m = make_pseudo_line(src, font_size=11.0)
-            max_w = width - 0.36
-            if m.width > max_w:
-                m.scale(max_w / m.width)
-            m.move_to([left_x + m.width / 2.0, y, 0])
-            self.code_mobs.append(m)
-
-        self.hl_bar = Rectangle(
-            width=width - 0.04, height=line_step * 0.88,
-            fill_color=VSCODE_LINE_HL, fill_opacity=0.40,
-            stroke_color=VSCODE_LINE_BORDER, stroke_width=0.9,
-        )
-        self.arrow = (
-            Triangle(fill_color=VSCODE_ARROW, fill_opacity=1.0, stroke_width=0)
-            .scale(0.056)
-            .rotate(-PI / 2)
-        )
-        self.hl_bar.move_to([self.bg.get_center()[0], self.row_ys[0], 0])
-        self.arrow.move_to([self.bg.get_left()[0] + 0.11, self.row_ys[0], 0])
-        self.group = VGroup(self.bg, self.hdr, self.rule, self.hl_bar, *self.code_mobs, self.arrow)
-
-    def value_origin(self, idx: int) -> np.ndarray:
-        m = self.code_mobs[idx]
-        x = min(m.get_right()[0] + 0.42, self.bg.get_right()[0] - 0.38)
-        return np.array([x, m.get_center()[1], 0.0])
-
-    def step_to(self, idx: int) -> AnimationGroup:
-        y = self.code_mobs[idx].get_center()[1]
-        return AnimationGroup(
-            self.hl_bar.animate.set_y(y),
-            self.arrow.animate.set_y(y),
-            rate_func=smooth,
-        )
-
-
 class ThreeB1BQUpdateFlow(Scene):
     def construct(self):
-        self.add(Text("非终止样本教学示例；图中只画 4/6 动作", font=SANS, font_size=10.5, color=C_MUTED).move_to([-2.6, 3.04, 0]))
+        subtitle = Text("Agent.update() 教学节选 · 非终止样本 · 展示 4 个动作", font=SANS, font_size=10.5, color=C_MUTED).move_to([-2.6, 3.04, 0])
         self.camera.background_color = BG_COLOR
 
         # ── Top-Left Title ───────────────────────────────────────────────
         title = MarkupText(
-            "Bellman TD 更新：<i>y</i> − <i>Q</i>(<i>s</i>, <i>a</i>; <i>θ</i>)",
+            "Bellman TD 更新：<i>Q</i>(<i>s</i>, <i>a</i>; <i>θ</i>) − <i>y</i>",
             font=SERIF, font_size=26.5, color=C_WHITE,
         ).move_to([-2.70, 3.36, 0])
 
         # ── Top-Right Code Block ─────────────────────────────────────────
-        code = FlatPseudocodeBlock("q_update.py", PSEUDO_LINES, width=5.05, height=3.25)
+        code = CodePanel("agent.py | Agent.update()", UPDATE_LINES, (1, 2, 3, 4, 5, 8, 12))
         code.group.move_to([4.18, 2.02, 0])
 
         # ── Bottom-Right Mini Pong (s -> s', r = +1) ──────────────────────
@@ -194,7 +109,7 @@ class ThreeB1BQUpdateFlow(Scene):
         ).arrange(RIGHT, buff=0.08)
         legend_tgt = VGroup(
             Square(side_length=0.16, fill_color=C_PURPLE, fill_opacity=0.85, stroke_width=0),
-            MarkupText("目标网络 <i>target_Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span size='68%' rise='4200'>−</span>)", font=SERIF, font_size=12.0, color=C_PURPLE),
+            MarkupText('目标网络 <i>target_Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span font_family="Cambria">⁻</span>)', font=SERIF, font_size=12.0, color=C_PURPLE),
         ).arrange(RIGHT, buff=0.08)
         legends = VGroup(legend_pol, legend_tgt).arrange(RIGHT, buff=0.45).move_to([-2.62, 2.68, 0])
 
@@ -265,15 +180,15 @@ class ThreeB1BQUpdateFlow(Scene):
             stroke_color=PANEL_BD, stroke_width=1.0,
         ).move_to([-2.62, -2.42, 0])
         math_eq = MarkupText(
-            '<i>y</i> = <i>r</i> + <i>γ</i> · max<sub><i>a</i></sub> <i>Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span size="68%" rise="4200">−</span>)   =   1.0 + 0.99 × 0.85   =   <span foreground="#FFD447"><b>1.84</b></span>',
+            '<i>y</i> = <i>r</i> + <i>γ</i> · max<sub><i>a</i></sub> <i>Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span font_family="Cambria">⁻</span>)   =   1.0 + 0.99 × 0.85   ≈   <span foreground="#FFD447"><b>1.84</b></span>',
             font=SERIF, font_size=14.2, color=C_WHITE,
         ).move_to([-2.62, -1.96, 0])
         huber_eq = MarkupText(
-            '<i>δ</i> = <i>y</i> − <i>q</i><sub>pred</sub> = <span foreground="#F7768E">1.22</span>  →  <i>L</i><sub>Huber</sub>(<i>δ</i>) = |<i>δ</i>| − 0.5（|d<i>L</i>/d<i>δ</i>| ≤ 1.0）',
+            '<i>δ</i> = <i>q</i><sub>pred</sub> − <i>y</i> = <span foreground="#F7768E">−1.22</span>  →  <i>L</i><sub>Huber</sub>(<i>δ</i>) = |<i>δ</i>| − 0.5（|d<i>L</i>/d<i>δ</i>| ≤ 1.0）',
             font=SERIF, font_size=12.8, color=C_MUTED,
         ).move_to([-2.62, -2.52, 0])
         sync_note = MarkupText(
-            '目标网络同步：每 10,000 次梯度更新复制 <i>θ</i><span size="68%" rise="4200">−</span> ← <i>θ</i>',
+            '目标网络同步：每 10,000 次梯度更新复制 <i>θ</i><span font_family="Cambria">⁻</span> ← <i>θ</i>',
             font=SERIF, font_size=12.5, color=TEAL_ACC,
         ).move_to([-2.62, -2.98, 0])
 
@@ -282,6 +197,7 @@ class ThreeB1BQUpdateFlow(Scene):
         # ==================================================================
         self.play(
             Write(title, run_time=0.75, rate_func=smooth),
+            Succession(Wait(0.30), FadeIn(subtitle, run_time=0.42)),
             Create(x_axis, run_time=0.60, rate_func=smooth),
             Create(y_axis, run_time=0.60, rate_func=smooth),
             FadeIn(y_ticks, legends),
@@ -332,7 +248,7 @@ class ThreeB1BQUpdateFlow(Scene):
         self.play(Flash(y_badge.get_left() + LEFT * 0.15, color=C_YELLOW, line_length=0.14, flash_radius=0.18, run_time=0.30))
 
         # ==================================================================
-        # STEP 3 & 4: Line 2 & 3 -> q_pred = 0.62, delta = y - q_pred = 1.22
+        # STEP 3 & 4: Line 2 & 3 -> q_pred = 0.62, delta = q_pred - y = -1.22
         # ==================================================================
         pol_up_x = up_gx - bar_w * 0.56
         pol_top_y = base_y + q_to_h(0.62)
@@ -343,7 +259,7 @@ class ThreeB1BQUpdateFlow(Scene):
             [pol_up_x, y_line_y - 0.04, 0],
             color=C_RED, stroke_width=2.6, tip_length=0.16, buff=0,
         )
-        delta_lbl = MarkupText("<i>δ</i> = +1.22", font=SERIF, font_size=13.5, color=C_RED).next_to(delta_arrow, LEFT, buff=0.10)
+        delta_lbl = MarkupText("<i>δ</i> = −1.22", font=SERIF, font_size=13.5, color=C_RED).next_to(delta_arrow, LEFT, buff=0.10)
         self.play(
             code.step_to(3),
             GrowArrow(delta_arrow, rate_func=smooth),

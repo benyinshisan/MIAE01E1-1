@@ -273,7 +273,7 @@ def make_bullseye(color: str, radius: float = 0.24) -> VGroup:
 
 class DQNMechanism(Slide, MovingCameraScene):
     def construct(self) -> None:
-        setup_3b1b_scene(self)
+        setup_3b1b_scene(self, bg_color="#0F1115")
 
         # =====================================================================
         # SLIDE 1a: OPENING PUZZLE — ONE FROZEN FRAME IS AMBIGUOUS
@@ -468,7 +468,7 @@ class DQNMechanism(Slide, MovingCameraScene):
 
         arch_note = VGroup(
             make_math("1,687,206", font_size=24, color=C_AGENT),
-            make_serif("parameters  ·  predicts expected future reward", font_size=23, color=GREY_A),
+            make_serif("parameters  ·  estimates expected discounted return", font_size=23, color=GREY_A),
             make_math("<i>Q</i>(<i>s</i>, <i>a</i>)", font_size=25, color=C_POS),
         ).arrange(RIGHT, buff=0.16)
         arch_note.move_to(DOWN * 2.08)
@@ -720,7 +720,7 @@ class DQNMechanism(Slide, MovingCameraScene):
         unstable_panel = VGroup(u_header, u_box, u_sub).arrange(DOWN, buff=0.16)
 
         # Right Arena: Frozen Target (stable)
-        s_header = make_serif("With Frozen Target Q(θ−)", font_size=22, color=C_ENV)
+        s_header = make_serif("With Frozen Target Q(θ⁻)", font_size=22, color=C_ENV)
         s_box = RoundedRectangle(
             corner_radius=0.12,
             width=arena_w,
@@ -730,7 +730,7 @@ class DQNMechanism(Slide, MovingCameraScene):
             fill_color=COURT_BG,
             fill_opacity=0.80,
         )
-        s_sub = make_label("Sync θ -> θ− every 10,000 updates -> stable", font_size=15, color=C_POS)
+        s_sub = make_label("Sync θ → θ⁻ every 10,000 updates", font_size=15, color=C_POS)
         stable_panel = VGroup(s_header, s_box, s_sub).arrange(DOWN, buff=0.16)
 
         target_grid = VGroup(unstable_panel, stable_panel).arrange_in_grid(rows=1, cols=2, buff=0.75)
@@ -752,17 +752,17 @@ class DQNMechanism(Slide, MovingCameraScene):
         s_online = Dot(radius=0.11, color=C_AGENT).move_to(arena_pt(s_box, -0.62, -0.42))
         s_online_lbl = make_label("Q(θ)", font_size=15, color=C_AGENT).next_to(s_online, DOWN, buff=0.08)
         s_bull = make_bullseye(C_ENV, radius=0.24).move_to(arena_pt(s_box, 0.42, 0.26))
-        s_bull_lbl = make_label("Frozen Q(θ−)", font_size=14, color=C_ENV).next_to(s_bull, UP, buff=0.08)
+        s_bull_lbl = make_label("Frozen Q(θ⁻)", font_size=14, color=C_ENV).next_to(s_bull, UP, buff=0.08)
 
         # Bottom TD Target equation
         td_prefix = make_serif("TD Target:", font_size=24, color=GREY_A)
-        td_eq1 = make_math("<i>y</i>  =  <i>r</i>  +  <i>γ</i>  max", font_size=26, color=TEXT_MAIN)
-        td_q = make_math("<i>Q</i>(<i>s</i>′, <i>a</i>′;", font_size=26, color=C_AGENT)
-        td_theta = make_math('<i>θ</i><span size="68%" rise="4200">−</span>', font_size=26, color=C_ENV)
+        td_eq1 = make_math("<i>y</i>  =  <i>r</i>  +  <i>γ</i>  maxₐ", font_size=26, color=TEXT_MAIN)
+        td_q = make_math("<i>Q</i>(<i>s</i>′, <i>a</i>;", font_size=26, color=C_AGENT)
+        td_theta = make_math('<i>θ</i>⁻', font_size=26, color=C_ENV)
         td_close = make_math(")", font_size=26, color=C_AGENT)
         td_row = VGroup(td_prefix, td_eq1, td_q, td_theta, td_close).arrange(RIGHT, buff=0.14)
         td_close.next_to(td_theta, RIGHT, buff=0.04).match_y(td_q)
-        td_row.to_edge(DOWN, buff=0.40)
+        td_row.to_edge(DOWN, buff=1.04)
 
         self.play(
             FadeOut(replay_grid),
@@ -847,7 +847,7 @@ class DQNMechanism(Slide, MovingCameraScene):
         n_env = make_3b1b_node("Environment", "Atari Pong · 4×84×84", C_ENV, C_ENV_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
         n_online = make_3b1b_node("Online Q(θ)", "ε-greedy · 1.68M params", C_AGENT, C_AGENT_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
         n_replay = make_3b1b_node("Replay Buffer", "200,000 uint8 ring", C_STATE, C_STATE_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
-        n_target = make_3b1b_node("Target Q(θ−)", "Synced every 10k updates", PURPLE_B, C_ENV_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
+        n_target = make_3b1b_node("Target Q(θ⁻)", "Synced every 10k updates", PURPLE_B, C_ENV_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
 
         system_grid = VGroup(n_env, n_online, n_replay, n_target).arrange_in_grid(
             rows=2, cols=2, buff=(2.7, 1.35)
@@ -906,17 +906,16 @@ class DQNMechanism(Slide, MovingCameraScene):
             stroke_width=2.6,
             tip_length=0.20,
         )
-        l_sync = make_label("Copy θ->θ−", font_size=14, color=GOLD_C).next_to(a_sync, RIGHT, buff=0.12)
+        l_sync = make_label("Copy θ → θ⁻", font_size=14, color=GOLD_C).next_to(a_sync, RIGHT, buff=0.12)
 
         all_arrows = VGroup(a_state, a_act, a_store, a_batch, a_td, a_sync)
         all_labels = VGroup(l_state, l_act, l_store, l_batch, l_td, l_sync)
 
         bridge_line = VGroup(
-            make_serif("8 modular components ready.  Does 2.5M steps beat a human?", font_size=23, color=GREY_A),
-            make_serif("->", font_size=25, color=GREY_B),
-            make_serif("2.5M Results", font_size=26, color=C_REWARD),
+            make_serif("Next:", font_size=23, color=GREY_A),
+            make_serif("Action Selection, Replay Buffer, and TD Update", font_size=26, color=C_REWARD),
         ).arrange(RIGHT, buff=0.22)
-        bridge_line.to_edge(DOWN, buff=0.40)
+        bridge_line.to_edge(DOWN, buff=1.04)
 
         self.remove(u_trace, s_trace)
         self.play(

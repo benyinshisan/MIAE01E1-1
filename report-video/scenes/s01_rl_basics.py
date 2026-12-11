@@ -190,7 +190,7 @@ def make_intensity_legend(width: float = 2.8) -> VGroup:
 
 class RLBasicsPong(Slide, MovingCameraScene):
     def construct(self) -> None:
-        setup_3b1b_scene(self)
+        setup_3b1b_scene(self, bg_color="#0F1115")
         self.camera.frame.save_state()
 
         # =====================================================================
@@ -635,14 +635,14 @@ class RLBasicsPong(Slide, MovingCameraScene):
         self.play(FadeOut(cap_s5, shift=DOWN * 0.10), run_time=0.30)
 
         # Build consistent semantic Return Equation (Principle #9: unified color language!)
-        goal_prefix = make_serif("Goal: maximize future reward", font_size=23, color=GREY_A)
+        goal_prefix = make_serif("Goal: maximize cumulative future rewards", font_size=23, color=GREY_A)
         eq_G = make_math("<i>G</i>  =", font_size=26, color=C_REWARD)
-        eq_r1 = make_math('<i>r</i><span size="64%" rise="-3000">1</span>', font_size=26, color=C_REWARD)
+        eq_r1 = make_math('<i>r</i>₁', font_size=26, color=C_REWARD)
         eq_plus2 = make_math("+", font_size=24, color=GREY_A)
-        eq_r2 = make_math('<i>r</i><span size="64%" rise="-3000">2</span>', font_size=26, color=C_REWARD)
+        eq_r2 = make_math('<i>r</i>₂', font_size=26, color=C_REWARD)
         eq_p2 = VGroup(eq_plus2, eq_r2).arrange(RIGHT, buff=0.14)
         eq_plus3 = make_math("+", font_size=24, color=GREY_A)
-        eq_r3 = make_math('<i>r</i><span size="64%" rise="-3000">3</span>', font_size=26, color=C_REWARD)
+        eq_r3 = make_math('<i>r</i>₃', font_size=26, color=C_REWARD)
         eq_dots = make_math("+  …", font_size=24, color=GREY_A)
         eq_p3 = VGroup(eq_plus3, eq_r3, eq_dots).arrange(RIGHT, buff=0.14)
 
@@ -970,18 +970,17 @@ class RLBasicsPong(Slide, MovingCameraScene):
             for ghost, (k, _, col) in zip(bar_ghosts, delay_specs):
                 w = g_val ** k
                 h = max(0.24, max_bar_h * w)
-                bar_col = C_POS if w > 0.85 else (YELLOW if w > 0.40 else C_AGENT)
                 b = RoundedRectangle(
                     corner_radius=0.05,
                     width=bar_w,
                     height=h,
-                    stroke_color=bar_col,
+                    stroke_color=col,
                     stroke_width=2.0,
-                    fill_color=bar_col,
+                    fill_color=col,
                     fill_opacity=0.76,
                 )
                 b.move_to(ghost.get_bottom() + UP * (h / 2))
-                v_txt = Text(f"{w:.2f}", font=FONT_MONO, font_size=16, color=bar_col)
+                v_txt = Text(f"{w:.2f}", font=FONT_MONO, font_size=16, color=col)
                 v_txt.next_to(b, UP, buff=0.10)
                 group.add(VGroup(b, v_txt))
             return group
@@ -1006,9 +1005,12 @@ class RLBasicsPong(Slide, MovingCameraScene):
             FadeIn(delay_lbls),
             FadeIn(right_axis_name),
             FadeIn(right_panel_head),
+            FadeIn(decay_area),
+            FadeIn(decay_curve),
+            FadeIn(curve_dots),
+            FadeIn(live_bars),
             run_time=0.90,
         )
-        self.add(decay_area, decay_curve, curve_dots, live_bars)
         self.wait(0.45, frozen_frame=False)
 
         # Step B: Parameter Manipulation (Principle #5) — sweep 1.00 -> 0.99 smoothly!
@@ -1035,7 +1037,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         gamma_badge.move_to(slider_readout.get_center() + UP * 0.04)
 
         sub_disc_named = safe_text(
-            "Metric: Future reward weight vs. decision delay k  (γ = 0.99: 0.99^50 ≈ 0.61, 0.99^200 ≈ 0.13)",
+            "Metric: Future reward weight vs. decision delay k  (γ = 0.99: 0.99⁵⁰ ≈ 0.61, 0.99²⁰⁰ ≈ 0.13)",
             font=FONT_SANS,
             font_size=15,
             color=GREY_B,
@@ -1045,13 +1047,13 @@ class RLBasicsPong(Slide, MovingCameraScene):
         # Target discounted return equation at bottom
         d_prefix = make_serif("Goal: maximize discounted return", font_size=23, color=GREY_A)
         d_G = make_math("<i>G</i>  =", font_size=26, color=C_REWARD)
-        d_r1 = make_math('<i>r</i><span size="64%" rise="-3000">1</span>', font_size=26, color=C_REWARD)
+        d_r1 = make_math('<i>r</i>₁', font_size=26, color=C_REWARD)
         d_plus2 = make_math("+", font_size=24, color=GREY_A)
         d_g1 = make_math("<i>γ</i>", font_size=26, color=YELLOW)
-        d_r2 = make_math('<i>r</i><span size="64%" rise="-3000">2</span>', font_size=26, color=C_REWARD)
+        d_r2 = make_math('<i>r</i>₂', font_size=26, color=C_REWARD)
         d_plus3 = make_math("+", font_size=24, color=GREY_A)
-        d_g2 = make_math('<i>γ</i><span size="64%" rise="4200">2</span>', font_size=26, color=YELLOW)
-        d_r3 = make_math('<i>r</i><span size="64%" rise="-3000">3</span>', font_size=26, color=C_REWARD)
+        d_g2 = make_math('<i>γ</i>²', font_size=26, color=YELLOW)
+        d_r3 = make_math('<i>r</i>₃', font_size=26, color=C_REWARD)
         d_dots = make_math("+  …", font_size=24, color=GREY_A)
 
         d_t2 = VGroup(d_g1, d_r2).arrange(RIGHT, buff=0.06)
@@ -1060,7 +1062,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         d_terms.next_to(d_prefix, RIGHT, buff=0.30)
         for part in (d_G, d_r1, d_g1, d_r2, d_r3):
             part.align_to(d_prefix, UP).shift(DOWN * 0.02)
-        d_g2.align_to(d_r3, DOWN).shift(UP * 0.06)
+        d_g2.align_to(d_g1, DOWN)
         for sym in (d_plus2, d_plus3, d_dots):
             sym.match_y(d_G)
         d_row = VGroup(d_prefix, d_terms)
@@ -1225,7 +1227,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
 
         # Bottom Question Bridge -> Clip 02 (DQN)
         q_part1 = make_serif("No coordinates — only pixel grids.  How do we map pixels to", font_size=22, color=GREY_A)
-        q_var = make_math('<i>a</i><span size="64%" rise="-3000">t</span>', font_size=24, color=C_AGENT)
+        q_var = make_math('<i>a</i>ₜ', font_size=24, color=C_AGENT)
         q_mark = make_serif("?", font_size=22, color=GREY_A)
         q_arrow = make_serif("->", font_size=24, color=GREY_B)
         q_dqn = make_serif("DQN", font_size=26, color=C_REWARD)

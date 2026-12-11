@@ -44,8 +44,8 @@ C_GOLD = (229, 181, 103)       # #E5B567
 C_GREEN = (131, 193, 103)      # #83C167
 C_CORAL = (224, 108, 117)      # #E06C75
 
-FONT_SERIF = Path("C:/Windows/Fonts/georgia.ttf")
-FONT_SERIF_B = Path("C:/Windows/Fonts/georgiab.ttf")
+FONT_SERIF = Path("C:/Windows/Fonts/cambria.ttc")
+FONT_SERIF_B = Path("C:/Windows/Fonts/cambriab.ttf")
 FONT_SANS = Path("C:/Windows/Fonts/segoeui.ttf")
 FONT_SANS_B = Path("C:/Windows/Fonts/segoeuib.ttf")
 FONT_MONO = Path("C:/Windows/Fonts/CascadiaMono.ttf")

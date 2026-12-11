@@ -272,7 +272,7 @@ def make_bullseye(color: str, radius: float = 0.24) -> VGroup:
 
 class DQNMechanism(Slide, MovingCameraScene):
     def construct(self) -> None:
-        setup_3b1b_scene(self)
+        setup_3b1b_scene(self, bg_color="#0F1115")
 
         # =====================================================================
         # SLIDE 1a: OPENING PUZZLE — ONE FROZEN FRAME IS AMBIGUOUS
@@ -751,7 +751,7 @@ class DQNMechanism(Slide, MovingCameraScene):
         td_close = make_math(")", font_size=26, color=C_AGENT)
         td_row = VGroup(td_prefix, td_eq1, td_q, td_theta, td_close).arrange(RIGHT, buff=0.14)
         td_close.next_to(td_theta, RIGHT, buff=0.04).match_y(td_q)
-        td_row.to_edge(DOWN, buff=0.40)
+        td_row.to_edge(DOWN, buff=1.04)
 
         self.play(
             FadeOut(replay_grid),
@@ -899,11 +899,10 @@ class DQNMechanism(Slide, MovingCameraScene):
         all_labels = VGroup(l_state, l_act, l_store, l_batch, l_td, l_sync)
 
         bridge_line = VGroup(
-            make_serif("8 大模块就绪，250 万步训练能否超越人类？", font_size=23, color=GREY_A),
-            make_serif("→", font_size=25, color=GREY_B),
-            make_serif("250万步结果", font_size=26, color=C_REWARD),
+            make_serif("接下来：", font_size=23, color=GREY_A),
+            make_serif("动作选择、回放缓冲区与 TD 更新", font_size=26, color=C_REWARD),
         ).arrange(RIGHT, buff=0.22)
-        bridge_line.to_edge(DOWN, buff=0.40)
+        bridge_line.to_edge(DOWN, buff=1.04)
 
         self.remove(u_trace, s_trace)
         self.play(

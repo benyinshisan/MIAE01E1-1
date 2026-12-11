@@ -1,4 +1,4 @@
-"""Validate and visually export the 38-slide English deck with local PowerPoint."""
+"""Validate and visually export the 37-slide English deck with local PowerPoint."""
 from __future__ import annotations
 
 import json
@@ -11,10 +11,10 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.oxml.ns import qn
 
 REPORT_DIR = Path(__file__).resolve().parent.parent
-TOTAL_SLIDES = 38
-PPTX_PATH = REPORT_DIR / "renders" / "MIAE01-Final-Presentation-LivingPong-38step-EN.pptx"
-QA_DIR = REPORT_DIR / "cache_en" / "qa_en38"
-STATIC_PAGES = {1, 20, 34, 35, 36, 37, 38}
+TOTAL_SLIDES = 37
+PPTX_PATH = REPORT_DIR / "renders" / "MIAE01-Final-Presentation-LivingPong-37step-EN.pptx"
+QA_DIR = REPORT_DIR / "cache_en" / "qa_en37"
+STATIC_PAGES = {1, 19, 33, 34, 35, 36, 37}
 
 
 def validate_deck() -> dict:

@@ -71,8 +71,8 @@ C_ENV = ManimColor("#BB9AF7")           # #9A72AC - Environment / Dynamics
 C_ENV_FILL = ManimColor("#2E2A4A")
 
 # Typography (Computer Modern-like serif + clean sans/mono fallback on Windows)
-FONT_SERIF = "Georgia"
-FONT_MATH = "Georgia"
+FONT_SERIF = "Cambria"
+FONT_MATH = "Cambria"
 FONT_SANS = "Segoe UI"
 FONT_MONO = "Consolas"
 

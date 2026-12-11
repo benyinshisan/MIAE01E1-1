@@ -18,6 +18,7 @@ separate protocols, target fingerprints and outcome definitions.
 | Challenger research | #56: 200 complete games and 64 paired-state families; #57 and [Mondayindago #17](https://github.com/benyinshisan/Mondayindago/issues/17): 4,500 learned-policy games and 600 reference games. [Results](evidence/issue-57/formal/results.md) |
 | English report | [13-page PDF](deliverables/MIAE01-DQN-report.pdf) and [source](course-report.md) prepared for #45; #48 tracks independent review and Moodle submission |
 | English presentation | [16-slide editable deck](deliverables/MIAE01-DQN-presentation.pptx), [speaker notes and Q&A](presentation-notes.md) prepared for #46; #47 tracks three-person rehearsal and classroom equipment check |
+| Animated 37-slide presentation | [English](deliverables/MIAE01-Final-Presentation-LivingPong-37step-EN.pptx) and [Chinese](deliverables/MIAE01-Final-Presentation-LivingPong-37step-ZH.pptx) decks, 30 embedded autoplay videos and 7 static slides each; [page outline](../report-video/planning/outline.md), [spoken script](../report-video/planning/easy-spoken-speech.md), [handoff summary](../report-video/planning/handoff-summary.md) |
 
 ## Release decision
 

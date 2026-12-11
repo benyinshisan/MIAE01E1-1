@@ -21,7 +21,7 @@ C_GREEN = "#83C167"
 C_CORAL = "#E06C75"
 C_PURPLE = "#B084EB"
 
-SERIF = "Georgia"
+SERIF = "Cambria"
 SANS = "Segoe UI"
 MONO = "Consolas"
 

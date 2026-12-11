@@ -26,7 +26,7 @@ C_GOLD = "#E5B567"     # Ball & legal challenger perturbation
 C_GREEN = "#83C167"    # Baseline clean UP return
 C_CORAL = "#E06C75"    # Action flip / anomaly / miss
 
-SERIF = "Georgia"
+SERIF = "Cambria"
 SANS = "Segoe UI"
 MONO = "Consolas"
 
@@ -139,7 +139,6 @@ class Act3LivingPongAnomaly(Slide):
             Write(title, run_time=0.85, rate_func=smooth),
             Create(rule_bg, run_time=0.55),
             Create(rule_hi, run_time=0.55),
-            FadeIn(schematic, run_time=0.55),
         )
 
         # ==================================================================
@@ -162,6 +161,7 @@ class Act3LivingPongAnomaly(Slide):
             FadeIn(court_main["group"], shift=UP * 0.12, run_time=0.60),
             FadeIn(lbl_frozen, lbl_opp, run_time=0.50),
             FadeIn(q_main, shift=LEFT * 0.12, run_time=0.60),
+            FadeIn(schematic, run_time=0.55),
         )
 
         # Ball approaches -> Frozen DQN moves UP cleanly and returns it
@@ -290,33 +290,32 @@ class Act3LivingPongAnomaly(Slide):
         # ==================================================================
         self.play(FadeOut(q_top_mob, q_bot_mob, run_time=0.40))
 
-        final_num = Text("61–64 / 64", font=MONO, font_size=40.0, weight=BOLD, color=C_CORAL).move_to([3.75, 0.75, 0.0])
-        rule_v = Line([2.1, 0.22, 0], [5.4, 0.22, 0], color=COURT_BD, stroke_width=1.4)
-        verdict_title = Text("Families With Action Changes", font=SERIF, font_size=18.5, weight=BOLD, color=C_TEXT).move_to([3.75, -0.18, 0.0])
-        verdict_sub = Text(
-            "Legal 8-decision moves change DQN\nactions before ball paths diverge.",
-            font=SANS, font_size=14.5, color=C_MUTED, line_spacing=1.28,
-        ).move_to([3.75, -1.05, 0.0])
-        net_reversals = Text(
-            "Constant UP, next ordinary point\n14 L->W · 5 W->L · 45 unchanged",
-            font=MONO, font_size=11.2, color=C_CORAL,
-        ).move_to([3.75, -2.02, 0.0])
-        if net_reversals.width > 4.8:
-            net_reversals.scale_to_fit_width(4.8)
-        alternating = Text(
-            "Alternating vs. blocked moves: 95% CI crosses zero",
-            font=SANS, font_size=11.0, color=C_MUTED,
-        ).next_to(net_reversals, DOWN, buff=0.13)
-        bridge_lbl = Text(
-            "-> Next: Hunting Weak Spots with Indago",
-            font=SERIF, font_size=16.0, slant=ITALIC, color=C_GOLD,
-        ).move_to([3.75, -2.78, 0.0])
+        panel = RoundedRectangle(width=5.15, height=5.46, corner_radius=0.14,
+                                 stroke_color=COURT_BD, stroke_width=1.1,
+                                 fill_color="#141821", fill_opacity=1)
+        panel.move_to([4.02, -0.17, 0])
+        left = panel.get_left()[0] + 0.28
 
-        self.play(
-            FadeIn(final_num, scale=1.06, run_time=0.35),
-            Create(rule_v, run_time=0.35),
-            FadeIn(verdict_title, verdict_sub, shift=UP * 0.08, run_time=0.50),
-        )
-        self.play(FadeIn(net_reversals, alternating, shift=UP * 0.06, run_time=0.40))
-        self.play(FadeIn(bridge_lbl, shift=RIGHT * 0.12, run_time=0.45))
+        def place_left(label, y):
+            if label.width > 4.59:
+                label.scale_to_fit_width(4.59)
+            return label.move_to([left + label.width / 2, y, 0])
+
+        final_num = place_left(Text("61–64 / 64", font=MONO, font_size=39, weight=BOLD, color=C_CORAL), 1.86)
+        title = place_left(Text('Opening families with a changed action', font=SERIF, font_size=17, weight=BOLD, color=C_TEXT), 1.27)
+        finding = place_left(Text('Legal left-paddle moves change DQN\nactions before the ball paths diverge.', font=SANS, font_size=13.5, color=C_MUTED, line_spacing=1.20), 0.72)
+        divider = Line([left, 0.26, 0], [panel.get_right()[0] - 0.28, 0.26, 0], color=COURT_BD, stroke_width=1.1)
+        point_heading = place_left(Text('Constant UP · Next ordinary point', font=SANS, font_size=14.0, weight=BOLD, color=C_TEXT), -0.06)
+
+        outcomes = VGroup()
+        for slot, (value, label, color) in enumerate(zip(("14", "5", "45"), ('Loss → win', 'Win → loss', 'Unchanged'), (C_GREEN, C_CORAL, C_TEXT))):
+            count = Text(value, font=MONO, font_size=25, weight=BOLD, color=color)
+            caption = Text(label, font=SANS, font_size=11.2, color=C_MUTED)
+            outcomes.add(VGroup(count, caption).arrange(DOWN, buff=0.10).move_to([left + 0.67 + 1.48 * slot, -0.83, 0]))
+
+        comparison = place_left(Text('Alternating vs. blocked moves\n95% CI includes zero', font=SANS, font_size=12.0, color=C_MUTED, line_spacing=1.22), -1.75)
+        bridge = place_left(Text('→ Act 4 · Indago search', font=SERIF, font_size=14, color=C_GOLD), -2.42)
+        self.play(FadeIn(panel, final_num, title, finding), Create(divider), run_time=0.60)
+        self.play(FadeIn(point_heading, outcomes, comparison), run_time=0.55)
+        self.play(FadeIn(bridge), run_time=0.35)
         self.wait(1.10)

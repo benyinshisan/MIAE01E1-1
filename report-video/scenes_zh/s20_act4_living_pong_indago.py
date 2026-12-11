@@ -219,7 +219,7 @@ class Act4LivingPongIndago(Slide):
         # CLICK 4: Raw Win Rate Surge + Bridge to Act 5 Equal-Frame Twist
         # ==================================================================
         win_badge = MarkupText(
-            "Indago 辅助胜率：<span foreground='#83C167'><b>90.7% / 88.7% / 97.7%</b></span>（T1 / T2 / T3）",
+            "Indago 辅助胜率：<span foreground='#83C167'><b>90.7% / 88.7% / 97.7%</b></span>（T1 / T2 / T3，各 300 局）",
             font=SANS, font_size=15.5, color=C_TEXT,
         ).move_to([0.0, -2.75, 0.0])
         twist_q = Text(

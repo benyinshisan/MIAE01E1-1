@@ -23,7 +23,7 @@ C_GOLD = "#E5B567"
 C_GREEN = "#83C167"
 C_CORAL = "#E06C75"
 
-SERIF = "Georgia"
+SERIF = "Cambria"
 SANS = "Segoe UI"
 MONO = "Consolas"
 
@@ -221,7 +221,7 @@ class Act4LivingPongIndago(Slide):
         # CLICK 4: Raw Win Rate Surge + Bridge to Act 5 Equal-Frame Twist
         # ==================================================================
         win_badge = MarkupText(
-            "Indago-Assisted Wins:  <span foreground='#83C167'><b>90.7% / 88.7% / 97.7%</b></span>  (Targets 1 / 2 / 3 · 4,500 matches)",
+            "Indago-Assisted Win Rates:  <span foreground='#83C167'><b>90.7% / 88.7% / 97.7%</b></span>  (T1 / T2 / T3 · 300 matches per target)",
             font=SANS, font_size=16.0, color=C_TEXT,
         ).move_to([0.0, -2.75, 0.0])
         twist_q = Text(

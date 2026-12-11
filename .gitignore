@@ -46,3 +46,6 @@ docs/report-statements.md
 # Local capacity-ablation driver, logs and verification helpers
 runs/.capacity-ablation/
 
+# Manim 文本缓存（渲染中间产物）
+media/
+

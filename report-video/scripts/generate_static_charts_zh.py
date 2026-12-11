@@ -144,6 +144,7 @@ def make_p1_2_benchmark() -> Path:
     items = [
         ("随机策略\n（参考基准）", -20.7, 0.0, RED, False, "−20.7"),
         ("★ 2.5M 主档\n（混合硬件，3 种子）", -6.72, 13.17, GOLD, True, "−6.72 ± 13.17"),
+        ("2.5M 配对起点\n（同机 4070 Ti SUPER）", -14.50, 0.64, MUTED, False, "−14.50 ± 0.64"),
         ("人类测试者\n（Mnih 等, 2015）", 9.3, 0.0, MUTED, False, "+9.3"),
         ("★ 5.0M 配对延展\n（同机 4070 Ti SUPER）", 15.36, 4.61, BLUE, True, "+15.36 ± 4.61"),
         ("Nature DQN 论文\n（50M 帧，最佳权重）", 18.9, 1.3, GREEN, False, "+18.9 ± 1.3"),
@@ -157,7 +158,7 @@ def make_p1_2_benchmark() -> Path:
     y_pos = np.arange(len(items))
 
     # Subtle spotlight band behind our 5.0M headline result
-    ax.axhspan(3 - 0.40, 3 + 0.40, color=BLUE, alpha=0.10, zorder=0)
+    ax.axhspan(4 - 0.40, 4 + 0.40, color=BLUE, alpha=0.10, zorder=0)
 
     ax.axvline(0, color=DIM, lw=1.2, linestyle="--", zorder=1)
     ax.axvline(9.3, color=GOLD, lw=1.4, linestyle=":", alpha=0.85, zorder=1)
@@ -204,7 +205,7 @@ def make_p1_2_benchmark() -> Path:
             tick.set_color(TEXT)
 
     ax.set_xlim(-29.5, 34.5)
-    ax.set_ylim(-0.6, 4.65)
+    ax.set_ylim(-0.6, 5.65)
     ax.set_xlabel("单人 Atari Pong 得分（范围：−21 至 +21）", fontsize=10.5, color=MUTED, labelpad=8)
     ax.set_title("单人 Atari Pong 得分对比：参考基准 vs 本项目复现", fontsize=13.0, fontweight="bold", color=TEXT, pad=12)
     ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)

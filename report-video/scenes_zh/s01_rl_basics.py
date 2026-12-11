@@ -190,7 +190,7 @@ def make_intensity_legend(width: float = 2.8) -> VGroup:
 
 class RLBasicsPong(Slide, MovingCameraScene):
     def construct(self) -> None:
-        setup_3b1b_scene(self)
+        setup_3b1b_scene(self, bg_color="#0F1115")
         self.camera.frame.save_state()
 
         # =====================================================================
@@ -965,18 +965,17 @@ class RLBasicsPong(Slide, MovingCameraScene):
             for ghost, (k, _, col) in zip(bar_ghosts, delay_specs):
                 w = g_val ** k
                 h = max(0.24, max_bar_h * w)
-                bar_col = C_POS if w > 0.85 else (YELLOW if w > 0.40 else C_AGENT)
                 b = RoundedRectangle(
                     corner_radius=0.05,
                     width=bar_w,
                     height=h,
-                    stroke_color=bar_col,
+                    stroke_color=col,
                     stroke_width=2.0,
-                    fill_color=bar_col,
+                    fill_color=col,
                     fill_opacity=0.76,
                 )
                 b.move_to(ghost.get_bottom() + UP * (h / 2))
-                v_txt = Text(f"{w:.2f}", font=FONT_MONO, font_size=16, color=bar_col)
+                v_txt = Text(f"{w:.2f}", font=FONT_MONO, font_size=16, color=col)
                 v_txt.next_to(b, UP, buff=0.10)
                 group.add(VGroup(b, v_txt))
             return group
@@ -1001,9 +1000,12 @@ class RLBasicsPong(Slide, MovingCameraScene):
             FadeIn(delay_lbls),
             FadeIn(right_axis_name),
             FadeIn(right_panel_head),
+            FadeIn(decay_area),
+            FadeIn(decay_curve),
+            FadeIn(curve_dots),
+            FadeIn(live_bars),
             run_time=0.90,
         )
-        self.add(decay_area, decay_curve, curve_dots, live_bars)
         self.wait(0.45, frozen_frame=False)
 
         # Step B: Parameter Manipulation (Principle #5) — sweep 1.00 -> 0.99 smoothly!

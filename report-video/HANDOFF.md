@@ -1,8 +1,8 @@
 # MIAE01 汇报视频与演示文稿 — 当前进度与交接文档
 
-- **更新时间**：2026-12-11（38 页中文审计版）
+- **更新时间**：2026-12-12（37 页中英文动画版）
 - **当前分支**：`feat/report-video`
-- **当前交付**：`renders/MIAE01-Final-Presentation-LivingPong-38step-ZH.pptx`，38 页（31 内嵌视频 + 7 静态页），页码1/38–38/38。以 [审计报告](planning/presentation-audit.md)、[逐页大纲](planning/outline.md)、[逐字稿](planning/easy-spoken-speech.md) 和 `cache_zh/qa_zh38/validation.json` 为当前依据；下文第二、三节保留历史制作记录。
+- **当前交付**：[中文动画 PPT](../docs/deliverables/MIAE01-Final-Presentation-LivingPong-37step-ZH.pptx) · [英文动画 PPT](../docs/deliverables/MIAE01-Final-Presentation-LivingPong-37step-EN.pptx)。两版各 37 张（30 张内嵌视频 + 7 张静态页），共用[逐页大纲](planning/outline.md)和[逐字稿](planning/easy-spoken-speech.md)。英文版每页附英文演讲者备注。页码、动画和统计口径见[交接摘要](planning/handoff-summary.md)。第二、三节保留历史制作记录。
 
 ---
 
@@ -10,15 +10,15 @@
 
 | 维度 | 已锁定规格 | 依据来源 |
 | :--- | :--- | :--- |
-| **课程与时长** | 主体18:00–22:00；当前1,641英语词+45秒指图/交棒；Q&A另2:00 | [审计报告](planning/presentation-audit.md) |
-| **语言与语速** | 全英文，B1–B2，88–95 wpm，预计主体18:01–19:24 | [逐字稿](planning/easy-spoken-speech.md) |
-| **听众定位** | CS基础本科生；3段教学简化代码 + 架构图 | 当前38页大纲 |
-| **三人分工** | 黄俊皓 P1–P19；沈坤龙 P20–P29；陈博文 P30–P38 | [outline.md](planning/outline.md) |
-| **视觉风格** | 主体 38 页：`#1C1C1C` 3b1b 底色；代码流专题动画：`TokyoNight`（`#1A1B26`）+ `adithya-s-k/manim_skill` 动效规范 | [style_3b1b.py](scenes/style_3b1b.py) · [s14_3b1b_master_flow.py](scenes/s14_3b1b_master_flow.py) |
+| **课程与时长** | 主体 18:00–22:00，当前 1,674 词并留 45 秒指图、翻页与交棒。Q&A 另计 2:00 | [逐页大纲](planning/outline.md#控时与分工) |
+| **语言与语速** | 全英文，B1–B2，边放边讲，按 88–95 wpm 预计主体 18:22–19:46 | [逐字稿](planning/easy-spoken-speech.md) |
+| **听众定位** | CS基础本科生；3段教学简化代码 + 架构图 | 当前37页大纲 |
+| **三人分工** | 黄俊皓 P1–P18；沈坤龙 P19–P28；陈博文 P29–P37 | [outline.md](planning/outline.md) |
+| **视觉风格** | 两版画布使用 `#0F1115`。英文衬线正文和公式使用 Cambria。P16–P18 共用 Consolas 代码面板和四空格缩进 | [逐页大纲](planning/outline.md) |
 
 ---
 
-## 二、当前进度总表（38 页合稿已完成，代码流模板已定稿）
+## 二、历史制作记录（早期 38 页合稿与代码流模板）
 
 ### 2.1 主体 38 页演示文稿（`s01`–`s05` + `build_final_deck.py`）— ✅ 已合成
 - [x] **Manim-Slides 29 页动画全部完成并渲染**：
@@ -70,14 +70,14 @@
 ## 四、学术与数据口径红线（不可违背）
 
 1. **Nature 2015 时钟区分**：Paper `50M frames`、Torch7 `50M iterations`、本项目 `2.5M / 5M decisions`（`10M / 20M nominal raw frames`）及 target 每 `10,000 gradient updates` 同步。
-2. **样本与视频边界**：`issue-28`混合硬件2.5M −6.722±13.165，与`issue-41`同机4070 Ti SUPER配对 −14.500±0.635→+15.356±4.610 不可混接，配对增益+29.856±4.317。P21左侧为跨种子实存权重的技能示例，中段调整epsilon；D01–D16不是连续检查点。右侧独立真实三种子评估，随机−20.7仅论文参考线。
+2. **样本与视频边界**：`issue-28`混合硬件2.5M −6.722±13.165，与`issue-41`同机 RTX 4070 Ti SUPER 配对 −14.500±0.635→+15.356±4.610 分开统计，配对增益+29.856±4.317。P20 左侧为跨种子实存权重的技能示例，中段调整 epsilon；D01–D16 来自多个存档。右侧独立使用真实三种子评估，随机−20.7 为论文参考线。
 3. **Clip 04（`issue-56` / `21:2`）**：禁用 `Fooling / hijacking / 骗晕` 等夸张词；`21:2` 实为 23 个普通分、0 个发球罚分；因果证据来自 64 家族状态分叉（`61–64 / 64` 动作改写、`14/5/45` 净反转）。
 4. **Clip 05（`issue-57` & `issue-25`）**：明确为 **Pong adaptation of Indago**；旧代理已拟合且0负分；31宏、7特征、在线Option Selector正式零回档；4,500学习策略局+600参考局共85,125,899实际帧，0超时/0左罚分。90.7/88.7/97.7%；等帧±3帧，+1.3/+1.0/+1.7pp的95%区间跨0，未检出可靠优势而非证明零效应；T2 Random +9.7pp为探索性结果；Sampling与HC 574/576同选。
-5. **推理与示意边界**：TF32 OFF仅在固定权重推理回放4/4恢复一致，不解释全部训练差异；P26–P28球路与Q数字为机制示意，真实因果证据来自独立64家族审计，Constant UP的14/5/45为下一普通分结果，交替vs分块区间跨0。
+5. **推理与示意边界**：TF32 OFF 在固定权重推理回放中恢复 4/4 一致；P25–P27 的球路与 Q 值为机制示意，P28 的因果证据来自独立 64 家族审计。Constant UP 的 14/5/45 为下一普通分结果，交替与分块的对比区间跨 0。
 
 ---
 
 ## 五、当前交付复核
 
-1. 构建与QA：`scripts/build_story_deck_zh.py` → `scripts/qa_story_deck_zh.py`，检查38页、31媒体、7静态、零越界警告。
-2. 三人按88–95 wpm盲练；45秒明确用于指图/交棒；实际离线自动播放仍需演讲设备现场确认。
+1. 两份成品均已通过 PowerPoint 全页导出和 OfficeCLI 结构校验。每版 37 页、30 个内嵌视频、7 张静态页，无版面越界警告。P16–P18、P25 已从成品视频逐帧验证小字入场。
+2. 使用桌面 PowerPoint 打开下载的 PPTX，按逐字稿演练。指图、翻页和交棒共预留 45 秒。演讲设备的离线播放待现场确认。

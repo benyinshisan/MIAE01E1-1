@@ -8,7 +8,6 @@ Follows manim-3b1b-codeflow:
 """
 from __future__ import annotations
 
-import html
 import math
 import sys
 from pathlib import Path
@@ -19,14 +18,9 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from vscode_highlight import (
-    VSCODE_ARROW,
-    VSCODE_LINE_BORDER,
-    VSCODE_LINE_HL,
-    tokenize_python_line,
-)
+from story_code_panel import REPLAY_LINES, CodePanel
 
-BG_COLOR = "#1A1B26"
+BG_COLOR = "#0F1115"
 PANEL_BG = "#141620"
 PANEL_BD = "#3B4261"
 
@@ -45,82 +39,8 @@ C_YELLOW = "#FFD447"
 C_RED = "#F7768E"
 C_PURPLE = "#BB9AF7"
 
-SERIF = "Georgia"
+SERIF = "Cambria"
 MONO = "Consolas"
-
-PSEUDO_LINES = [
-    "buf = uint8[200000, 4, 84, 84]",
-    "buf[pos] = frame_stack",
-    "pos = (pos + 1) % 200000",
-    "idx = uniform_int(0, size, B=32)",
-    "batch = buf[idx]",
-    "x = float32(batch) / 255.0",
-    "# ~4x RAM saved: 22.0 -> 5.6 GB",
-]
-
-
-def make_pseudo_line(code: str, font_size: float = 11.0) -> MarkupText:
-    parts = []
-    for chunk, hex_col in tokenize_python_line(code):
-        if not chunk:
-            continue
-        parts.append(f'<span foreground="{hex_col}">{html.escape(chunk)}</span>')
-    return MarkupText("".join(parts), font=MONO, font_size=font_size, disable_ligatures=True)
-
-
-class FlatPseudocodeBlock:
-    def __init__(self, filename: str, lines: list[str], width: float = 5.05, height: float = 3.25):
-        self.bg = Rectangle(
-            width=width, height=height,
-            fill_color=PANEL_BG, fill_opacity=0.96,
-            stroke_color=PANEL_BD, stroke_width=1.0,
-        )
-        self.hdr = Text(filename, font=MONO, font_size=10.8, color=C_MUTED)
-        self.hdr.align_to(self.bg, UL).shift(RIGHT * 0.18 + DOWN * 0.10)
-        self.rule = Line(
-            self.bg.get_corner(UL) + DOWN * 0.31,
-            self.bg.get_corner(UR) + DOWN * 0.31,
-            color=PANEL_BD, stroke_width=0.9,
-        )
-
-        self.code_mobs: list[MarkupText] = []
-        self.row_ys: list[float] = []
-        line_step = 0.38
-        top_y = self.bg.get_top()[1] - 0.56
-        left_x = self.bg.get_left()[0] + 0.24
-
-        for i, src in enumerate(lines):
-            y = top_y - i * line_step
-            self.row_ys.append(y)
-            m = make_pseudo_line(src, font_size=10.8)
-            max_w = width - 0.36
-            if m.width > max_w:
-                m.scale(max_w / m.width)
-            m.move_to([left_x + m.width / 2.0, y, 0])
-            self.code_mobs.append(m)
-
-        self.hl_bar = Rectangle(
-            width=width - 0.04, height=line_step * 0.88,
-            fill_color=VSCODE_LINE_HL, fill_opacity=0.40,
-            stroke_color=VSCODE_LINE_BORDER, stroke_width=0.9,
-        )
-        self.arrow = (
-            Triangle(fill_color=VSCODE_ARROW, fill_opacity=1.0, stroke_width=0)
-            .scale(0.056)
-            .rotate(-PI / 2)
-        )
-        self.hl_bar.move_to([self.bg.get_center()[0], self.row_ys[0], 0])
-        self.arrow.move_to([self.bg.get_left()[0] + 0.11, self.row_ys[0], 0])
-        self.group = VGroup(self.bg, self.hdr, self.rule, self.hl_bar, *self.code_mobs, self.arrow)
-
-    def step_to(self, idx: int) -> AnimationGroup:
-        y = self.code_mobs[idx].get_center()[1]
-        return AnimationGroup(
-            self.hl_bar.animate.set_y(y),
-            self.arrow.animate.set_y(y),
-            rate_func=smooth,
-        )
-
 
 class ThreeB1BReplayBufferFlow(Scene):
     def construct(self):
@@ -132,8 +52,10 @@ class ThreeB1BReplayBufferFlow(Scene):
             font=SERIF, font_size=26.5, color=C_WHITE,
         ).move_to([-2.70, 3.36, 0])
 
+        subtitle = Text("Simplified excerpts · Sampling shown before the buffer wraps", font="Segoe UI", font_size=10.5, color=C_MUTED).move_to([-2.60, 2.90, 0])
+
         # ── Top-Right Code Block ─────────────────────────────────────────
-        code = FlatPseudocodeBlock("replay_buffer.py", PSEUDO_LINES, width=5.05, height=3.25)
+        code = CodePanel("buffer.py | ReplayBuffer", REPLAY_LINES, (0, 2, 3, 6, 7, 11, 2))
         code.group.move_to([4.18, 2.02, 0])
 
         # ── Bottom-Right Mini Pong + 4x84x84 Frame Stack Capture ─────────
@@ -257,6 +179,7 @@ class ThreeB1BReplayBufferFlow(Scene):
         # ==================================================================
         self.play(
             Write(title, run_time=0.75, rate_func=smooth),
+            Succession(Wait(0.30), FadeIn(subtitle, run_time=0.42)),
             LaggedStart(*[FadeIn(s, scale=0.92) for s in ring_sectors], lag_ratio=0.03, run_time=0.75),
             FadeIn(ring_center_lbl, pos_dot, pos_lbl),
         )

@@ -1,7 +1,7 @@
-"""Build the 38-slide English Living Pong 3Blue1Brown Story Edition.
+"""Build the 37-slide English Living Pong 3Blue1Brown Story Edition.
 
-P1 cover; P2-P19 Act 1; P20-P25 replication and challenger bridge;
-P26-P29 causal anomaly; P30-P33 Indago; P34-P38 equal-frame audit and close.
+P1 cover; P2-P18 Act 1; P19-P24 replication and challenger bridge;
+P25-P28 causal anomaly; P29-P32 Indago; P33-P37 equal-frame audit and close.
 """
 from __future__ import annotations
 
@@ -19,6 +19,10 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
+from story_replication_chart import draw_replication_chart
+
+from audit_spoken_script import load_spoken_pages
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 REPORT_DIR = REPO_ROOT / "report-video"
 CACHE_DIR = REPORT_DIR / "cache_en"
@@ -30,7 +34,7 @@ FFMPEG = str(FFMPEG_BIN / ("ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"
 if not Path(FFMPEG).exists():
     FFMPEG = "ffmpeg"
 
-TOTAL_PAGES = 38
+TOTAL_PAGES = 37
 
 # Borderless 3b1b Blackboard Palette
 BG_DARK = RGBColor(0x0F, 0x11, 0x15)
@@ -44,7 +48,7 @@ C_GOLD = RGBColor(0xE5, 0xB5, 0x67)
 C_GREEN = RGBColor(0x83, 0xC1, 0x67)
 C_RED = RGBColor(0xE0, 0x6C, 0x75)
 
-FONT_SERIF = "Georgia"
+FONT_SERIF = "Cambria"
 FONT_SANS = "Segoe UI"
 FONT_MONO = "Consolas"
 
@@ -167,7 +171,7 @@ def add_cue_block(
 
 
 # ---------------------------------------------------------------------------
-# STATIC SLIDES: P1, P20 + EXPANDED SPEAKER-FRIENDLY ACT 5 (P34–P38)
+# STATIC SLIDES: P1, P19 + EXPANDED SPEAKER-FRIENDLY ACT 5 (P33–P37)
 # ---------------------------------------------------------------------------
 
 def build_p1_cover(slide) -> None:
@@ -200,46 +204,10 @@ def build_p1_cover(slide) -> None:
     )
 
 
-def build_p20_replication(slide) -> None:
-    """P20: primary and paired extension evidence, never conflated."""
+def build_replication(slide) -> None:
     set_bg(slide)
-    add_header(
-        slide,
-        "Act 2 · Replicating Nature DQN in One Glance",
-        "Mixed-HW primary and paired RTX 4070 extension reported separately · paired 3/3 seeds beat Human",
-        accent=C_GREEN,
-    )
-
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p1_2_benchmark.png", 0.65, 2.12, 11.55, 7.78)
-    add_stat_anchor(
-        slide, 12.55, 2.00, 6.65,
-        "−6.72", "2.5M Mixed-HW Primary",
-        "−6.72 ± 13.17 · issue 28\nMixed-hardware primary cohort",
-        C_GOLD, num_size=40,
-    )
-    add_stat_anchor(
-        slide, 12.55, 4.08, 6.65,
-        "+15.36", "5M Paired RTX 4070 Extension",
-        "Paired −14.50 ± 0.64 → +15.36 ± 4.61\nGain +29.86 ± 4.32 · 3/3 seeds > Human (+9.3)",
-        C_GREEN, num_size=40,
-    )
-    add_stat_anchor(
-        slide, 12.55, 6.16, 6.65,
-        "4× Less RAM", "200k uint8 Replay Buffer",
-        "22.0 GB → 5.6 GB host RAM\nPractical on student GPUs",
-        C_CYAN, num_size=36,
-    )
-    add_stat_anchor(
-        slide, 12.55, 8.24, 6.65,
-        "4 / 4 Exact", "Reproducibility Verified",
-        "Cross-host fixed-weight replay\nCUDA TF32 = OFF",
-        C_GOLD, num_size=36,
-    )
-    add_text(
-        slide, 0.8, 10.48, 17.2, 0.45,
-        "Nature 2015: 50M frames, 49 separate models  ·  Ours: 2.5M / 5M decisions ≈ 10M / 20M nominal raw frames  ·  Final checkpoints, ε = 0.05.",
-        FONT_SANS, 12.2, C_FOOT,
-    )
+    add_header(slide, 'Act 2 · Nature DQN Replication', 'Published references and project runs on the same score scale', accent=C_GREEN)
+    draw_replication_chart(slide, locale="en", add_text=add_text, add_line=add_line, sans=FONT_SANS)
 
 
 def build_p34_act5_winrates(slide) -> None:
@@ -281,7 +249,7 @@ def build_p34_act5_winrates(slide) -> None:
 
 
 def build_p35_act5_equal_frame(slide) -> None:
-    """P35: equal-frame results are inconclusive, not proof of zero effect."""
+    """P34: equal-frame results are inconclusive, not proof of zero effect."""
     set_bg(slide)
     add_header(
         slide,
@@ -355,18 +323,18 @@ def build_p36_act5_collapse(slide) -> None:
 
     add_text(
         slide, 0.8, 10.48, 17.2, 0.45,
-        "Scalability boundary: 1 game + 31 legal macros leaves large-scale search behavior open for future work.",
+        "Study scope: Pong with 31 legal opening macros.",
         FONT_SANS, 14.5, C_FOOT,
     )
 
 
 def build_p37_act5_takeaway(slide) -> None:
-    """Page 37: Act 5.4 — Standalone Closing Moral, 3-Pillar Synthesis & Next Steps."""
+    """Page 36: Closing synthesis of the results."""
     set_bg(slide)
     add_header(
         slide,
-        "Act 5.4 · Takeaway & Three Lessons",
-        "Three lessons from pixels, legal challengers, and honest frame accounting",
+        "Act 5.4 · Two Takeaways",
+        "What the budget comparisons and controlled tests showed",
         accent=C_CYAN,
     )
 
@@ -382,24 +350,17 @@ def build_p37_act5_takeaway(slide) -> None:
     )
     add_line(slide, 2.6, 5.25, 14.8, 0.018, C_BORDER)
 
-    # Three clean borderless horizontal pillars
     add_cue_block(
-        slide, 1.0, 5.95, 5.5, 3.35,
+        slide, 1.4, 5.88, 8.15, 3.58,
         "01 · Match Budgets Honestly",
-        "Mixed-HW 2.5M primary: −6.72 (issue 28).\nPaired RTX 4070 extension: −14.50 → +15.36 at 5M (issue 41).\n\nEqual-frame Indago: no reliable advantage; crossing zero does not prove zero effect.",
-        C_GREEN, kicker_size=21, body_size=15.0,
+        "Mixed-HW 2.5M primary: −6.72 (issue 28).\nPaired RTX 4070 Ti SUPER extension: −14.50 → +15.36 at 5M (issue 41).\n\nEqual-frame Indago: no reliable advantage; crossing zero does not prove zero effect.",
+        C_GREEN, kicker_size=21, body_size=17.0,
     )
     add_cue_block(
-        slide, 7.25, 5.95, 5.5, 3.35,
+        slide, 10.45, 5.88, 8.15, 3.58,
         "02 · Verify Causality & Numerics",
-        "Legal opponent moves rewrite a frozen 5M DQN's actions in 61–64 / 64 families before ball trajectory diverges.\n\nDisabling TF32 restores 4/4 exact replay.",
+        "Legal opponent moves rewrite a frozen 5M DQN's actions in 61–64 / 64 families before ball trajectory diverges.\n\nWith fixed weights, disabling TF32 restores 4/4 exact replays.",
         C_RED, kicker_size=22, body_size=16.5,
-    )
-    add_cue_block(
-        slide, 13.5, 5.95, 5.5, 3.35,
-        "03 · What Comes Next",
-        "Expand beyond 31 opening macros into richer multi-step spaces.\n\nAdd diversity-aware acquisition and always evaluate under equal-frame controls.",
-        C_GOLD, kicker_size=22, body_size=16.5,
     )
 
 
@@ -422,10 +383,10 @@ def build_p38_credits(slide) -> None:
         "Cross-module tests and independent Windows verification\n\n"
         "Kunlong Shen (2260031685) · Acts 2–3\n"
         "Atari environment, 5M extension and pixel challenger\n"
-        "Produced the current 38-slide animated deck (EN/ZH)\n\n"
+        "Produced the current animated decks in English and Chinese\n\n"
         "Bowen Chen (2260031814) · Acts 4–5\n"
-        "QNetwork, Agent/Runner and Evaluator\n"
-        "Causal and equal-frame studies, report and initial 16-slide deck",
+        "QNetwork, Agent/Runner and independent evaluator\n"
+        "Causal and equal-frame studies, course report and initial 16-slide deck",
         FONT_SANS, 15.5, C_SOFT, line_spacing=1.15,
     )
 
@@ -496,7 +457,7 @@ def resolve_p21_montage() -> Path:
         draw = ImageDraw.Draw(image)
         font_path = Path("C:/Windows/Fonts/segoeui.ttf")
         font = ImageFont.truetype(str(font_path), 82) if font_path.exists() else ImageFont.load_default()
-        text = "P21 English montage placeholder"
+        text = "P20 English montage placeholder"
         box = draw.textbbox((0, 0), text, font=font)
         draw.text(((1920 - (box[2] - box[0])) / 2, (1080 - (box[3] - box[1])) / 2), text, font=font, fill=(241, 245, 249))
         image.save(png)
@@ -506,7 +467,7 @@ def resolve_p21_montage() -> Path:
              "-movflags", "+faststart", str(placeholder)],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
-    print(f"WARNING: P21 montage not found; using temporary placeholder: {placeholder}")
+    print(f"WARNING: P20 montage not found; using temporary placeholder: {placeholder}")
     return placeholder
 
 
@@ -517,7 +478,7 @@ def resolve_p24_demo() -> Path:
         return real_mp4
     cfg = json.loads((CACHE_DIR / "slides" / "ChallengerStoryBridge.json").read_text(encoding="utf-8"))
     fallback = CACHE_DIR / cfg["slides"][2]["file"]
-    print(f"WARNING: P24 composed replay not found; using Challenger click 3 clip: {fallback}")
+    print(f"WARNING: P23 composed replay not found; using Challenger click 3 clip: {fallback}")
     return fallback
 
 
@@ -575,35 +536,39 @@ def build_story_deck(backup: bool = False) -> Presentation:
         add_page_num(sl, page[0])
         page[0] += 1
 
-    # Act 1 (P1-P19)
+    # Act 1 (P1-P18)
     add_static(build_p1_cover)                                                                                   # P1
     add_anim_groups(prs, "RLBasicsPong", [[i] for i in range(8)], page, backup)                                  # P2-P9
-    add_anim_groups(prs, "DQNMechanism", [[i] for i in range(7)], page, backup)                                  # P10-P16
-    embed_video(prs, RENDERS_DIR / "s14_3b1b_master_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s14", page, backup)        # P17
-    embed_video(prs, RENDERS_DIR / "s16_3b1b_replay_buffer_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s16", page, backup) # P18
-    embed_video(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s15", page, backup)      # P19
+    add_anim_groups(prs, "DQNMechanism", [[0, 1], *([i] for i in range(2, 7))], page, backup)                                  # P10-P15
+    embed_video(prs, RENDERS_DIR / "s14_3b1b_master_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s14", page, backup)        # P16
+    embed_video(prs, RENDERS_DIR / "s16_3b1b_replay_buffer_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s16", page, backup) # P17
+    embed_video(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s15", page, backup)      # P18
 
-    # Act 2 and Challenger bridge (P20-P25)
-    add_static(build_p20_replication)                                                                            # P20
-    embed_video(prs, resolve_p21_montage(), CACHE_DIR / "posters_story/code", "p21_montage", page, backup)        # P21
-    add_anim_groups(prs, "ChallengerStoryBridge", [[0], [1]], page, backup)                                      # P22-P23
-    embed_video(prs, resolve_p24_demo(), CACHE_DIR / "posters_story/code", "p24_demo", page, backup, poster_seek=9.5)  # P24
-    add_anim_groups(prs, "ChallengerStoryBridge", [[3]], page, backup)                                           # P25
+    # Act 2 and Challenger bridge (P19-P24)
+    add_static(build_replication)                                                                            # P19
+    embed_video(prs, resolve_p21_montage(), CACHE_DIR / "posters_story/code", "p21_montage", page, backup)        # P20
+    add_anim_groups(prs, "ChallengerStoryBridge", [[0], [1]], page, backup)                                      # P21-P22
+    embed_video(prs, resolve_p24_demo(), CACHE_DIR / "posters_story/code", "p24_demo", page, backup, poster_seek=9.5)  # P23
+    add_anim_groups(prs, "ChallengerStoryBridge", [[3]], page, backup)                                           # P24
 
-    # Act 3 (P26-P29)
-    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)                         # P26-P29
+    # Act 3 (P25-P28)
+    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)                         # P25-P28
 
-    # Act 4 (P30-P33)
-    add_anim_groups(prs, "Act4LivingPongIndago", [[i] for i in range(4)], page, backup)                          # P30-P33
+    # Act 4 (P29-P32)
+    add_anim_groups(prs, "Act4LivingPongIndago", [[i] for i in range(4)], page, backup)                          # P29-P32
 
-    # Act 5 · Expanded Speaker-Friendly Data & Closing — Bowen Chen (P34–P38)
-    add_static(build_p34_act5_winrates)                                                                          # P34
-    add_static(build_p35_act5_equal_frame)                                                                       # P35
-    add_static(build_p36_act5_collapse)                                                                          # P36
-    add_static(build_p37_act5_takeaway)                                                                          # P37
-    add_static(build_p38_credits)                                                                                # P38
+    # Act 5 · Expanded Speaker-Friendly Data & Closing — Bowen Chen (P33–P37)
+    add_static(build_p34_act5_winrates)                                                                          # P33
+    add_static(build_p35_act5_equal_frame)                                                                       # P34
+    add_static(build_p36_act5_collapse)                                                                          # P35
+    add_static(build_p37_act5_takeaway)                                                                          # P36
+    add_static(build_p38_credits)                                                                                # P37
 
     assert page[0] - 1 == TOTAL_PAGES, f"Expected {TOTAL_PAGES}, got {page[0] - 1}"
+    if not backup:
+        spoken_pages = load_spoken_pages()
+        for number, slide in enumerate(prs.slides, start=1):
+            slide.notes_slide.notes_text_frame.text = spoken_pages[number].replace(" / ", "\n")
     return prs
 
 
@@ -640,12 +605,12 @@ def main() -> None:
     prs_qa.slide_height = SLIDE_H
     for pnum, fn in [
         (1, build_p1_cover),
-        (20, build_p20_replication),
-        (34, build_p34_act5_winrates),
-        (35, build_p35_act5_equal_frame),
-        (36, build_p36_act5_collapse),
-        (37, build_p37_act5_takeaway),
-        (38, build_p38_credits),
+        (19, build_replication),
+        (33, build_p34_act5_winrates),
+        (34, build_p35_act5_equal_frame),
+        (35, build_p36_act5_collapse),
+        (36, build_p37_act5_takeaway),
+        (37, build_p38_credits),
     ]:
         sl = prs_qa.slides.add_slide(prs_qa.slide_layouts[6])
         fn(sl)
@@ -659,10 +624,10 @@ def main() -> None:
         print("WARNING: soffice/pdftoppm unavailable; skipped static-QA PDF rendering (PowerPoint QA remains available).")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-38step-EN.pptx"
+    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-37step-EN.pptx"
     prs_main = build_story_deck(backup=False)
     prs_main.save(str(out_pptx))
-    print(f"Saved 38-slide English PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"Saved 37-slide English PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
 
 
 if __name__ == "__main__":

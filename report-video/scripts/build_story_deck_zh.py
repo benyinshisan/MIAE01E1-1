@@ -1,4 +1,4 @@
-"""Build the 38-slide Simplified Chinese Living Pong 3Blue1Brown Story Edition."""
+"""Build the 37-slide Simplified Chinese Living Pong 3Blue1Brown Story Edition."""
 from __future__ import annotations
 
 import json
@@ -15,6 +15,8 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
+from story_replication_chart import draw_replication_chart
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 REPORT_DIR = REPO_ROOT / "report-video"
 CACHE_DIR = REPORT_DIR / "cache_zh"
@@ -26,7 +28,7 @@ FFMPEG = str(FFMPEG_BIN / ("ffmpeg.exe" if sys.platform == "win32" else "ffmpeg"
 if not Path(FFMPEG).exists():
     FFMPEG = "ffmpeg"
 
-TOTAL_PAGES = 38
+TOTAL_PAGES = 37
 
 # Borderless 3b1b Blackboard Palette
 BG_DARK = RGBColor(0x0F, 0x11, 0x15)
@@ -161,7 +163,7 @@ def add_cue_block(
 
 
 # ---------------------------------------------------------------------------
-# STATIC SLIDES (CHINESE): P1, P20, P35–P39
+# STATIC SLIDES (CHINESE): P1, P19, P34–P38
 # ---------------------------------------------------------------------------
 
 def build_p1_cover(slide) -> None:
@@ -193,41 +195,10 @@ def build_p1_cover(slide) -> None:
     )
 
 
-def build_p20_replication(slide) -> None:
+def build_replication(slide) -> None:
     set_bg(slide)
-    add_header(
-        slide,
-        "第二幕 · Nature DQN 单人复现总览",
-        "主档与配对延展分别报告：同机 2.5M −14.50 → 5M +15.36，3/3 种子超越人类线",
-        accent=C_GREEN,
-    )
-
-    add_picture_fitted(slide, CHARTS_DIR / "chart_p1_2_benchmark.png", 0.75, 2.15, 11.4, 7.65)
-
-    add_stat_anchor(
-        slide, 12.6, 2.35, 6.6,
-        "+15.36", "5M 同机配对延展均分",
-        "同机 2.5M −14.50 ± 0.64 → 5M +15.36 ± 4.61；增益 +29.86 ± 4.32",
-        C_GREEN, num_size=44,
-    )
-    add_stat_anchor(
-        slide, 12.6, 5.05, 6.6,
-        "省 4× 内存", "200k uint8 经验回放池",
-        "22.0 GB → 5.6 GB 主机内存 · 轻松适配学生级 GPU",
-        C_CYAN, num_size=36,
-    )
-    add_stat_anchor(
-        slide, 12.6, 7.65, 6.6,
-        "4 / 4 复现", "数值可复现性验证",
-        "关闭 CUDA TF32 后固定权重推理实现 4/4 完全一致回放",
-        C_GOLD, num_size=36,
-    )
-
-    add_text(
-        slide, 0.8, 10.48, 17.2, 0.45,
-        "论文：50M frames / 每游戏独立模型（49 游戏）；本项目：2.5M / 5M decisions ≈ 10M / 20M 名义原始帧。",
-        FONT_SANS, 12.5, C_FOOT,
-    )
+    add_header(slide, '第二幕 · Nature DQN 单人复现', '论文基准与项目复现采用同一得分尺度', accent=C_GREEN)
+    draw_replication_chart(slide, locale="zh", add_text=add_text, add_line=add_line, sans=FONT_SANS)
 
 
 def build_challenger_bridge_static(slide) -> None:
@@ -401,7 +372,7 @@ def build_p37_act5_collapse(slide) -> None:
 
     add_text(
         slide, 0.8, 10.48, 17.2, 0.45,
-        "规模边界：单游戏 + 31 宏空间过于紧凑，更大搜索空间的表现留待后续工作验证。",
+        "实验范围：Pong 单游戏，包含 31 个合规开局宏动作。",
         FONT_SANS, 14.5, C_FOOT,
     )
 
@@ -411,7 +382,7 @@ def build_p38_act5_takeaway(slide) -> None:
     add_header(
         slide,
         "总结 · 超越单人基准高分",
-        "从像素学习、合法对抗到诚实算帧的三条核心启示",
+        "预算对照与受控实验的两条结论",
         accent=C_CYAN,
     )
 
@@ -427,22 +398,16 @@ def build_p38_act5_takeaway(slide) -> None:
     add_line(slide, 2.6, 5.25, 14.8, 0.018, C_BORDER)
 
     add_cue_block(
-        slide, 1.0, 5.95, 5.5, 3.35,
+        slide, 1.4, 5.88, 8.15, 3.58,
         "01 · 诚实对齐预算",
         "混合硬件主档 2.5M：−6.72；同机配对延展：−14.50 → +15.36（5M）。\n\n等帧下未检出 Indago 可靠净优势；区间跨零不证明零效果。",
-        C_GREEN, kicker_size=21, body_size=15.5,
+        C_GREEN, kicker_size=21, body_size=17.0,
     )
     add_cue_block(
-        slide, 7.25, 5.95, 5.5, 3.35,
+        slide, 10.45, 5.88, 8.15, 3.58,
         "02 · 验证因果与数值",
         "在 61–64 / 64 个开局家族中，球路尚未分化前，左拍合法移动即可改写冻结 DQN 的动作。\n\n固定权重推理中，关闭 TF32 恢复 4/4 精确回放。",
-        C_RED, kicker_size=21, body_size=15.5,
-    )
-    add_cue_block(
-        slide, 13.5, 5.95, 5.5, 3.35,
-        "03 · 下一步方向",
-        "将搜索空间从 31 个开局宏扩展到更丰富的多步动作序列。\n\n引入多样性感知采集策略，并始终坚持等帧对照评测。",
-        C_GOLD, kicker_size=21, body_size=15.5,
+        C_RED, kicker_size=21, body_size=17.0,
     )
 
 
@@ -464,7 +429,7 @@ def build_p39_credits(slide) -> None:
         "跨模块测试与 Windows 独立验收\n\n"
         "沈坤龙（2260031685）· 第二至三幕\n"
         "Atari 环境、5M 延展训练与像素挑战者\n"
-        "制作当前 38 页中英文动画 PPT\n\n"
+        "制作当前中英文动画 PPT\n\n"
         "陈博文（2260031814）· 第四至五幕\n"
         "QNetwork、Agent/Runner 与独立评估器\n"
         "因果与等帧实验、课程报告及 16 页初版 PPT",
@@ -491,7 +456,7 @@ def build_p39_credits(slide) -> None:
     )
     add_text(
         slide, 1.0, 8.85, 18.0, 0.48,
-        "备选讨论：DQN 核心公式 · Replay Buffer 内存优化 · 因果分叉流程 · Indago 等帧分析",
+        "备查资料：多主机硬件配置、TF32 回放日志及 30 对局部 Q 值探测结果",
         FONT_SANS, 16.0, C_MUTED, align=PP_ALIGN.CENTER,
     )
 
@@ -539,7 +504,7 @@ def resolve_p21_montage() -> Path:
         draw = ImageDraw.Draw(image)
         font_path = Path("C:/Windows/Fonts/NotoSansSC-VF.ttf")
         font = ImageFont.truetype(str(font_path), 92) if font_path.exists() else ImageFont.load_default()
-        text = "P21 占位"
+        text = "P20 占位"
         box = draw.textbbox((0, 0), text, font=font)
         draw.text(((1920 - (box[2] - box[0])) / 2, (1080 - (box[3] - box[1])) / 2), text, font=font, fill=(241, 245, 249))
         image.save(png)
@@ -551,7 +516,7 @@ def resolve_p21_montage() -> Path:
             ],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
-    print(f"WARNING: P21 montage not found; using temporary placeholder: {placeholder}")
+    print(f"WARNING: P20 montage not found; using temporary placeholder: {placeholder}")
     return placeholder
 
 
@@ -609,33 +574,33 @@ def build_story_deck(backup: bool = False) -> Presentation:
         add_page_num(sl, page[0])
         page[0] += 1
 
-    # Act 1 (P1–P19)
+    # Act 1 (P1–P18)
     add_static(build_p1_cover)                                                                                   # P1
     add_anim_groups(prs, "RLBasicsPong", [[i] for i in range(8)], page, backup)                                  # P2–P9
-    add_anim_groups(prs, "DQNMechanism", [[i] for i in range(7)], page, backup)                                  # P10–P16
-    embed_video(prs, RENDERS_DIR / "s14_3b1b_master_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s14", page, backup)        # P17
-    embed_video(prs, RENDERS_DIR / "s16_3b1b_replay_buffer_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s16", page, backup) # P18
-    embed_video(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s15", page, backup)      # P19
+    add_anim_groups(prs, "DQNMechanism", [[0, 1], *([i] for i in range(2, 7))], page, backup)                                  # P10–P15
+    embed_video(prs, RENDERS_DIR / "s14_3b1b_master_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s14", page, backup)        # P16
+    embed_video(prs, RENDERS_DIR / "s16_3b1b_replay_buffer_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s16", page, backup) # P17
+    embed_video(prs, RENDERS_DIR / "s15_3b1b_q_update_flow_1080p30.mp4", CACHE_DIR / "posters_story/code", "s15", page, backup)      # P18
 
-    # Act 2 (P20–P21) + Challenger Transition Bridge (P22–P25, P24 embeds real 21:2 demo)
-    add_static(build_p20_replication)                                                                            # P20
-    embed_video(prs, resolve_p21_montage(), CACHE_DIR / "posters_story/code", "p21_montage", page, backup)        # P21
-    add_anim_groups(prs, "ChallengerStoryBridge", [[0], [1]], page, backup)                                      # P22–P23
-    embed_video(prs, RENDERS_DIR / "p24_challenger_21_2_zh_1080p30.mp4", CACHE_DIR / "posters_story/code", "p24_demo", page, backup, poster_seek=9.5) # P24
-    add_anim_groups(prs, "ChallengerStoryBridge", [[3]], page, backup)                                           # P25
+    # Act 2 (P19–P20) + Challenger Transition Bridge (P21–P24, P23 embeds real 21:2 demo)
+    add_static(build_replication)                                                                            # P19
+    embed_video(prs, resolve_p21_montage(), CACHE_DIR / "posters_story/code", "p21_montage", page, backup)        # P20
+    add_anim_groups(prs, "ChallengerStoryBridge", [[0], [1]], page, backup)                                      # P21–P22
+    embed_video(prs, RENDERS_DIR / "p24_challenger_21_2_zh_1080p30.mp4", CACHE_DIR / "posters_story/code", "p24_demo", page, backup, poster_seek=9.5) # P23
+    add_anim_groups(prs, "ChallengerStoryBridge", [[3]], page, backup)                                           # P24
 
-    # Act 3 (P26–P29)
-    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)                         # P26–P29
+    # Act 3 (P25–P28)
+    add_anim_groups(prs, "Act3LivingPongAnomaly", [[i] for i in range(4)], page, backup)                         # P25–P28
 
-    # Act 4 (P30–P33)
-    add_anim_groups(prs, "Act4LivingPongIndago", [[i] for i in range(4)], page, backup)                          # P30–P33
+    # Act 4 (P29–P32)
+    add_anim_groups(prs, "Act4LivingPongIndago", [[i] for i in range(4)], page, backup)                          # P29–P32
 
-    # Act 5 and closing (P34–P38)
-    add_static(build_p35_act5_winrates)                                                                          # P34
-    add_static(build_p36_act5_equal_frame)                                                                       # P35
-    add_static(build_p37_act5_collapse)                                                                          # P36
-    add_static(build_p38_act5_takeaway)                                                                          # P37
-    add_static(build_p39_credits)                                                                                # P38
+    # Act 5 and closing (P33–P37)
+    add_static(build_p35_act5_winrates)                                                                          # P33
+    add_static(build_p36_act5_equal_frame)                                                                       # P34
+    add_static(build_p37_act5_collapse)                                                                          # P35
+    add_static(build_p38_act5_takeaway)                                                                          # P36
+    add_static(build_p39_credits)                                                                                # P37
 
     assert page[0] - 1 == TOTAL_PAGES, f"Expected {TOTAL_PAGES}, got {page[0] - 1}"
     return prs
@@ -674,12 +639,12 @@ def main() -> None:
     prs_qa.slide_height = SLIDE_H
     for pnum, fn in [
         (1, build_p1_cover),
-        (20, build_p20_replication),
-        (34, build_p35_act5_winrates),
-        (35, build_p36_act5_equal_frame),
-        (36, build_p37_act5_collapse),
-        (37, build_p38_act5_takeaway),
-        (38, build_p39_credits),
+        (19, build_replication),
+        (33, build_p35_act5_winrates),
+        (34, build_p36_act5_equal_frame),
+        (35, build_p37_act5_collapse),
+        (36, build_p38_act5_takeaway),
+        (37, build_p39_credits),
     ]:
         sl = prs_qa.slides.add_slide(prs_qa.slide_layouts[6])
         fn(sl)
@@ -692,21 +657,21 @@ def main() -> None:
     else:
         print("WARNING: soffice/pdftoppm unavailable; skipped static-QA PDF rendering (chart PNGs are available).")
 
-    # 2. Full 38-slide interactive Chinese PPTX.
+    # 2. Full 37-slide interactive Chinese PPTX.
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-38step-ZH.pptx"
+    out_pptx = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-37step-ZH.pptx"
     prs_main = build_story_deck(backup=False)
     prs_main.save(str(out_pptx))
-    print(f"Saved 38-slide Chinese PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
+    print(f"Saved 37-slide Chinese PPTX: {out_pptx} ({out_pptx.stat().st_size / (1024*1024):.2f} MB)")
 
     # 3. Backup PDF is optional because LibreOffice is not installed on this machine.
     if soffice:
-        bk_pptx = CACHE_DIR / "MIAE01-Final-Presentation-LivingPong-38step-ZH-Backup.pptx"
+        bk_pptx = CACHE_DIR / "MIAE01-Final-Presentation-LivingPong-37step-ZH-Backup.pptx"
         prs_bk = build_story_deck(backup=True)
         prs_bk.save(str(bk_pptx))
         subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(OUT_DIR), str(bk_pptx)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        out_pdf = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-38step-ZH-Backup.pdf"
-        print(f"Saved 38-slide Chinese Backup PDF: {out_pdf} ({out_pdf.stat().st_size / (1024*1024):.2f} MB)")
+        out_pdf = OUT_DIR / "MIAE01-Final-Presentation-LivingPong-37step-ZH-Backup.pdf"
+        print(f"Saved 37-slide Chinese Backup PDF: {out_pdf} ({out_pdf.stat().st_size / (1024*1024):.2f} MB)")
     else:
         print("WARNING: soffice unavailable; skipped the backup PPTX/PDF build.")
 
