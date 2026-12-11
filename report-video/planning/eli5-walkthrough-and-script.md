@@ -323,7 +323,7 @@
 ---
 
 ### P38 / 38 · 致谢、分工与学术诚信（静态 · 18:40–19:20 · ~60 词）
-- **画面内容**：左栏三人真实分工；右栏 Nature 2015、TOSEM 2024 Indago、开源库、双课共享证据与 AI 辅助/人工核验声明；底部 *Ready for Q&A*。
-- **ELI5 大白话**：最后 40 秒干净利落收尾：致谢经典论文与工具，报一下三人各自负责的模块，透明声明周六和周一两门课共享同一份版本化 Pong 证据（实验只计一次）以及所有指标均经人工核验，微笑欢迎提问！
+- **画面内容**：左栏三人真实分工；右栏 Nature 2015、TOSEM 2024 Indago、开源库、版本化证据归档与 AI 辅助/人工核验声明；底部 *Ready for Q&A*。
+- **ELI5 大白话**：最后 40 秒干净利落收尾：致谢经典论文与工具，报一下三人各自负责的模块，说明全部结果均基于版本化证据归档且所有指标经人工核验，微笑欢迎提问！
 - **英文演讲稿**：
-  > "Finally, our credits and integrity note. / Junhao built the Replay Buffer, Trainer, and Act 1. / Kunlong built Environments, the 5M extension, and Acts 2 to 3. / I built the QNetwork, causal and Indago audits, and Acts 4 to 5. / Our Saturday DQN and Monday Indago projects share one versioned Pong archive, counted once. / AI assisted with drafts and visuals, while every metric is human-verified. / Thank you—we are ready for your questions."
+  > "Finally, our credits and integrity note. / Junhao built the Replay Buffer, Trainer, and Act 1. / Kunlong built Environments, the 5M extension, and Acts 2 to 3. / I built the QNetwork, causal and Indago audits, and Acts 4 to 5. / All results come from one versioned, hash-checked Pong archive. / AI assisted with drafts and visuals, while every metric is human-verified. / Thank you—we are ready for your questions."

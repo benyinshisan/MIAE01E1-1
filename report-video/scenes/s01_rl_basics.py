@@ -217,7 +217,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         court.ball.move_to(p_lstart)
 
         rules_line = Text(
-            "Pong Rules: UP / STAY / DOWN  ·  Miss = −1, Score = +1  ·  First to 21 (Score: −21 to +21)",
+            "Pong Rules: Move UP / STAY / DOWN  ·  Hit ball past opponent = 1 pt  ·  First to 21 wins",
             font=FONT_MONO,
             font_size=13.5,
             color=GREY_B,

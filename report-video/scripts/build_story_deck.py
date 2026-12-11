@@ -441,7 +441,7 @@ def build_p38_credits(slide) -> None:
         "• Mnih et al., Nature 518 (2015) — Nature DQN\n"
         "• Biagiola & Tonella, ACM TOSEM (2024) — Indago\n"
         "• PyTorch · ALE-Py · Gymnasium · PettingZoo\n"
-        "• Shared Pong evidence archive counted once (Issues #25–#57)\n"
+        "• Versioned Pong evidence archive (Issues #25–#57)\n"
         "• AI-assisted visuals & drafting; 100% metrics human-verified",
         FONT_SANS, 17.0, C_SOFT, line_spacing=1.42,
     )
