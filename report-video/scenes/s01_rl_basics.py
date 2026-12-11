@@ -198,7 +198,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         # =====================================================================
         title, underline, subtitle = make_header_group(
             "What is Reinforcement Learning?",
-            subtitle_text="Setting: Single-player Atari Pong · Processed Pixels → Actions",
+            subtitle_text="Setting: Single-player Atari Pong · Processed Pixels -> Actions",
             title_size=38,
             underline_color=GREY_B,
             subtitle_color=GREY_B,
@@ -502,7 +502,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         )
 
         cap_s5 = make_caption_note(
-            "Closed feedback loop: Processed screen → Action → Reward & next screen.",
+            "Closed feedback loop: Processed screen -> Action -> Reward & next screen.",
             color=GREY_A,
             font_size=21,
         )
@@ -1035,7 +1035,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         gamma_badge.move_to(slider_readout.get_center() + UP * 0.04)
 
         sub_disc_named = safe_text(
-            "Metric: Future reward weight vs. decision delay k  (γ = 0.99: 0.99⁵⁰ ≈ 0.61, 0.99²⁰⁰ ≈ 0.13)",
+            "Metric: Future reward weight vs. decision delay k  (γ = 0.99: 0.99^50 ≈ 0.61, 0.99^200 ≈ 0.13)",
             font=FONT_SANS,
             font_size=15,
             color=GREY_B,
@@ -1098,7 +1098,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         # =====================================================================
         self.next_slide(
             notes=(
-                "[Page 10 — The Real Challenge: Full 84×84 Court Pixels → DQN]\n"
+                "[Page 10 — The Real Challenge: Full 84×84 Court Pixels -> DQN]\n"
                 "There is one big challenge. The Agent never gets clean coordinates—"
                 "only the full 84-by-84 grayscale court resized from the 210×160 screen "
                 "(including the left opponent paddle, ball, right DQN paddle, and scoreboard); "
@@ -1227,7 +1227,7 @@ class RLBasicsPong(Slide, MovingCameraScene):
         q_part1 = make_serif("No coordinates — only pixel grids.  How do we map pixels to", font_size=22, color=GREY_A)
         q_var = make_math('<i>a</i><span size="64%" rise="-3000">t</span>', font_size=24, color=C_AGENT)
         q_mark = make_serif("?", font_size=22, color=GREY_A)
-        q_arrow = make_serif("→", font_size=24, color=GREY_B)
+        q_arrow = make_serif("->", font_size=24, color=GREY_B)
         q_dqn = make_serif("DQN", font_size=26, color=C_REWARD)
 
         q_var.next_to(q_part1, RIGHT, buff=0.12).align_to(q_part1, UP)

@@ -119,6 +119,11 @@ def make_q_bars(origin: np.ndarray, q_up_tracker: ValueTracker, q_dn_tracker: Va
 class Act3LivingPongAnomaly(Slide):
     def construct(self):
         self.camera.background_color = ManimColor(BG_COLOR)
+        schematic_note = Text(
+            "机制示意：球路与 Q 数值为演示构造；真实因果统计见末页（64 开局家族）",
+            font=SANS, font_size=12.0, color=C_MUTED,
+        ).move_to([0.0, 2.78, 0.0])
+        self.add(schematic_note)
 
         # ── Top Title (pure 3b1b serif, zero boxes) ─────────────────────
         title = MarkupText(
@@ -292,7 +297,7 @@ class Act3LivingPongAnomaly(Slide):
         rule_v = Line([2.1, 0.22, 0], [5.4, 0.22, 0], color=COURT_BD, stroke_width=1.4)
         verdict_title = Text("同状态分支发生动作翻转", font=SERIF, font_size=19.5, weight=BOLD, color=C_TEXT).move_to([3.75, -0.18, 0.0])
         verdict_sub = Text(
-            "严格合规的 8 步左拍移动\n在球路尚未分化前即改写冻结 DQN 动作\n净逆转：14 负转胜 · 5 胜转负 · 45 不变",
+            "合法左拍移动在球路分化前改写动作\n恒定上移：14 负转胜 · 5 胜转负 · 45 不变\n交替 vs 分块：差值置信区间跨 0",
             font=SANS, font_size=13.5, color=C_MUTED, line_spacing=1.32,
         ).move_to([3.75, -1.22, 0.0])
         bridge_lbl = Text(

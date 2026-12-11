@@ -188,7 +188,7 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
         # 3-column live pipeline: Legal Student (Left) -> Shared Pong Court -> Frozen 5M DQN (Right)
         left_agent = make_3b1b_node(
             "Legal Student",
-            "MLP 24→64→64→6\npixel geometry only",
+            "MLP 24->64->64->6\npixel geometry only",
             stroke_color=C_NEG,
             fill_color=RED_E,
             width=3.05,
@@ -310,7 +310,7 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
         # Left panel: Real trace playback from video-diagnostic.json (base branch, frames 476 -> 616)
         court2 = PongCourt(width=5.45, height=3.45, left_color=C_NEG, right_color=C_AGENT)
         score_badge = make_pill_badge("21–2 · 23 ordinary pts · 0 serve penalties", color=GOLD_C, font_size=14)
-        frame_badge = make_pill_badge("Frame 476 (score 0–1 → 0–2)", color=C_STATE, font_size=14)
+        frame_badge = make_pill_badge("Frame 476 (score 0–1 -> 0–2)", color=C_STATE, font_size=14)
         left_col2 = VGroup(score_badge, court2, frame_badge).arrange(DOWN, buff=0.18)
 
         # Right panel: 8-branch outcome table at Frame 476 (ALL 8 win for Left!)
@@ -350,7 +350,7 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
             branch_rows.add(VGroup(row_bg, lbl, fr_lbl, win_lbl))
         branch_rows.arrange(DOWN, buff=0.06)
 
-        verdict_pill = make_pill_badge("8 / 8 branches → Left wins next point", color=C_NEG, font_size=15)
+        verdict_pill = make_pill_badge("8 / 8 branches -> Left wins next point", color=C_NEG, font_size=15)
         right_col2 = VGroup(diag_title, branch_rows, verdict_pill).arrange(DOWN, buff=0.16)
 
         dual2 = VGroup(left_col2, right_col2).arrange(RIGHT, buff=0.55, aligned_edge=UP)
@@ -542,7 +542,7 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
         # =====================================================================
         t4, u4, sub4 = make_header_group(
             "Single-Point Outcome Reversals vs. Base Student",
-            subtitle_text="Metric: Next ordinary point across 64 paired forks (Loss→Win vs Win→Loss)",
+            subtitle_text="Metric: Next ordinary point across 64 paired forks (Loss->Win vs Win->Loss)",
             title_size=31,
             underline_color=C_POS,
         )
@@ -608,8 +608,8 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
 
         chart_rows.arrange(DOWN, buff=0.14)
         # Header legend aligned above chart_rows
-        leg_neg = Text("← Win→Loss (hurts left)", font=FONT_SANS, font_size=13, color=C_NEG)
-        leg_pos = Text("Loss→Win (helps left) →", font=FONT_SANS, font_size=13, color=C_POS)
+        leg_neg = Text("<- Win->Loss (hurts left)", font=FONT_SANS, font_size=13, color=C_NEG)
+        leg_pos = Text("Loss->Win (helps left) ->", font=FONT_SANS, font_size=13, color=C_POS)
         leg_row = VGroup(leg_neg, leg_pos).arrange(RIGHT, buff=0.75)
         leg_row.next_to(chart_rows, UP, buff=0.18)
         chart_panel = VGroup(leg_row, chart_rows)
@@ -619,8 +619,8 @@ class CausalChallengerStudy(Slide, MovingCameraScene):
         up_ci_lo, up_ci_hi = up_d["family_bootstrap_95"]
         up_card_title = make_serif("Strongest Single Effect: Constant UP", font_size=20, color=YELLOW)
         up_cards = VGroup(
-            make_metric_tile("Loss → Win", f"{up_d['positive']} / 64", "Left flips to win", C_POS, GREEN_E, width=3.65, height=0.92),
-            make_metric_tile("Win → Loss", f"{up_d['negative']} / 64", "Left flips to lose", C_NEG, RED_E, width=3.65, height=0.92),
+            make_metric_tile("Loss -> Win", f"{up_d['positive']} / 64", "Left flips to win", C_POS, GREEN_E, width=3.65, height=0.92),
+            make_metric_tile("Win -> Loss", f"{up_d['negative']} / 64", "Left flips to lose", C_NEG, RED_E, width=3.65, height=0.92),
             make_metric_tile("Unchanged", f"{up_d['unchanged']} / 64", "Same next-point winner", GREY_A, GREY_E, width=3.65, height=0.92),
             make_metric_tile(
                 "Paired Net Effect",

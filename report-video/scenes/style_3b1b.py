@@ -71,10 +71,10 @@ C_ENV = ManimColor("#BB9AF7")           # #9A72AC - Environment / Dynamics
 C_ENV_FILL = ManimColor("#2E2A4A")
 
 # Typography (Computer Modern-like serif + clean sans/mono fallback on Windows)
-FONT_SERIF = "DejaVu Serif"
-FONT_MATH = "DejaVu Serif"
-FONT_SANS = "DejaVu Sans"
-FONT_MONO = "Liberation Mono"
+FONT_SERIF = "Georgia"
+FONT_MATH = "Georgia"
+FONT_SANS = "Segoe UI"
+FONT_MONO = "Consolas"
 
 # ---------------------------------------------------------------------------
 # Manim Skill Layout & Opacity Contract (rules/production-quality.md)

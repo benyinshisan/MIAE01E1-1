@@ -40,7 +40,7 @@ C_WHITE = "#F5F5F5"
 C_MUTED = "#8E99A8"
 C_GOLD = "#F4D03F"
 
-SERIF = "DejaVu Serif"
+SERIF = "Georgia"
 
 PSEUDO_LINES = [
     "eps = decay(step)       # 1.0 -> 0.05",
@@ -60,7 +60,7 @@ def make_pseudo_line(code: str, font_size: float = 12.6) -> MarkupText:
         parts.append(f'<span foreground="{hex_col}">{html.escape(chunk)}</span>')
     return MarkupText(
         "".join(parts),
-        font="Liberation Mono",
+        font="Consolas",
         font_size=font_size,
         disable_ligatures=True,
     )
@@ -132,7 +132,7 @@ class FlatPseudocodeBlock:
             stroke_color="#2A323D",
             stroke_width=1.0,
         )
-        hdr = Text(filename, font="Liberation Mono", font_size=11.0, color=C_MUTED)
+        hdr = Text(filename, font="Consolas", font_size=11.0, color=C_MUTED)
         hdr.align_to(self.bg, UL).shift(RIGHT * 0.18 + DOWN * 0.12)
         rule = Line(
             self.bg.get_corner(UL) + DOWN * 0.34,
@@ -356,7 +356,7 @@ class Flat3b1bSelectAction(Scene):
             g.add(gre_cell)
             if gre_w > 1.85:
                 tl_g = Text(
-                    "argmax Q  →  UP", font=SERIF, font_size=14.5,
+                    "argmax Q  ->  UP", font=SERIF, font_size=14.5,
                     weight=BOLD if is_chosen_up else NORMAL,
                     color=C_WHITE if mode != 1 else "#6B7B8C",
                 ).move_to(gre_cell)
@@ -495,7 +495,7 @@ class Flat3b1bSelectAction(Scene):
         ).next_to(brace_down, DOWN, buff=0.10)
 
         new_pong_cap_1 = Text(
-            "Explore → random DOWN (miss)", font=SERIF, font_size=13.5, color=C_GOLD,
+            "Explore -> random DOWN (miss)", font=SERIF, font_size=13.5, color=C_GOLD,
         ).move_to(pong_caption)
 
         self.play(
@@ -549,7 +549,7 @@ class Flat3b1bSelectAction(Scene):
         ).next_to(brace_up, DOWN, buff=0.10)
 
         new_pong_cap_2 = Text(
-            "Exploit → argmax UP (clean return)", font=SERIF, font_size=13.5, color=TEAL_HI,
+            "Exploit -> argmax UP (clean return)", font=SERIF, font_size=13.5, color=TEAL_HI,
         ).move_to(pong_caption)
 
         hit_pt = pong_c + np.array([1.82, 0.34, 0])

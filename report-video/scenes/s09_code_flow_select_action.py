@@ -64,7 +64,7 @@ def make_pseudo_line(code: str, font_size: float = 13.0) -> MarkupText:
         parts.append(f'<span foreground="{hex_col}">{html.escape(chunk)}</span>')
     return MarkupText(
         "".join(parts),
-        font="Liberation Mono",
+        font="Consolas",
         font_size=font_size,
         disable_ligatures=True,
     )
@@ -90,7 +90,7 @@ class CompactPseudocodeCard:
             Dot(radius=0.05, color="#27C93F"),
         ).arrange(RIGHT, buff=0.08).align_to(self.titlebar, LEFT).shift(RIGHT * 0.16).set_y(ty)
 
-        tab = Text(title, font="Liberation Mono", font_size=12.0, color=VSCODE_TEXT)
+        tab = Text(title, font="Consolas", font_size=12.0, color=VSCODE_TEXT)
         tab.next_to(dots, RIGHT, buff=0.18).set_y(ty)
 
         self.code_mobs: list[MarkupText] = []
@@ -140,7 +140,7 @@ class CodeFlowVisualSelectAction(Scene):
         # ── Header ────────────────────────────────────────────────────────
         title = Text(
             "How DQN Chooses Actions: ε-Greedy Exploration & Decay",
-            font="Liberation Sans",
+            font="Segoe UI",
             font_size=24,
             weight=BOLD,
             color=C_WHITE,
@@ -159,7 +159,7 @@ class CodeFlowVisualSelectAction(Scene):
         ).move_to([4.22, -1.92, 0])
         pong_hdr = Text(
             "Game Context: Live Pong Response",
-            font="Liberation Sans", font_size=13, color=C_TEAL, weight=BOLD,
+            font="Segoe UI", font_size=13, color=C_TEAL, weight=BOLD,
         ).align_to(pong_box, UL).shift(RIGHT * 0.16 + DOWN * 0.10)
 
         court_c = pong_box.get_center() + DOWN * 0.14
@@ -182,7 +182,7 @@ class CodeFlowVisualSelectAction(Scene):
         ball = Dot(ball_start, radius=0.07, color=C_WHITE)
         pong_tag = Text(
             "Waiting for action...",
-            font="Liberation Sans", font_size=12, color=C_MUTED,
+            font="Segoe UI", font_size=12, color=C_MUTED,
         ).move_to(pong_box.get_bottom() + UP * 0.20)
         pong_group = VGroup(pong_box, pong_hdr, net, opp_pad, ai_pad, ball, pong_tag)
 
@@ -195,7 +195,7 @@ class CodeFlowVisualSelectAction(Scene):
 
         stage_hdr = Text(
             "Stacked Probability Bar  +  Random Dart",
-            font="Liberation Sans", font_size=16, weight=BOLD, color=C_TEAL,
+            font="Segoe UI", font_size=16, weight=BOLD, color=C_TEAL,
         ).align_to(stage, UL).shift(RIGHT * 0.26 + DOWN * 0.20)
 
         phase_pill_bg = RoundedRectangle(
@@ -205,7 +205,7 @@ class CodeFlowVisualSelectAction(Scene):
         ).align_to(stage, UR).shift(LEFT * 0.26 + DOWN * 0.16)
         phase_pill_txt = Text(
             "Early Training  (High ε)",
-            font="Liberation Sans", font_size=12.5, weight=BOLD, color=C_GOLD,
+            font="Segoe UI", font_size=12.5, weight=BOLD, color=C_GOLD,
         ).move_to(phase_pill_bg)
 
         # ── Stacked Probability Bar (always_redraw driven by eps_val) ─────
@@ -238,7 +238,7 @@ class CodeFlowVisualSelectAction(Scene):
                 ).move_to([sx, bar_c[1], 0])
                 g.add(rect)
                 if slot_w > 0.75:
-                    t = Text(sname, font="Liberation Sans", font_size=12, weight=BOLD, color=BG_CANVAS).move_to(rect)
+                    t = Text(sname, font="Segoe UI", font_size=12, weight=BOLD, color=BG_CANVAS).move_to(rect)
                     g.add(t)
 
             # Gold outline around Explore zone
@@ -258,13 +258,13 @@ class CodeFlowVisualSelectAction(Scene):
             if gre_w > 2.0:
                 t_g = Text(
                     "Exploit: argmax Q  (UP)",
-                    font="Liberation Sans", font_size=14, weight=BOLD, color=BG_CANVAS,
+                    font="Segoe UI", font_size=14, weight=BOLD, color=BG_CANVAS,
                 ).move_to(gre_rect)
                 g.add(t_g)
             elif gre_w > 0.95:
                 t_g = Text(
                     "argmax UP",
-                    font="Liberation Sans", font_size=12, weight=BOLD, color=BG_CANVAS,
+                    font="Segoe UI", font_size=12, weight=BOLD, color=BG_CANVAS,
                 ).move_to(gre_rect)
                 g.add(t_g)
 
@@ -281,21 +281,21 @@ class CodeFlowVisualSelectAction(Scene):
                 stroke_color=C_WHITE, stroke_width=1.2,
             ).move_to([np.clip(div_x, bar_left + 0.50, bar_right - 0.50), bar_c[1] - bar_h / 2 - 0.38, 0])
             eps_badge_txt = Text(
-                f"ε = {eps:.2f}", font="Liberation Mono", font_size=11.5, weight=BOLD, color=C_WHITE,
+                f"ε = {eps:.2f}", font="Consolas", font_size=11.5, weight=BOLD, color=C_WHITE,
             ).move_to(eps_badge_bg)
             g.add(div_line, eps_badge_bg, eps_badge_txt)
 
             # Zone captions below the bar (only show if enough width)
             if exp_w > 1.8:
                 l_exp = Text(
-                    "u < ε  →  Explore (Random)",
-                    font="Liberation Sans", font_size=12.5, color=C_GOLD,
+                    "u < ε  ->  Explore (Random)",
+                    font="Segoe UI", font_size=12.5, color=C_GOLD,
                 ).move_to([bar_left + exp_w / 2, bar_c[1] - bar_h / 2 - 0.72, 0])
                 g.add(l_exp)
             if gre_w > 2.2:
                 l_gre = Text(
-                    "u ≥ ε  →  Exploit (Greedy Q)",
-                    font="Liberation Sans", font_size=12.5, color=C_BLUE,
+                    "u ≥ ε  ->  Exploit (Greedy Q)",
+                    font="Segoe UI", font_size=12.5, color=C_BLUE,
                 ).move_to([bar_left + exp_w + gre_w / 2, bar_c[1] - bar_h / 2 - 0.72, 0])
                 g.add(l_gre)
 
@@ -313,7 +313,7 @@ class CodeFlowVisualSelectAction(Scene):
                 stroke_color=col, stroke_width=2.0,
             ).scale(0.15).rotate(PI).move_to([dx, bar_c[1] + bar_h / 2 + 0.22, 0])
             lbl = Text(
-                "u ~ U(0, 1)", font="Liberation Mono", font_size=12.5, weight=BOLD, color=col,
+                "u ~ U(0, 1)", font="Consolas", font_size=12.5, weight=BOLD, color=col,
             ).move_to([np.clip(dx, bar_left + 0.75, bar_right - 0.75), bar_c[1] + bar_h / 2 + 0.52, 0])
             return VGroup(tri, lbl)
 
@@ -330,16 +330,16 @@ class CodeFlowVisualSelectAction(Scene):
             stroke_color=STAGE_BORDER, stroke_width=1.2,
         ).move_to([-4.62, sub_y, 0])
         decay_hdr = Text(
-            "ε-Decay Over Training", font="Liberation Sans", font_size=12.5, weight=BOLD, color=C_GOLD,
+            "ε-Decay Over Training", font="Segoe UI", font_size=12.5, weight=BOLD, color=C_GOLD,
         ).align_to(decay_card, UL).shift(RIGHT * 0.16 + DOWN * 0.12)
 
         ax_origin = decay_card.get_corner(DL) + np.array([0.42, 0.36, 0])
         ax_w, ax_h = 2.75, 1.12
         x_axis = Line(ax_origin, ax_origin + RIGHT * ax_w, color=C_MUTED, stroke_width=1.5)
         y_axis = Line(ax_origin, ax_origin + UP * ax_h, color=C_MUTED, stroke_width=1.5)
-        lbl_1 = Text("1.0", font="Liberation Mono", font_size=10, color=C_MUTED).next_to(ax_origin + UP * ax_h, LEFT, buff=0.06)
-        lbl_0 = Text("0.0", font="Liberation Mono", font_size=10, color=C_MUTED).next_to(ax_origin, LEFT, buff=0.06)
-        lbl_step = Text("Training Steps →", font="Liberation Sans", font_size=10, color=C_MUTED).next_to(x_axis, DOWN, buff=0.08)
+        lbl_1 = Text("1.0", font="Consolas", font_size=10, color=C_MUTED).next_to(ax_origin + UP * ax_h, LEFT, buff=0.06)
+        lbl_0 = Text("0.0", font="Consolas", font_size=10, color=C_MUTED).next_to(ax_origin, LEFT, buff=0.06)
+        lbl_step = Text("Training Steps ->", font="Segoe UI", font_size=10, color=C_MUTED).next_to(x_axis, DOWN, buff=0.08)
 
         # Piecewise linear decay curve (matching Nature DQN)
         p_start = ax_origin + UP * ax_h
@@ -367,7 +367,7 @@ class CodeFlowVisualSelectAction(Scene):
             stroke_color=STAGE_BORDER, stroke_width=1.2,
         ).move_to([-0.82, sub_y, 0])
         q_hdr = Text(
-            "Policy Net: argmax Q(s, a)", font="Liberation Sans", font_size=12.5, weight=BOLD, color=C_BLUE,
+            "Policy Net: argmax Q(s, a)", font="Segoe UI", font_size=12.5, weight=BOLD, color=C_BLUE,
         ).align_to(q_card, UL).shift(RIGHT * 0.16 + DOWN * 0.12)
 
         q_base_y = q_card.get_bottom()[1] + 0.42
@@ -386,7 +386,7 @@ class CodeFlowVisualSelectAction(Scene):
                 stroke_width=1.6 if is_best else 1.0,
             ).move_to([bx, q_base_y + qh / 2, 0])
             tl = Text(
-                qn, font="Liberation Sans", font_size=10.5,
+                qn, font="Segoe UI", font_size=10.5,
                 weight=BOLD if is_best else NORMAL,
                 color=C_BLUE if is_best else C_MUTED,
             ).move_to([bx, q_base_y - 0.18, 0])
@@ -403,8 +403,8 @@ class CodeFlowVisualSelectAction(Scene):
 
         # Bottom summary strip
         bottom_note = Text(
-            "Early: wide explore zone → random trials   |   Late: wide exploit zone → argmax Q",
-            font="Liberation Sans", font_size=13.5, color=C_MUTED,
+            "Early: wide explore zone -> random trials   |   Late: wide exploit zone -> argmax Q",
+            font="Segoe UI", font_size=13.5, color=C_MUTED,
         ).to_edge(DOWN, buff=0.16)
 
         # ==================================================================
@@ -459,8 +459,8 @@ class CodeFlowVisualSelectAction(Scene):
         ).move_to([down_slot_x, bar_c[1], 0])
 
         new_pong_tag_1 = Text(
-            "Explore → random DOWN (misses ball)",
-            font="Liberation Sans", font_size=12, weight=BOLD, color=C_GOLD,
+            "Explore -> random DOWN (misses ball)",
+            font="Segoe UI", font_size=12, weight=BOLD, color=C_GOLD,
         ).move_to(pong_tag)
 
         self.play(
@@ -485,7 +485,7 @@ class CodeFlowVisualSelectAction(Scene):
         # ==================================================================
         new_pill_txt = Text(
             "Late Training  (Low ε)",
-            font="Liberation Sans", font_size=12.5, weight=BOLD, color=C_BLUE,
+            font="Segoe UI", font_size=12.5, weight=BOLD, color=C_BLUE,
         ).move_to(phase_pill_bg)
 
         self.play(
@@ -516,8 +516,8 @@ class CodeFlowVisualSelectAction(Scene):
         q_up_hl = SurroundingRectangle(q_up_bar, color=C_WHITE, buff=0.04, stroke_width=2.6)
 
         new_pong_tag_2 = Text(
-            "Exploit → argmax UP  (clean return ✓)",
-            font="Liberation Sans", font_size=12, weight=BOLD, color=C_GREEN,
+            "Exploit -> argmax UP  (clean return ✓)",
+            font="Segoe UI", font_size=12, weight=BOLD, color=C_GREEN,
         ).move_to(pong_tag)
 
         # Step 1 of bounce: paddle rises & ball reaches paddle

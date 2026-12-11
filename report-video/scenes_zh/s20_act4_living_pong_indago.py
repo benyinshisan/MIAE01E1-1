@@ -31,6 +31,11 @@ MONO = "Noto Sans SC"
 class Act4LivingPongIndago(Slide):
     def construct(self):
         self.camera.background_color = ManimColor(BG_COLOR)
+        adaptation_note = Text(
+            "Indago 的 Pong 适配 · 7 维特征 → 在线 Option Selector · 正式对局零回档",
+            font=SANS, font_size=12.0, color=C_MUTED,
+        ).move_to([0.0, 2.78, 0.0])
+        self.add(adaptation_note)
 
         title = MarkupText(
             "第四幕 · 用 <span foreground='#E5B567'>Indago</span> 搜寻薄弱点",
@@ -214,7 +219,7 @@ class Act4LivingPongIndago(Slide):
         # CLICK 4: Raw Win Rate Surge + Bridge to Act 5 Equal-Frame Twist
         # ==================================================================
         win_badge = MarkupText(
-            "Indago 辅助胜率：<span foreground='#83C167'><b>90.7% – 97.7%</b></span>（4,500 局对弈）",
+            "Indago 辅助胜率：<span foreground='#83C167'><b>90.7% / 88.7% / 97.7%</b></span>（T1 / T2 / T3）",
             font=SANS, font_size=15.5, color=C_TEXT,
         ).move_to([0.0, -2.75, 0.0])
         twist_q = Text(

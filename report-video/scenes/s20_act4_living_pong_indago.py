@@ -4,7 +4,7 @@ Theme 1 Borderless 3b1b Blackboard (#0F1115):
   Click 1: Trained legal challenger already beats frozen 5M DQN (88.0% baseline)
   Click 2: Random search sweeps 25–28 / 31 legal opening macros across the court
   Click 3: Indago surrogate + HC collapses onto 1–5 lethal macros (574/576 identical)
-  Click 4: 90.7–97.7% raw win rate — bridge to Act 5 ("Faster discovery, or just more frames?")
+  Click 4: 90.7%, 88.7%, and 97.7% win rates — bridge to Act 5
 """
 from __future__ import annotations
 
@@ -23,9 +23,9 @@ C_GOLD = "#E5B567"
 C_GREEN = "#83C167"
 C_CORAL = "#E06C75"
 
-SERIF = "DejaVu Serif"
-SANS = "Liberation Sans"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+SANS = "Segoe UI"
+MONO = "Consolas"
 
 
 class Act4LivingPongIndago(Slide):
@@ -38,6 +38,11 @@ class Act4LivingPongIndago(Slide):
         ).move_to([0.0, 3.45, 0.0])
         rule_bg = Line([-5.8, 3.06, 0], [5.8, 3.06, 0], color=COURT_BD, stroke_width=1.0)
         rule_hi = Line([-1.3, 3.06, 0], [1.3, 3.06, 0], color=C_GOLD, stroke_width=2.2)
+        boundary = Text(
+            "Pong adaptation · Seven features feed an online option selector · No rewinds in formal matches",
+            font=SANS, font_size=14.0, color=C_MUTED,
+        ).move_to([0, 2.80, 0])
+        self.add(boundary)
 
         # ── Left: Persistent Living Pong Court (Challenger Left vs Frozen 5M DQN Right)
         cc = np.array([-3.25, -0.10, 0.0])
@@ -216,11 +221,11 @@ class Act4LivingPongIndago(Slide):
         # CLICK 4: Raw Win Rate Surge + Bridge to Act 5 Equal-Frame Twist
         # ==================================================================
         win_badge = MarkupText(
-            "Indago-Assisted Wins:  <span foreground='#83C167'><b>90.7% – 97.7%</b></span>  (4,500 matches)",
+            "Indago-Assisted Wins:  <span foreground='#83C167'><b>90.7% / 88.7% / 97.7%</b></span>  (Targets 1 / 2 / 3 · 4,500 matches)",
             font=SANS, font_size=16.0, color=C_TEXT,
         ).move_to([0.0, -2.75, 0.0])
         twist_q = Text(
-            "Faster weak-spot discovery — or just more emulator frames? →",
+            "Faster weak-spot discovery — or just more emulator frames? ->",
             font=SERIF, font_size=16.0, slant=ITALIC, color=C_GOLD,
         ).move_to([0.0, -3.32, 0.0])
 

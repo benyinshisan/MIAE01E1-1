@@ -143,9 +143,9 @@ def make_p1_2_benchmark() -> Path:
 
     items = [
         ("随机策略\n（参考基准）", -20.7, 0.0, RED, False, "−20.7"),
-        ("★ 本项目复现\n（2.5M 主档，3 种子）", -6.72, 13.17, GOLD, True, "−6.72 ± 13.17"),
+        ("★ 2.5M 主档\n（混合硬件，3 种子）", -6.72, 13.17, GOLD, True, "−6.72 ± 13.17"),
         ("人类测试者\n（Mnih 等, 2015）", 9.3, 0.0, MUTED, False, "+9.3"),
-        ("★ 本项目复现\n（5.0M 延展，3 种子）", 15.36, 4.61, BLUE, True, "+15.36 ± 4.61"),
+        ("★ 5.0M 配对延展\n（同机 4070 Ti SUPER）", 15.36, 4.61, BLUE, True, "+15.36 ± 4.61"),
         ("Nature DQN 论文\n（50M 帧，最佳权重）", 18.9, 1.3, GREEN, False, "+18.9 ± 1.3"),
     ]
     labels = [it[0] for it in items]
@@ -214,7 +214,7 @@ def make_p1_2_benchmark() -> Path:
 
     ax.text(
         0.5, -0.22,
-        "★ 标星柱为本项目实测复现（3 颗独立种子均值 ± 标准差）；5M 延展全部超越人类基准（+9.3）。",
+        "★ 均值 ± 跨种子样本标准差；2.5M 主档与 5M 延展非同一组样本，不作配对差。",
         transform=ax.transAxes, ha="center", va="top", fontsize=9.6, color=BLUE, fontweight="bold"
     )
 

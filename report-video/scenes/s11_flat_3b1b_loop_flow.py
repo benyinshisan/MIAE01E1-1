@@ -39,8 +39,8 @@ C_MUTED = "#8E99A8"
 C_GOLD = "#F4D03F"
 C_RED = "#E06C75"
 
-SERIF = "DejaVu Serif"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+MONO = "Consolas"
 
 PSEUDO_LINES = [
     "for step in loop:",
@@ -323,7 +323,7 @@ class Flat3b1bLoopFlow(Scene):
             g.add(gre_cell)
             if gre_w > 1.80:
                 g.add(Text(
-                    "argmax Q  →  UP", font=SERIF, font_size=14.0,
+                    "argmax Q  ->  UP", font=SERIF, font_size=14.0,
                     weight=BOLD if is_gre_active else NORMAL,
                     color=C_WHITE if not is_exp_active else "#6B7B8C",
                 ).move_to(gre_cell))
@@ -530,7 +530,7 @@ class Flat3b1bLoopFlow(Scene):
             arc_act = ArcBetweenPoints(cell_center, ai_pad.get_center() + LEFT * 0.35, angle=0.25)
 
             if pong_outcome == "miss_down":
-                new_cap = Text("Explore → DOWN (misses ball)", font=SERIF, font_size=13.0, color=C_GOLD).move_to(pong_caption)
+                new_cap = Text("Explore -> DOWN (misses ball)", font=SERIF, font_size=13.0, color=C_GOLD).move_to(pong_caption)
                 self.play(
                     Create(brace),
                     FadeIn(brace_lbl, shift=DOWN * 0.05),
@@ -547,9 +547,9 @@ class Flat3b1bLoopFlow(Scene):
                 self.play(FadeOut(act_tok, scale=0.5), run_time=0.18)
             else:
                 cap_str = (
-                    "Explore → UP (lucky return)"
+                    "Explore -> UP (lucky return)"
                     if pong_outcome == "lucky_up"
-                    else "Exploit → argmax UP (clean return)"
+                    else "Exploit -> argmax UP (clean return)"
                 )
                 new_cap = Text(cap_str, font=SERIF, font_size=13.0, color=TEAL_HI).move_to(pong_caption)
                 hit_pt = pong_c + np.array([1.92, 0.32, 0])

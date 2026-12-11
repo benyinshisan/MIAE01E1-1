@@ -2,10 +2,12 @@
 
 Replaces old P21-P24 (4 synthetic Manim slides) with one authentic 3Blue1Brown-style
 animated slide showing:
-  - Left: 16 real ALE Pong gameplay clips (0.00M -> 5.00M decision steps, 6x real-time)
-    progressively unfolding into a live 4x4 matrix, every tile continuing to play once revealed.
+  - Left: 16 curated real ALE Pong skill examples, 6x real-time, from early snapshots
+    and archived weights across seeds with calibrated middle-example epsilon.
+    D01-D16 are example IDs, not consecutive training checkpoints.
   - Right: Real 3-seed evaluation curve (+/- 1 std band) + Seed 2 companion trace loaded
-    directly from ``runs/pong-budget-5m-seed{1,2,3}/evaluations.json``, advancing in lockstep.
+    directly from ``runs/pong-budget-5m-seed{1,2,3}/evaluations.json``; independent
+    of the illustrative tile ordering, with no fabricated zero-step measurement.
 
 Usage (production with 16 recorded clips):
   .venv-train/Scripts/python.exe report-video/scripts/render_p21_learning_montage.py \
@@ -165,9 +167,10 @@ def load_real_eval_curves() -> dict:
     for s in (1, 2, 3):
         p = REPO / "runs" / f"pong-budget-5m-seed{s}" / "evaluations.json"
         data = json.loads(p.read_text(encoding="utf-8"))
-        # Prepend exact 0.00M random policy baseline (-20.7) for smooth origin
-        xs = [0.0] + [e["at_frame"] / 4e6 for e in data]
-        ys = [-20.7] + [float(e["mean"]) for e in data]
+        # Plot measured evaluations only. The paper random baseline is a reference,
+        # not a fabricated zero-step measurement of these three seeds.
+        xs = [e["at_frame"] / 4e6 for e in data]
+        ys = [float(e["mean"]) for e in data]
         seeds[s] = (np.array(xs, dtype=np.float64), np.array(ys, dtype=np.float64))
 
     xs = seeds[1][0]
@@ -175,7 +178,6 @@ def load_real_eval_curves() -> dict:
     mean = mat.mean(axis=0)
     # Sample std (ddof=1) matches official P20 figure +15.36 +/- 4.61
     std = mat.std(axis=0, ddof=1)
-    std[0] = 0.0
     return {
         "xs": xs,
         "mean": mean,
@@ -252,13 +254,13 @@ def build_static_backdrop(curves: dict) -> tuple[np.ndarray, dict]:
     d.rectangle([192 * SS, 102 * SS, 1728 * SS, 104 * SS], fill=BORDER_DIM)
     d.rectangle([820 * SS, 101 * SS, 1100 * SS, 105 * SS], fill=C_GREEN)
 
-    sub = "0M → 5.0M 步 16 阶段实机加速演示（6×），同步追踪真实评估得分曲线演化"
+    sub = "左：实机技能示例（跨种子存档；中段调 ε，非连续检查点）｜右：独立的真实三种子学习曲线"
     sb = d.textbbox((0, 0), sub, font=f_sub)
     d.text(((W * SS - (sb[2] - sb[0])) / 2.0, 118 * SS), sub, font=f_sub, fill=C_MUTED)
 
     # ── 2. Left 4x4 Section Header & Blueprint Slots ───────────────────────
-    d.text((GX0 * SS, 172 * SS), "实机演示矩阵 · 0M → 5.0M（4×4 渐进展开）", font=f_sec, fill=C_SOFT)
-    r_note = "6× 实机加速 · 左侧橙拍 CPU  |  右侧绿拍 DQN"
+    d.text((GX0 * SS, 172 * SS), "技能示例矩阵 · D01–D16（非训练时点标签）", font=f_sec, fill=C_SOFT)
+    r_note = "6× 加速 · 橙 CPU / 绿 DQN"
     rb = d.textbbox((0, 0), r_note, font=f_sec_r)
     grid_right = GX0 + 4 * TILE_W + 3 * GAP_X
     d.text((grid_right * SS - (rb[2] - rb[0]), 174 * SS), r_note, font=f_sec_r, fill=C_GREEN)
@@ -273,7 +275,7 @@ def build_static_backdrop(curves: dict) -> tuple[np.ndarray, dict]:
             radius=6 * SS, fill=PANEL_BG, outline=(32, 39, 52), width=2,
         )
         # Subtle corner ticks + waiting step label
-        lbl = f"{GRID_STEPS_M[k]:.2f}M"
+        lbl = f"D{k + 1:02d}"
         lb = d.textbbox((0, 0), lbl, font=f_mono_slot)
         d.text(
             ((x0 + x1) * SS / 2.0 - (lb[2] - lb[0]) / 2.0, (y0 + y1) * SS / 2.0 - (lb[3] - lb[1]) / 2.0 - 4 * SS),
@@ -283,10 +285,10 @@ def build_static_backdrop(curves: dict) -> tuple[np.ndarray, dict]:
     # Stage legend strip below 4x4 grid
     leg_y = GY0 + 4 * TILE_H + 3 * GAP_Y + 14
     stage_items = [
-        (C_CORAL, "0–1.0M 初期随机"),
-        (C_GOLD, "1.3–2.3M 策略萌芽"),
-        (C_CYAN, "2.7–3.7M 拉锯对抗"),
-        (C_GREEN, "4.0–5.0M 超越人类"),
+        (C_CORAL, "0–1M 实存快照"),
+        (C_GOLD, "2.5M / 5M 存档"),
+        (C_CYAN, "中段 ε 经调整"),
+        (C_GREEN, "示例非配对评估"),
     ]
     lx = GX0 * SS
     for col, label in stage_items:
@@ -337,7 +339,7 @@ def build_static_backdrop(curves: dict) -> tuple[np.ndarray, dict]:
         col = C_GOLD if xm == 2.5 else (C_GREEN if xm == 5.0 else C_MUTED)
         d.text((px - (tb[2] - tb[0]) / 2.0, (PY1 + 14) * SS), lbl, font=f_mono_sm, fill=col)
 
-    x_title = "训练进度（百万决策步 · 1M 步 = 4M 原始帧）"
+    x_title = "真实评估：百万决策步（约 4× 名义原始帧）"
     xtb = d.textbbox((0, 0), x_title, font=f_axis_t)
     d.text((((PX0 + PX1) * SS - (xtb[2] - xtb[0])) / 2.0, (PY1 + 46) * SS), x_title, font=f_axis_t, fill=C_FOOT)
 
@@ -412,7 +414,7 @@ def load_clips(clips_dir: Path, allow_preview_fill: bool) -> list[np.ndarray]:
 
 def build_step_pill(step_m: float, accent: tuple[int, int, int], font: ImageFont.FreeTypeFont) -> np.ndarray:
     """Pre-render crisp RGBA micro-pill for a tile's bottom-left corner."""
-    lbl = f"{step_m:.2f}M"
+    lbl = f"D{int(round(step_m * 3)) + 1:02d}"
     pw, ph = 78, 22
     im = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
     dr = ImageDraw.Draw(im)
@@ -441,10 +443,10 @@ def eval_curve_at(xs: np.ndarray, ys: np.ndarray, x: float) -> float:
 
 
 def sample_curve_prefix(xs: np.ndarray, ys: np.ndarray, x_end: float, n_pts: int = 240) -> tuple[np.ndarray, np.ndarray]:
-    if x_end <= 0.0:
-        return np.array([0.0]), np.array([ys[0]])
+    if x_end <= xs[0]:
+        return np.array([xs[0]]), np.array([ys[0]])
     # Dense uniform samples up to x_end plus exact knot points <= x_end for zero rounding drift
-    dense = np.linspace(0.0, x_end, max(2, int(n_pts * (x_end / 5.0)) + 2))
+    dense = np.linspace(xs[0], x_end, max(2, int(n_pts * (x_end / 5.0)) + 2))
     knots = xs[xs < x_end]
     grid = np.unique(np.concatenate([dense, knots, np.array([x_end])]))
     return grid, np.interp(grid, xs, ys)
@@ -612,7 +614,7 @@ def render_video(clips_dir: Path, out_mp4: Path, allow_preview_fill: bool, previ
 
             # Unlocked checkpoint dots along the curve
             for k in range(N_TILES):
-                if t >= TILE_STARTS[k] and GRID_STEPS_M[k] <= cur_step_m + 1e-4:
+                if t >= TILE_STARTS[k] and curves["xs"][0] <= GRID_STEPS_M[k] <= cur_step_m + 1e-4:
                     mx = step_to_px(GRID_STEPS_M[k])
                     my = score_to_py(eval_curve_at(curves["xs"], curves["mean"], GRID_STEPS_M[k]))
                     mc = score_to_color(eval_curve_at(curves["xs"], curves["mean"], GRID_STEPS_M[k]))
@@ -684,7 +686,7 @@ def render_video(clips_dir: Path, out_mp4: Path, allow_preview_fill: bool, previ
         r_hdr = "Pong 评估得分（3 种子均值）"
         rhb = od.textbbox((0, 0), r_hdr, font=fonts["stat_lbl"])
         od.text((1854 - (rhb[2] - rhb[0]), 172), r_hdr, font=fonts["stat_lbl"], fill=(*C_MUTED, 255))
-        sc_str = f"{cur_mean:+.2f}".replace("-", "−")
+        sc_str = f"{cur_mean:+.2f}".replace("-", "−") if cur_step_m >= curves["xs"][0] else "N/A"
         scb = od.textbbox((0, 0), sc_str, font=fonts["stat_score"])
         od.text((1854 - (scb[2] - scb[0]), 194), sc_str, font=fonts["stat_score"], fill=(*cur_col, 255))
 

@@ -44,8 +44,8 @@ C_YELLOW = "#FFD447"
 C_RED = "#F7768E"
 C_PURPLE = "#BB9AF7"
 
-SERIF = "DejaVu Serif"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+MONO = "Consolas"
 
 PSEUDO_LINES = [
     "s0 = save_emulator_state()",

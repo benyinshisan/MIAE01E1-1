@@ -90,6 +90,7 @@ from style_3b1b import (
     C_STATE_FILL,
     COURT_BG,
     FONT_MONO,
+    FONT_SANS,
     TEXT_MAIN,
     PongCourt,
     make_3b1b_node,
@@ -244,11 +245,11 @@ def make_q_bars_stage() -> tuple[VGroup, VGroup]:
         if name == "UP":
             up_row = row
 
-    rows.arrange_in_grid(rows=6, cols=1, buff=0.09, cell_alignment=LEFT)
+    rows.arrange(DOWN, buff=0.22, aligned_edge=LEFT)
     panel = SurroundingRectangle(
         rows,
         color=C_AGENT,
-        buff=0.14,
+        buff=0.20,
         stroke_width=1.8,
         fill_color=COURT_BG,
         fill_opacity=0.55,
@@ -378,7 +379,7 @@ class DQNMechanism(Slide, MovingCameraScene):
         stack_caption = VGroup(
             make_serif("Input tensor:", font_size=24, color=GREY_A),
             make_math("4 × 84 × 84", font_size=26, color=C_STATE),
-            make_serif("grayscale pixels  →  velocity is visible!", font_size=24, color=GREY_A),
+            make_serif("grayscale pixels  ->  velocity is visible!", font_size=24, color=GREY_A),
         ).arrange(RIGHT, buff=0.18)
         stack_caption.to_edge(DOWN, buff=0.46)
 
@@ -438,7 +439,7 @@ class DQNMechanism(Slide, MovingCameraScene):
         pipeline.arrange_in_grid(rows=1, cols=6, buff=0.48)
         if pipeline.width > 12.8:
             pipeline.scale_to_fit_width(12.8)
-        pipeline.move_to(ORIGIN)
+        pipeline.move_to(UP * 0.72)
 
         # Level all 6 visual blocks along a single horizontal axis so every arrow is dead-horizontal
         mid_y = stage_q[0].get_center()[1]
@@ -470,7 +471,34 @@ class DQNMechanism(Slide, MovingCameraScene):
             make_serif("parameters  ·  predicts expected future reward", font_size=23, color=GREY_A),
             make_math("<i>Q</i>(<i>s</i>, <i>a</i>)", font_size=25, color=C_POS),
         ).arrange(RIGHT, buff=0.16)
-        arch_note.to_edge(DOWN, buff=0.45)
+        arch_note.move_to(DOWN * 2.08)
+
+        # First-appearance Q(s, a) symbol explanation strip
+        q_sep = Line([-5.8, -2.48, 0], [5.8, -2.48, 0], color=GREY_D, stroke_width=1.1)
+
+        def _sym_item(sym: str, en: str, desc: str, col: str) -> VGroup:
+            s_tok = Text(f"{sym} ({en})", font=FONT_SANS, font_size=16, color=col)
+            d_tok = Text(f": {desc}", font=FONT_SANS, font_size=15, color=GREY_A)
+            return VGroup(s_tok, d_tok).arrange(RIGHT, buff=0.03)
+
+        q_items = VGroup(
+            _sym_item("Q", "Quality", "expected future return", C_POS),
+            _sym_item("s", "State", "current 4-frame pixels", C_STATE),
+            _sym_item("a", "Action", "one of 6 choices", C_AGENT),
+        ).arrange(RIGHT, buff=0.42)
+        if q_items.width > 12.6:
+            q_items.scale_to_fit_width(12.6)
+        q_items.move_to(DOWN * 2.94)
+        q_legend_box = SurroundingRectangle(
+            q_items,
+            color=GREY_D,
+            buff=0.16,
+            stroke_width=1.0,
+            fill_color=COURT_BG,
+            fill_opacity=0.65,
+            corner_radius=0.10,
+        )
+        q_legend_group = VGroup(q_sep, q_legend_box, q_items)
 
         self.play(
             FadeOut(vel_arrow),
@@ -502,6 +530,7 @@ class DQNMechanism(Slide, MovingCameraScene):
             Circumscribe(up_row, color=YELLOW, buff=0.05, run_time=0.85),
             FadeIn(arch_note, shift=UP * 0.12),
         )
+        self.play(FadeIn(q_legend_group, shift=UP * 0.10), run_time=0.65)
 
         # =====================================================================
         # SLIDE 4: ENGINEERING TRICK 1 — EXPERIENCE REPLAY (arrange_in_grid)
@@ -540,7 +569,7 @@ class DQNMechanism(Slide, MovingCameraScene):
             ).move_to(strip_box.get_center())
             seq_strips.add(VGroup(strip_box, txt))
         seq_strips.arrange_in_grid(rows=4, cols=1, buff=0.14)
-        seq_warn = make_label("Consecutive frames look alike → overfitting!", font_size=16, color=C_NEG)
+        seq_warn = make_label("Consecutive frames look alike -> overfitting!", font_size=16, color=C_NEG)
         left_content = VGroup(seq_header, seq_strips, seq_warn).arrange(DOWN, buff=0.24)
         left_panel_bg = SurroundingRectangle(
             left_content,
@@ -620,6 +649,7 @@ class DQNMechanism(Slide, MovingCameraScene):
             FadeOut(pipeline),
             FadeOut(pipe_arrows),
             FadeOut(arch_note),
+            FadeOut(q_legend_group),
             ReplacementTransform(title, t_replay),
             ReplacementTransform(underline, u_replay),
             run_time=0.75,
@@ -686,11 +716,11 @@ class DQNMechanism(Slide, MovingCameraScene):
             fill_color=COURT_BG,
             fill_opacity=0.80,
         )
-        u_sub = make_label("Target shifts every gradient step → unstable", font_size=15, color=C_NEG)
+        u_sub = make_label("Target shifts every gradient step -> unstable", font_size=15, color=C_NEG)
         unstable_panel = VGroup(u_header, u_box, u_sub).arrange(DOWN, buff=0.16)
 
         # Right Arena: Frozen Target (stable)
-        s_header = make_serif("With Frozen Target Q(θ⁻)", font_size=22, color=C_ENV)
+        s_header = make_serif("With Frozen Target Q(θ−)", font_size=22, color=C_ENV)
         s_box = RoundedRectangle(
             corner_radius=0.12,
             width=arena_w,
@@ -700,7 +730,7 @@ class DQNMechanism(Slide, MovingCameraScene):
             fill_color=COURT_BG,
             fill_opacity=0.80,
         )
-        s_sub = make_label("Sync θ → θ⁻ every 10,000 updates → stable", font_size=15, color=C_POS)
+        s_sub = make_label("Sync θ -> θ− every 10,000 updates -> stable", font_size=15, color=C_POS)
         stable_panel = VGroup(s_header, s_box, s_sub).arrange(DOWN, buff=0.16)
 
         target_grid = VGroup(unstable_panel, stable_panel).arrange_in_grid(rows=1, cols=2, buff=0.75)
@@ -722,7 +752,7 @@ class DQNMechanism(Slide, MovingCameraScene):
         s_online = Dot(radius=0.11, color=C_AGENT).move_to(arena_pt(s_box, -0.62, -0.42))
         s_online_lbl = make_label("Q(θ)", font_size=15, color=C_AGENT).next_to(s_online, DOWN, buff=0.08)
         s_bull = make_bullseye(C_ENV, radius=0.24).move_to(arena_pt(s_box, 0.42, 0.26))
-        s_bull_lbl = make_label("Frozen Q(θ⁻)", font_size=14, color=C_ENV).next_to(s_bull, UP, buff=0.08)
+        s_bull_lbl = make_label("Frozen Q(θ−)", font_size=14, color=C_ENV).next_to(s_bull, UP, buff=0.08)
 
         # Bottom TD Target equation
         td_prefix = make_serif("TD Target:", font_size=24, color=GREY_A)
@@ -817,7 +847,7 @@ class DQNMechanism(Slide, MovingCameraScene):
         n_env = make_3b1b_node("Environment", "Atari Pong · 4×84×84", C_ENV, C_ENV_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
         n_online = make_3b1b_node("Online Q(θ)", "ε-greedy · 1.68M params", C_AGENT, C_AGENT_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
         n_replay = make_3b1b_node("Replay Buffer", "200,000 uint8 ring", C_STATE, C_STATE_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
-        n_target = make_3b1b_node("Target Q(θ⁻)", "Synced every 10k updates", PURPLE_B, C_ENV_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
+        n_target = make_3b1b_node("Target Q(θ−)", "Synced every 10k updates", PURPLE_B, C_ENV_FILL, width=3.2, height=1.08, title_size=24, subtitle_size=14)
 
         system_grid = VGroup(n_env, n_online, n_replay, n_target).arrange_in_grid(
             rows=2, cols=2, buff=(2.7, 1.35)
@@ -876,14 +906,14 @@ class DQNMechanism(Slide, MovingCameraScene):
             stroke_width=2.6,
             tip_length=0.20,
         )
-        l_sync = make_label("Copy θ→θ⁻", font_size=14, color=GOLD_C).next_to(a_sync, RIGHT, buff=0.12)
+        l_sync = make_label("Copy θ->θ−", font_size=14, color=GOLD_C).next_to(a_sync, RIGHT, buff=0.12)
 
         all_arrows = VGroup(a_state, a_act, a_store, a_batch, a_td, a_sync)
         all_labels = VGroup(l_state, l_act, l_store, l_batch, l_td, l_sync)
 
         bridge_line = VGroup(
             make_serif("8 modular components ready.  Does 2.5M steps beat a human?", font_size=23, color=GREY_A),
-            make_serif("→", font_size=25, color=GREY_B),
+            make_serif("->", font_size=25, color=GREY_B),
             make_serif("2.5M Results", font_size=26, color=C_REWARD),
         ).arrange(RIGHT, buff=0.22)
         bridge_line.to_edge(DOWN, buff=0.40)

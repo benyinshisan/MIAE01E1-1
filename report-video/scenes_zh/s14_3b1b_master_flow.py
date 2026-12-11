@@ -162,6 +162,7 @@ class FlatPseudocodeBlock:
 
 class ThreeB1BMasterFlow(Scene):
     def construct(self):
+        self.add(Text("四动作教学示例；项目正式策略输出 6 个动作值", font=SANS, font_size=10.5, color=C_MUTED).move_to([-2.6, 2.74, 0]))
         self.camera.background_color = BG_COLOR
 
         # ── Top-Left Title (Write style) ─────────────────────────────────
@@ -621,7 +622,7 @@ class ThreeB1BMasterFlow(Scene):
             final_u=0.58,
             chosen_slot=4,
             action_name="UP",
-            brace_markup='<i>P</i>(<i>greedy</i> = “UP”) = 1 − <i>ε</i> = 0.95',
+            brace_markup='<i>P</i>(利用分支) = 1 − <i>ε</i> = 0.95',
             is_miss=False,
         )
         self.wait(0.85)

@@ -53,9 +53,9 @@ PSEUDO_LINES = [
     "y      = r + gamma * q_next",
     "q_pred = policy_Q(s, act)",
     "delta  = y - q_pred",
-    "loss   = huber_clip(delta, 1.0)",
-    "policy_Q(s, act) <- grad(loss)",
-    "if step % 10000 == 0: sync()",
+    "loss   = huber_loss(delta, 1.0)",
+    "theta -= learning_rate * grad(loss)",
+    "if updates % 10000 == 0: sync()",
 ]
 
 
@@ -129,6 +129,7 @@ class FlatPseudocodeBlock:
 
 class ThreeB1BQUpdateFlow(Scene):
     def construct(self):
+        self.add(Text("非终止样本教学示例；图中只画 4/6 动作", font=SANS, font_size=10.5, color=C_MUTED).move_to([-2.6, 3.04, 0]))
         self.camera.background_color = BG_COLOR
 
         # ── Top-Left Title ───────────────────────────────────────────────
@@ -268,7 +269,7 @@ class ThreeB1BQUpdateFlow(Scene):
             font=SERIF, font_size=14.2, color=C_WHITE,
         ).move_to([-2.62, -1.96, 0])
         huber_eq = MarkupText(
-            '<i>δ</i> = <i>y</i> − <i>q</i><sub>pred</sub> = <span foreground="#F7768E">1.22</span>  →  <i>L</i><sub>Huber</sub>(<i>δ</i>) = |<i>δ</i>| − 0.5（梯度截断 |<i>g</i>| ≤ 1.0）',
+            '<i>δ</i> = <i>y</i> − <i>q</i><sub>pred</sub> = <span foreground="#F7768E">1.22</span>  →  <i>L</i><sub>Huber</sub>(<i>δ</i>) = |<i>δ</i>| − 0.5（|d<i>L</i>/d<i>δ</i>| ≤ 1.0）',
             font=SERIF, font_size=12.8, color=C_MUTED,
         ).move_to([-2.62, -2.52, 0])
         sync_note = MarkupText(
@@ -357,7 +358,7 @@ class ThreeB1BQUpdateFlow(Scene):
         clamp_top_y = base_y + q_to_h(0.62 + 1.0)
         jaw_top = Line([pol_up_x - 0.34, clamp_top_y, 0], [pol_up_x + 0.34, clamp_top_y, 0], color=C_GREEN, stroke_width=3.2)
         jaw_bot = Line([pol_up_x - 0.34, pol_top_y, 0], [pol_up_x + 0.34, pol_top_y, 0], color=C_GREEN, stroke_width=3.2)
-        huber_badge = Text("Huber 截断 |g| ≤ 1.0", font=MONO, font_size=10.5, color=C_GREEN, weight=BOLD).next_to(jaw_top, LEFT, buff=0.10)
+        huber_badge = Text("Huber: |dL/dδ| ≤ 1.0", font=MONO, font_size=10.5, color=C_GREEN, weight=BOLD).next_to(jaw_top, LEFT, buff=0.10)
 
         self.play(
             code.step_to(4),

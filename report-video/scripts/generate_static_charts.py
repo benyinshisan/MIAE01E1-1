@@ -13,7 +13,7 @@ import matplotlib.patches as patches
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CHARTS_DIR = REPO_ROOT / "report-video" / "cache" / "charts"
+CHARTS_DIR = REPO_ROOT / "report-video" / "cache_en" / "charts"
 
 # Theme 1 · Minimalist Dark Academic / 3b1b Borderless Blackboard Palette
 BG = "#0F1115"
@@ -41,7 +41,7 @@ plt.rcParams.update({
     "xtick.color": MUTED,
     "ytick.color": TEXT,
     "text.color": TEXT,
-    "font.family": "DejaVu Sans",
+    "font.family": "Segoe UI",
     "savefig.facecolor": BG,
     "savefig.edgecolor": BG,
 })
@@ -113,56 +113,89 @@ def make_p1_arena() -> Path:
     )
     ax.add_patch(dqn)
     ax.text(9.55, 2.25, "Nature DQN (PyTorch)", color=GREEN, fontsize=11, ha="center", fontweight="bold")
-    ax.text(9.55, 1.78, "3 Conv → FC512 → Q(s, a)", color=TEXT, fontsize=9.5, ha="center", family="DejaVu Sans Mono")
+    ax.text(9.55, 1.78, "3 Conv → FC512 → Q(s, a)", color=TEXT, fontsize=9.5, ha="center", family="Consolas")
     acts = [("NOOP", 0.45, MUTED), ("UP", 0.92, GOLD), ("DOWN", 0.30, MUTED)]
     for idx, (lbl, val, col) in enumerate(acts):
         y = 1.44 - idx * 0.20
-        ax.text(8.35, y, lbl, color=col, fontsize=8.2, va="center", family="DejaVu Sans Mono", fontweight="bold")
+        ax.text(8.35, y, lbl, color=col, fontsize=8.2, va="center", family="Consolas", fontweight="bold")
         ax.add_patch(patches.Rectangle((9.05, y - 0.055), val * 1.65, 0.11, facecolor=col, alpha=0.88))
 
     return save_fig(fig, "chart_p1_arena.png")
 
 
 def make_p1_2_benchmark() -> Path:
-    """Page 2 visual: Pong Score Spectrum (Random -> Human -> Nature DQN)."""
-    fig, ax = plt.subplots(figsize=(7.6, 5.2))
+    """P20: keep the mixed-HW primary and paired RTX 4070 extension separate."""
+    fig, ax = plt.subplots(figsize=(8.4, 5.8))
     fig.patch.set_facecolor(BG)
     ax.set_facecolor(PANEL)
 
-    labels = ["Random Policy", "Human Tester\n(Mnih et al., 2015)", "Nature DQN\n(50M frames, best ckpt)"]
-    vals = [-20.7, 9.3, 18.9]
-    colors = [RED, GOLD, GREEN]
-    y_pos = np.arange(len(labels))
+    items = [
+        ("Random Policy\n(reference)", -20.7, 0.0, RED, False, "−20.7"),
+        ("2.5M PRIMARY\n(Mixed HW · issue 28)", -6.72, 13.17, GOLD, True, "−6.72 ± 13.17"),
+        ("2.5M Paired Start\n(RTX 4070 · issue 41)", -14.50, 0.64, MUTED, False, "−14.50 ± 0.64"),
+        ("Human Tester\n(Mnih et al., 2015)", 9.3, 0.0, MUTED, False, "+9.3"),
+        ("5.0M MATCHED EXTENSION\n(Paired RTX 4070 · issue 41)", 15.36, 4.61, BLUE, True, "+15.36 ± 4.61"),
+        ("Nature DQN\n(50M frames · best checkpoint)", 18.9, 1.3, GREEN, False, "+18.9 ± 1.3"),
+    ]
+    labels = [it[0] for it in items]
+    vals = [it[1] for it in items]
+    errs = [it[2] for it in items]
+    colors = [it[3] for it in items]
+    is_ours = [it[4] for it in items]
+    txt_lbls = [it[5] for it in items]
+    y_pos = np.arange(len(items))
 
-    ax.axvline(0, color=DIM, lw=1.3, linestyle="--")
-    ax.axvline(9.3, color=GOLD, lw=1.2, linestyle=":", alpha=0.7)
+    ax.axhspan(1 - 0.39, 1 + 0.39, color=GOLD, alpha=0.07, zorder=0)
+    ax.axhspan(4 - 0.39, 4 + 0.39, color=BLUE, alpha=0.10, zorder=0)
+    ax.axvline(0, color=DIM, lw=1.2, linestyle="--", zorder=1)
+    ax.axvline(9.3, color=GOLD, lw=1.4, linestyle=":", alpha=0.85, zorder=1)
+    ax.text(9.6, 5.46, "Human +9.3", color=GOLD, fontsize=9.2, fontweight="bold", va="top", ha="left")
 
-    ax.barh(y_pos, vals, height=0.48, color=colors, alpha=0.88, edgecolor="none")
-    ax.errorbar(18.9, 2, xerr=1.3, fmt="none", ecolor=TEXT, elinewidth=2.0, capsize=5)
-
-    for y, v, c in zip(y_pos, vals, colors):
+    for y, v, err, col, ours, tlbl in zip(y_pos, vals, errs, colors, is_ours, txt_lbls):
+        ax.barh(
+            y, v, height=0.54 if ours else 0.46,
+            color=col, alpha=0.95 if ours else 0.68,
+            edgecolor=TEXT if ours else "none",
+            linewidth=1.8 if ours else 0.0,
+            zorder=3,
+        )
+        if err > 0:
+            ax.errorbar(v, y, xerr=err, fmt="none", ecolor=TEXT, elinewidth=1.8, capsize=4.5, zorder=4)
         if v < 0:
-            ax.text(v - 0.8, y, f"{v:+.1f}", color=c, va="center", ha="right", fontsize=12, fontweight="bold")
+            if err > 0:
+                ax.text(
+                    v, y + 0.33, tlbl, color=GOLD if ours else col,
+                    va="bottom", ha="center", fontsize=10.2,
+                    fontweight="bold", zorder=6,
+                    bbox=dict(facecolor=BG, edgecolor="none", alpha=0.86, pad=1.1),
+                )
+            else:
+                ax.text(v - 0.8, y, tlbl, color=col, va="center", ha="right", fontsize=10.5, fontweight="bold", zorder=5)
         else:
-            lbl = f"{v:+.1f} ± 1.3" if y == 2 else f"{v:+.1f}"
-            ax.text(v + (1.8 if y == 2 else 0.8), y, lbl, color=c, va="center", ha="left", fontsize=12, fontweight="bold")
+            offset_x = v + err + 0.9 if err > 0 else v + 0.8
+            ax.text(
+                offset_x, y, tlbl, color=BLUE if (ours and v > 0) else col,
+                va="center", ha="left", fontsize=11.0 if ours else 10.5,
+                fontweight="bold", zorder=5,
+            )
 
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(labels, fontsize=11, fontweight="bold")
-    ax.set_xlim(-27, 29)
-    ax.set_xlabel("Single-Player Atari Pong Score  (Range: -21 to +21)", fontsize=10.5, color=MUTED, labelpad=8)
-    ax.set_title("Published Atari Pong Reference Benchmarks", fontsize=13.5, fontweight="bold", color=TEXT, pad=12)
-    ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.5)
+    ytick_objs = ax.set_yticklabels(labels, fontsize=9.8, fontweight="bold")
+    for idx, tick in enumerate(ytick_objs):
+        tick.set_color((BLUE if vals[idx] > 0 else GOLD) if is_ours[idx] else TEXT)
+    ax.set_xlim(-29.5, 35.5)
+    ax.set_ylim(-0.6, 5.65)
+    ax.set_xlabel("Single-Player Atari Pong Score  (range −21 to +21)", fontsize=10.5, color=MUTED, labelpad=8)
+    ax.set_title("Replication Results · Primary and Paired Extension Kept Separate", fontsize=13.0, fontweight="bold", color=TEXT, pad=12)
+    ax.grid(axis="x", color=GRID, linestyle="--", alpha=0.45)
     ax.set_axisbelow(True)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
-
     ax.text(
-        0.5, -0.24,
-        "Why Pong? Clean pixel geometry (ball + 2 paddles) enables deep causal & search audits on student GPUs.",
-        transform=ax.transAxes, ha="center", va="top", fontsize=9.8, color=TEAL, style="italic"
+        0.5, -0.20,
+        "Distinct cohorts: issue-28 mixed-HW primary ≠ issue-41 paired extension; no −6.72 → +15.36 paired claim.",
+        transform=ax.transAxes, ha="center", va="top", fontsize=9.4, color=BLUE, fontweight="bold",
     )
-
     return save_fig(fig, "chart_p1_2_benchmark.png")
 
 
@@ -470,7 +503,7 @@ def make_p4_2_forest(contrasts: list[dict]) -> Path:
     ax.set_facecolor(PANEL)
 
     ax.axvline(0.0, color=RED, linestyle="--", lw=2.0, zorder=2)
-    ax.text(0.4, 5.45, "0 pp (No Advantage)", color=RED, fontsize=9.5, fontweight="bold")
+    ax.text(0.4, 5.45, "0 pp Reference", color=RED, fontsize=9.5, fontweight="bold")
 
     y_pos = np.arange(len(rows))[::-1]
     for y, (lbl, t, comp, col) in zip(y_pos, rows):
@@ -480,7 +513,7 @@ def make_p4_2_forest(contrasts: list[dict]) -> Path:
         ax.errorbar(d, y, xerr=[[d - lo], [hi - d]], fmt="o", color=col, ecolor=col,
                     markersize=9.5, elinewidth=2.8, capsize=5.5, zorder=4)
         ax.text(hi + 0.7, y, f"{d:+.1f} [{lo:+.1f}, {hi:+.1f}]", color=col,
-                va="center", ha="left", fontsize=9.8, fontweight="bold", family="DejaVu Sans Mono")
+                va="center", ha="left", fontsize=9.8, fontweight="bold", family="Consolas")
 
     ax.axhline(2.5, color=BORDER, linestyle=":", lw=1.2)
 
@@ -621,7 +654,7 @@ def make_act5_equal_frame(contrasts: list[dict]) -> Path:
     # Subtle highlight band around zero
     ax.axvspan(-0.3, 0.3, color=RED, alpha=0.14, zorder=1)
     ax.axvline(0.0, color=RED, linestyle="--", lw=2.4, zorder=2)
-    ax.text(0.5, 5.58, "0 pp  (No Advantage)", color=RED, fontsize=11.5, fontweight="bold")
+    ax.text(0.5, 5.58, "0 pp  Reference", color=RED, fontsize=11.5, fontweight="bold")
 
     y_pos = np.arange(len(rows))[::-1]
     for y, (lbl, t, comp, col, is_primary) in zip(y_pos, rows):
@@ -636,7 +669,7 @@ def make_act5_equal_frame(contrasts: list[dict]) -> Path:
         ax.text(hi + 0.9, y, f"{d:+.1f} pp  [{lo:+.1f}, {hi:+.1f}]", color=col,
                 va="center", ha="left", fontsize=11.2 if is_primary else 10.2,
                 fontweight="bold" if is_primary else "normal",
-                family="DejaVu Sans Mono", alpha=alp)
+                family="Consolas", alpha=alp)
 
     ax.axhline(2.5, color=BORDER, linestyle=":", lw=1.4)
     ax.text(-12.8, 2.66, "PRIMARY · INDAGO", color=GREEN, fontsize=9.5, fontweight="bold")

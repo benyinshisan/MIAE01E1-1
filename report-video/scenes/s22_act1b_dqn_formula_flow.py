@@ -24,9 +24,9 @@ GREEN = "#83C167"
 RED = "#E06C75"
 SLATE = "#64748B"
 
-FONT_SERIF = "Liberation Serif"
-FONT_SANS = "Liberation Sans"
-FONT_MONO = "Liberation Mono"
+FONT_SERIF = "Georgia"
+FONT_SANS = "Segoe UI"
+FONT_MONO = "Consolas"
 
 
 def mtex(markup: str, size: float = 28, color: str = TEXT_MAIN) -> MarkupText:
@@ -210,7 +210,7 @@ class Act1bDQNFormulaFlow(Slide):
         ).move_to(UP * 0.55)
 
         grad_eq = mtex(
-            "θ  ←  θ  −  α ∇<sub>θ</sub> ℒ(θ)",
+            "θ  <-  θ  −  α ∇<sub>θ</sub> ℒ(θ)",
             size=25,
             color=TEXT_MUTED,
         ).next_to(loss_eq, DOWN, buff=0.32)
@@ -291,7 +291,7 @@ class Act1bDQNFormulaFlow(Slide):
         tn_sub = Text("Keep target y steady\ninstead of chasing a moving goalpost", font=FONT_SANS, font_size=14, color=TEXT_MUTED, line_spacing=1.2).move_to(stab_right_x + DOWN * 1.92)
 
         bridge = Text(
-            "Algorithm ready. Now let's watch it actually learn Pong →",
+            "Algorithm ready. Now let's watch it actually learn Pong ->",
             font=FONT_SERIF, slant=ITALIC, font_size=21, color=GOLD,
         ).to_edge(DOWN, buff=0.35)
 

@@ -198,7 +198,7 @@ def build_p20_replication(slide) -> None:
     add_header(
         slide,
         "第二幕 · Nature DQN 单人复现总览",
-        "2.5M 步尚未达标；延长至 5M 同机配对步数后，3 颗种子全部超越人类基准",
+        "主档与配对延展分别报告：同机 2.5M −14.50 → 5M +15.36，3/3 种子超越人类线",
         accent=C_GREEN,
     )
 
@@ -207,7 +207,7 @@ def build_p20_replication(slide) -> None:
     add_stat_anchor(
         slide, 12.6, 2.35, 6.6,
         "+15.36", "5M 同机配对延展均分",
-        "较 2.5M (−6.72) 大幅跃升 · 3 颗种子全部超越人类 (+9.3)",
+        "同机 2.5M −14.50 ± 0.64 → 5M +15.36 ± 4.61；增益 +29.86 ± 4.32",
         C_GREEN, num_size=44,
     )
     add_stat_anchor(
@@ -225,8 +225,8 @@ def build_p20_replication(slide) -> None:
 
     add_text(
         slide, 0.8, 10.48, 17.2, 0.45,
-        "单人环境 ALE/Pong-v5 · 最终权重独立评测 30 局均值（ε = 0.05）。",
-        FONT_SANS, 14.5, C_FOOT,
+        "论文：50M frames / 每游戏独立模型（49 游戏）；本项目：2.5M / 5M decisions ≈ 10M / 20M 名义原始帧。",
+        FONT_SANS, 12.5, C_FOOT,
     )
 
 
@@ -293,7 +293,7 @@ def build_p35_act5_winrates(slide) -> None:
     set_bg(slide)
     add_header(
         slide,
-        "第五幕 · 初看之下，Indago 胜率似乎遥遥领先",
+        "第五幕 · 初看之下，Indago 的完整对局胜率很高",
         "针对 3 个冻结 5M DQN 冠军完成 4,500 场完整双人对局",
         accent=C_GREEN,
     )
@@ -331,7 +331,7 @@ def build_p36_act5_equal_frame(slide) -> None:
     add_header(
         slide,
         "第五幕 · 剧情反转：把每一帧模拟器成本算清楚",
-        "当普通在线学习获得完全相同的模拟器帧数时，Indago 的净优势归零",
+        "等帧预算下，三个目标均未检出可靠净优势；置信区间跨零不等于证明效果为零",
         accent=C_GOLD,
     )
 
@@ -339,7 +339,7 @@ def build_p36_act5_equal_frame(slide) -> None:
 
     add_stat_anchor(
         slide, 13.15, 2.25, 6.1,
-        "~0 pp 净差", "等帧预算下的 Indago 净增益",
+        "未检出净优势", "等帧预算下的 Indago 净增益",
         "+1.3、+1.0、+1.7 百分点 —— 三条 95% 区间全部跨零",
         C_GOLD, num_size=38,
     )
@@ -352,7 +352,7 @@ def build_p36_act5_equal_frame(slide) -> None:
     add_cue_block(
         slide, 13.25, 6.45, 5.95, 1.50,
         "2 · 无可靠净优势",
-        "Indago 在全部 3 个目标上的误差棒均跨越 0，表面高胜率主要来自额外帧预算。",
+        "全部 3 个目标的 95% 区间均跨 0；当前样本不足以证明稳定增益或效果等于零。",
         C_GREEN, kicker_size=19, body_size=15,
     )
     add_cue_block(
@@ -429,13 +429,13 @@ def build_p38_act5_takeaway(slide) -> None:
     add_cue_block(
         slide, 1.0, 5.95, 5.5, 3.35,
         "01 · 诚实对齐预算",
-        "2.5M 步未达人类线（−6.72），5M 同机配对步数全线超越人类（+15.36 vs +9.3）。\n\n在等帧预算下，Indago 的表面高胜率归零（~0 pp）。",
+        "混合硬件主档 2.5M：−6.72；同机配对延展：−14.50 → +15.36（5M）。\n\n等帧下未检出 Indago 可靠净优势；区间跨零不证明零效果。",
         C_GREEN, kicker_size=21, body_size=15.5,
     )
     add_cue_block(
         slide, 7.25, 5.95, 5.5, 3.35,
         "02 · 验证因果与数值",
-        "在 61–64 / 64 个开局家族中，球路尚未分化前，左拍合法移动即可改写冻结 DQN 的动作。\n\n关闭 TF32 可恢复 4/4 精确回放。",
+        "在 61–64 / 64 个开局家族中，球路尚未分化前，左拍合法移动即可改写冻结 DQN 的动作。\n\n固定权重推理中，关闭 TF32 恢复 4/4 精确回放。",
         C_RED, kicker_size=21, body_size=15.5,
     )
     add_cue_block(
@@ -455,23 +455,26 @@ def build_p39_credits(slide) -> None:
         accent=C_CYAN,
     )
 
-    add_line(slide, 1.6, 2.75, 0.05, 3.20, C_CYAN)
+    add_line(slide, 1.6, 2.75, 0.05, 3.80, C_CYAN)
     add_text(slide, 1.95, 2.72, 7.6, 0.50, "团队成员与分工", FONT_SERIF, 24, C_CYAN, bold=True)
     add_text(
-        slide, 1.95, 3.38, 7.6, 2.65,
-        "黄俊皓（2260032112）\n"
-        "ReplayBuffer · Trainer · 第一幕\n\n"
-        "沈坤龙（2260031685）\n"
-        "环境封装 · 5M 延展训练 · 第二至三幕\n\n"
-        "陈博文（2260031814）\n"
-        "QNetwork · 因果与 Indago 审计 · 第四至五幕",
-        FONT_SANS, 17.0, C_SOFT, line_spacing=1.28,
+        slide, 1.95, 3.38, 7.6, 3.30,
+        "黄俊皓（2260032112）· 第一幕\n"
+        "回放缓冲区与训练主循环\n"
+        "跨模块测试与 Windows 独立验收\n\n"
+        "沈坤龙（2260031685）· 第二至三幕\n"
+        "Atari 环境、5M 延展训练与像素挑战者\n"
+        "制作当前 38 页中英文动画 PPT\n\n"
+        "陈博文（2260031814）· 第四至五幕\n"
+        "QNetwork、Agent/Runner 与独立评估器\n"
+        "因果与等帧实验、课程报告及 16 页初版 PPT",
+        FONT_SANS, 15.5, C_SOFT, line_spacing=1.15,
     )
 
-    add_line(slide, 10.6, 2.75, 0.05, 3.20, C_GOLD)
+    add_line(slide, 10.6, 2.75, 0.05, 3.80, C_GOLD)
     add_text(slide, 10.95, 2.72, 7.8, 0.50, "参考文献与学术诚信声明", FONT_SERIF, 24, C_GOLD, bold=True)
     add_text(
-        slide, 10.95, 3.38, 7.8, 2.65,
+        slide, 10.95, 3.38, 7.8, 3.30,
         "• Mnih et al., Nature 518 (2015) — Nature DQN\n"
         "• Biagiola & Tonella, ACM TOSEM (2024) — Indago\n"
         "• PyTorch · ALE-Py · Gymnasium · PettingZoo\n"
@@ -497,11 +500,13 @@ def build_p39_credits(slide) -> None:
 # VIDEO EMBEDDING & LOSSLESS CONCAT
 # ---------------------------------------------------------------------------
 
-def extract_frame(mp4_path: Path, out_png: Path, end_frame: bool = False) -> Path:
+def extract_frame(mp4_path: Path, out_png: Path, end_frame: bool = False, seek: float | None = None) -> Path:
     out_png.parent.mkdir(parents=True, exist_ok=True)
     cmd = [FFMPEG, "-y"]
     if end_frame:
         cmd += ["-sseof", "-0.08"]
+    elif seek is not None:
+        cmd += ["-ss", f"{seek:.2f}"]
     cmd += ["-i", str(mp4_path), "-frames:v", "1", str(out_png)]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return out_png
@@ -564,14 +569,15 @@ def attach_autoplay(slide, movie_shape_id: int) -> None:
     slide._element.append(etree.fromstring(xml))
 
 
-def embed_video(prs: Presentation, mp4_path: Path, poster_dir: Path, stem: str, page: list[int], backup: bool) -> None:
+def embed_video(prs: Presentation, mp4_path: Path, poster_dir: Path, stem: str, page: list[int], backup: bool,
+                poster_seek: float | None = None) -> None:
     sl = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(sl)
     if backup:
         png = extract_frame(mp4_path, poster_dir / f"end_{stem}.png", end_frame=True)
         sl.shapes.add_picture(str(png), 0, 0, width=SLIDE_W, height=SLIDE_H)
     else:
-        png = extract_frame(mp4_path, poster_dir / f"start_{stem}.png", end_frame=False)
+        png = extract_frame(mp4_path, poster_dir / f"start_{stem}.png", end_frame=False, seek=poster_seek)
         mv = sl.shapes.add_movie(str(mp4_path), 0, 0, width=SLIDE_W, height=SLIDE_H, poster_frame_image=str(png), mime_type="video/mp4")
         attach_autoplay(sl, mv.shape_id)
     add_page_num(sl, page[0])
@@ -615,7 +621,7 @@ def build_story_deck(backup: bool = False) -> Presentation:
     add_static(build_p20_replication)                                                                            # P20
     embed_video(prs, resolve_p21_montage(), CACHE_DIR / "posters_story/code", "p21_montage", page, backup)        # P21
     add_anim_groups(prs, "ChallengerStoryBridge", [[0], [1]], page, backup)                                      # P22–P23
-    embed_video(prs, RENDERS_DIR / "p24_challenger_21_2_zh_1080p30.mp4", CACHE_DIR / "posters_story/code", "p24_demo", page, backup) # P24
+    embed_video(prs, RENDERS_DIR / "p24_challenger_21_2_zh_1080p30.mp4", CACHE_DIR / "posters_story/code", "p24_demo", page, backup, poster_seek=9.5) # P24
     add_anim_groups(prs, "ChallengerStoryBridge", [[3]], page, backup)                                           # P25
 
     # Act 3 (P26–P29)

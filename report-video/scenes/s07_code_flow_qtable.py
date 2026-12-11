@@ -52,7 +52,7 @@ def make_pseudo_line(code: str, font_size: int = 13.5) -> MarkupText:
         parts.append(f'<span foreground="{hex_col}">{html.escape(chunk)}</span>')
     return MarkupText(
         "".join(parts),
-        font="Liberation Mono",
+        font="Consolas",
         font_size=font_size,
         disable_ligatures=True,
     )
@@ -80,7 +80,7 @@ class CompactPseudocodeCard:
             Dot(radius=0.05, color="#27C93F"),
         ).arrange(RIGHT, buff=0.08).align_to(self.titlebar, LEFT).shift(RIGHT * 0.16).set_y(ty)
 
-        tab = Text(title, font="Liberation Mono", font_size=12.5, color=VSCODE_TEXT)
+        tab = Text(title, font="Consolas", font_size=12.5, color=VSCODE_TEXT)
         tab.next_to(dots, RIGHT, buff=0.20).set_y(ty)
 
         self.code_mobs: list[MarkupText] = []
@@ -126,7 +126,7 @@ def make_mini_pong(width: float = 4.95, height: float = 2.25) -> dict:
         fill_color="#11151C", fill_opacity=1.0,
         stroke_color=STAGE_BORDER, stroke_width=1.6,
     )
-    lbl = Text("Game Context:  s  →  UP  →  s'", font="Liberation Sans", font_size=13, color=C_TEAL, weight=BOLD)
+    lbl = Text("Game Context:  s  ->  UP  ->  s'", font="Segoe UI", font_size=13, color=C_TEAL, weight=BOLD)
     lbl.align_to(box, UL).shift(RIGHT * 0.16 + DOWN * 0.10)
 
     # Dashed center net
@@ -154,7 +154,7 @@ def make_mini_pong(width: float = 4.95, height: float = 2.25) -> dict:
         p_right.get_top() + UP * 0.02, p_right.get_top() + UP * 0.46,
         buff=0, color=C_BLUE, stroke_width=3.2, max_tip_length_to_length_ratio=0.45,
     )
-    up_txt = Text("UP", font="Liberation Mono", font_size=11, color=C_BLUE, weight=BOLD).next_to(up_arr, LEFT, buff=0.06)
+    up_txt = Text("UP", font="Consolas", font_size=11, color=C_BLUE, weight=BOLD).next_to(up_arr, LEFT, buff=0.06)
 
     grp = VGroup(box, lbl, net, p_left, p_right, ball, up_arr, up_txt)
     return {"group": grp, "box": box, "p_right": p_right, "ball": ball, "up_arr": up_arr, "up_txt": up_txt}
@@ -177,7 +177,7 @@ def make_bar_chart_panel(
         stroke_color=accent, stroke_width=1.7,
     ).move_to([center_x, base_y + panel_h / 2.0 - 0.65, 0])
 
-    t = Text(title, font="Liberation Sans", font_size=15, color=accent, weight=BOLD)
+    t = Text(title, font="Segoe UI", font_size=15, color=accent, weight=BOLD)
     t.move_to([center_x, panel.get_top()[1] - 0.28, 0])
 
     baseline = Line(
@@ -197,7 +197,7 @@ def make_bar_chart_panel(
             stroke_color=C_WHITE, stroke_width=1.1,
         )
         b.move_to([x, base_y + h / 2.0, 0])
-        lbl = Text(act, font="Liberation Mono", font_size=11.5, color=C_MUTED, weight=BOLD)
+        lbl = Text(act, font="Consolas", font_size=11.5, color=C_MUTED, weight=BOLD)
         lbl.move_to([x, base_y - 0.24, 0])
         bars.append(b)
         labels.append(lbl)
@@ -212,7 +212,7 @@ def make_caption(msg: str, accent: str = C_GOLD) -> VGroup:
         fill_color="#1B2028", fill_opacity=1.0,
         stroke_color=accent, stroke_width=1.5,
     ).to_edge(DOWN, buff=0.16)
-    txt = Text(msg, font="Liberation Sans", font_size=15.5, color=C_WHITE, weight=BOLD).move_to(pill)
+    txt = Text(msg, font="Segoe UI", font_size=15.5, color=C_WHITE, weight=BOLD).move_to(pill)
     if txt.width > 12.7:
         txt.scale(12.7 / txt.width)
     return VGroup(pill, txt)
@@ -223,9 +223,9 @@ class CodeFlowVisualQUpdate(Scene):
         self.camera.background_color = BG_CANVAS
 
         # Header
-        title = Text("How One Training Step Reshapes Q-Values", font="Liberation Sans", font_size=28, color=C_WHITE, weight=BOLD)
+        title = Text("How One Training Step Reshapes Q-Values", font="Segoe UI", font_size=28, color=C_WHITE, weight=BOLD)
         title.to_edge(UP, buff=0.18)
-        sub = Text("Visualizing DQN's TD Backup, Error Clipping & Target Sync — Zero Number Clutter", font="Liberation Sans", font_size=14.5, color=C_MUTED)
+        sub = Text("Visualizing DQN's TD Backup, Error Clipping & Target Sync — Zero Number Clutter", font="Segoe UI", font_size=14.5, color=C_MUTED)
         sub.next_to(title, DOWN, buff=0.06)
         hline = Line(LEFT * 6.5, RIGHT * 6.5, color=C_BLUE, stroke_width=1.8).next_to(sub, DOWN, buff=0.08)
         self.play(FadeIn(VGroup(title, sub, hline), run_time=0.5))
@@ -237,7 +237,7 @@ class CodeFlowVisualQUpdate(Scene):
             "err = clip(y - q, -1, +1)",
             "Q_policy(s)[action] += α * err",
             "# every 10,000 updates:",
-            "Q_target ← Q_policy",
+            "Q_target <- Q_policy",
         ]
         code_card = CompactPseudocodeCard("agent_update.py (pseudocode)", pseudo_lines, width=4.95, height=3.15)
         code_card.group.move_to([4.12, 1.00, 0])
@@ -288,7 +288,7 @@ class CodeFlowVisualQUpdate(Scene):
             corner_radius=0.04, width=0.56, height=0.50,
             fill_color=C_GOLD, fill_opacity=0.88, stroke_color=C_WHITE, stroke_width=1.0,
         ).move_to([target_ch["xs"][2], base_y + 2.95 + 0.25, 0])
-        r_lbl = Text("+r", font="Liberation Mono", font_size=12, color="#16181D", weight=BOLD).move_to(r_cap)
+        r_lbl = Text("+r", font="Consolas", font_size=12, color="#16181D", weight=BOLD).move_to(r_cap)
 
         # Golden horizontal dashed Target Line y shooting from Target chart across to Policy chart!
         target_line = DashedLine(
@@ -298,7 +298,7 @@ class CodeFlowVisualQUpdate(Scene):
         )
         y_tag = VGroup(
             RoundedRectangle(corner_radius=0.06, width=1.18, height=0.34, fill_color="#332A12", fill_opacity=1.0, stroke_color=C_GOLD, stroke_width=1.5),
-            Text("Target y", font="Liberation Mono", font_size=12, color=C_GOLD, weight=BOLD),
+            Text("Target y", font="Consolas", font_size=12, color=C_GOLD, weight=BOLD),
         )
         y_tag[1].move_to(y_tag[0])
         y_tag.move_to([policy_ch["panel"].get_left()[0] + 0.85, target_y_level + 0.28, 0])
@@ -322,7 +322,7 @@ class CodeFlowVisualQUpdate(Scene):
             [gap_x, gap_bot, 0], [gap_x, gap_top, 0],
             buff=0, color=C_RED, stroke_width=4.5, max_tip_length_to_length_ratio=0.14,
         )
-        err_lbl = Text("large error!", font="Liberation Sans", font_size=12.5, color=C_RED, weight=BOLD)
+        err_lbl = Text("large error!", font="Segoe UI", font_size=12.5, color=C_RED, weight=BOLD)
         err_lbl.next_to(err_arrow, RIGHT, buff=0.10)
 
         self.play(code_card.step_to(1), Transform(cap, cap2), *dim_p, pol_glow, Create(sel_ring), run_time=0.85)
@@ -336,7 +336,7 @@ class CodeFlowVisualQUpdate(Scene):
             [gap_x - 0.42, clamped_top, 0], [gap_x + 0.42, clamped_top, 0],
             color=C_GREEN, stroke_width=3.2,
         )
-        clamp_tag = Text("clip ≤ 1", font="Liberation Mono", font_size=11.5, color=C_GREEN, weight=BOLD)
+        clamp_tag = Text("clip ≤ 1", font="Consolas", font_size=11.5, color=C_GREEN, weight=BOLD)
         clamp_tag.next_to(clamp_bar, RIGHT, buff=0.08)
 
         clamped_arrow = Arrow(
@@ -373,7 +373,7 @@ class CodeFlowVisualQUpdate(Scene):
         self.play(*[policy_ch["bars"][i].animate.set_opacity(0.80) for i in (0, 1, 3)], FadeOut(sel_ring), run_time=0.55)
         self.wait(1.3)
 
-        # --- STEP 5: Line 5 -> Q_target ← Q_policy (Wave sync morphs Target bars to match Policy!) ---
+        # --- STEP 5: Line 5 -> Q_target <- Q_policy (Wave sync morphs Target bars to match Policy!) ---
         cap5 = make_caption("Step 5: Every 10,000 updates, Target Net θ⁻ syncs its bar heights to match Policy θ", C_GOLD)
         sync_arc = CurvedArrow(
             policy_ch["panel"].get_top() + UP * 0.05 + RIGHT * 0.4,
@@ -391,7 +391,7 @@ class CodeFlowVisualQUpdate(Scene):
             ).move_to([target_ch["xs"][i], base_y + nh / 2.0, 0])
             morph_t.append(Transform(target_ch["bars"][i], nb))
 
-        new_t_title = Text("Target Net  Q(s', a'; θ⁻) ✓", font="Liberation Sans", font_size=15, color=C_GOLD, weight=BOLD)
+        new_t_title = Text("Target Net  Q(s', a'; θ⁻) ✓", font="Segoe UI", font_size=15, color=C_GOLD, weight=BOLD)
         new_t_title.move_to(target_ch["title"])
 
         self.play(

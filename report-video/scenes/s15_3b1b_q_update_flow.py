@@ -12,7 +12,6 @@ import sys
 from pathlib import Path
 
 from manim import *
-from manim_themes.manim_theme import apply_theme
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -45,17 +44,17 @@ C_YELLOW = "#FFD447"
 C_RED = "#F7768E"
 C_PURPLE = "#BB9AF7"
 
-SERIF = "DejaVu Serif"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+MONO = "Consolas"
 
 PSEUDO_LINES = [
     "q_next = max_a target_Q(s', a)",
     "y      = r + gamma * q_next",
     "q_pred = policy_Q(s, act)",
     "delta  = y - q_pred",
-    "loss   = huber_clip(delta, 1.0)",
-    "policy_Q(s, act) <- grad(loss)",
-    "if step % 10000 == 0: sync()",
+    "loss   = huber_loss(delta, 1.0)",
+    "theta -= learning_rate * grad(loss)",
+    "if updates % 10000 == 0: sync()",
 ]
 
 
@@ -128,14 +127,6 @@ class FlatPseudocodeBlock:
 
 
 class ThreeB1BQUpdateFlow(Scene):
-    def setup(self):
-        apply_theme(
-            manim_scene=self,
-            theme_name="TokyoNight",
-            themes_dir="/tmp/manim_themes_cache",
-            skip_default_constructor_adjustment=True,
-        )
-
     def construct(self):
         self.camera.background_color = BG_COLOR
 
@@ -144,6 +135,10 @@ class ThreeB1BQUpdateFlow(Scene):
             "Bellman TD Update:  <i>y</i> − <i>Q</i>(<i>s</i>, <i>a</i>; <i>θ</i>)",
             font=SERIF, font_size=26.5, color=C_WHITE,
         ).move_to([-2.70, 3.36, 0])
+        self.add(Text(
+            "Nonterminal example · Four of six actions shown",
+            font="Segoe UI", font_size=10.5, color=C_MUTED,
+        ).move_to([-2.60, 3.04, 0]))
 
         # ── Top-Right Code Block ─────────────────────────────────────────
         code = FlatPseudocodeBlock("q_update.py", PSEUDO_LINES, width=5.05, height=3.25)
@@ -170,7 +165,7 @@ class ThreeB1BQUpdateFlow(Scene):
         )
         ball = Dot(pong_c + np.array([0.85, 0.14, 0.0]), radius=0.068, color=C_WHITE)
         pong_cap = MarkupText(
-            "Transition: <i>s</i>  —(UP)→  <i>s</i>′   (<span foreground=\"#9ECE6A\"><i>r</i> = +1.0</span>)",
+            "Transition: <i>s</i>  —(UP)->  <i>s</i>′   (<span foreground=\"#9ECE6A\"><i>r</i> = +1.0</span>)",
             font=SERIF, font_size=12.8, color=C_MUTED,
         ).next_to(pong_box, DOWN, buff=0.14)
         pong_group = VGroup(pong_box, net, opp_pad, ai_pad, ball, pong_cap)
@@ -201,7 +196,7 @@ class ThreeB1BQUpdateFlow(Scene):
         ).arrange(RIGHT, buff=0.08)
         legend_tgt = VGroup(
             Square(side_length=0.16, fill_color=C_PURPLE, fill_opacity=0.85, stroke_width=0),
-            MarkupText("<i>target_Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i>⁻)", font=SERIF, font_size=12.5, color=C_PURPLE),
+            MarkupText('<i>target_Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span size="68%" rise="4200">−</span>)', font=SERIF, font_size=12.5, color=C_PURPLE),
         ).arrange(RIGHT, buff=0.08)
         legends = VGroup(legend_pol, legend_tgt).arrange(RIGHT, buff=0.45).move_to([-2.62, 2.68, 0])
 
@@ -272,15 +267,15 @@ class ThreeB1BQUpdateFlow(Scene):
             stroke_color=PANEL_BD, stroke_width=1.0,
         ).move_to([-2.62, -2.42, 0])
         math_eq = MarkupText(
-            '<i>y</i> = <i>r</i> + <i>γ</i> · max<sub><i>a</i></sub> <i>Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i>⁻)   =   1.0 + 0.99 × 0.85   =   <span foreground="#FFD447"><b>1.84</b></span>',
+            '<i>y</i> = <i>r</i> + <i>γ</i> · max<sub><i>a</i></sub> <i>Q</i>(<i>s</i>′, <i>a</i>; <i>θ</i><span size="68%" rise="4200">−</span>)   =   1.0 + 0.99 × 0.85   =   <span foreground="#FFD447"><b>1.84</b></span>',
             font=SERIF, font_size=14.2, color=C_WHITE,
         ).move_to([-2.62, -1.96, 0])
         huber_eq = MarkupText(
-            '<i>δ</i> = <i>y</i> − <i>q</i><sub>pred</sub> = <span foreground="#F7768E">1.22</span>   →   <i>L</i><sub>Huber</sub>(<i>δ</i>) = |<i>δ</i>| − 0.5   (clipped |<i>g</i>| ≤ 1.0)',
+            '<i>δ</i> = <i>y</i> − <i>q</i><sub>pred</sub> = <span foreground="#F7768E">1.22</span>   ·   <i>L</i><sub>Huber</sub>(<i>δ</i>) = |<i>δ</i>| − 0.5   ·   |d<i>L</i>/d<i>δ</i>| ≤ 1',
             font=SERIF, font_size=13.5, color=C_MUTED,
         ).move_to([-2.62, -2.52, 0])
         sync_note = MarkupText(
-            'Target Sync: <i>θ</i>⁻ ← <i>θ</i> every 10,000 gradient updates',
+            'Target Sync: <i>θ</i><span size="68%" rise="4200">−</span> &lt;- <i>θ</i> every 10,000 gradient updates',
             font=SERIF, font_size=12.5, color=TEAL_ACC,
         ).move_to([-2.62, -2.98, 0])
 
@@ -365,7 +360,7 @@ class ThreeB1BQUpdateFlow(Scene):
         clamp_top_y = base_y + q_to_h(0.62 + 1.0)
         jaw_top = Line([pol_up_x - 0.34, clamp_top_y, 0], [pol_up_x + 0.34, clamp_top_y, 0], color=C_GREEN, stroke_width=3.2)
         jaw_bot = Line([pol_up_x - 0.34, pol_top_y, 0], [pol_up_x + 0.34, pol_top_y, 0], color=C_GREEN, stroke_width=3.2)
-        huber_badge = Text("Huber |g| ≤ 1.0", font=MONO, font_size=11.0, color=C_GREEN, weight=BOLD).next_to(jaw_top, LEFT, buff=0.10)
+        huber_badge = Text("|dL/dδ| ≤ 1", font=MONO, font_size=11.0, color=C_GREEN, weight=BOLD).next_to(jaw_top, LEFT, buff=0.10)
 
         self.play(
             code.step_to(4),

@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 
 from manim import *
-from manim_themes.manim_theme import apply_theme
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -43,8 +42,8 @@ C_YELLOW = "#FFD447"
 PANEL_BG = "#141620"
 PANEL_BD = "#3B4261"
 
-SERIF = "DejaVu Serif"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+MONO = "Consolas"
 
 PSEUDO_LINES = [
     "actions = [NOOP, FIRE, UP, DOWN]",
@@ -161,14 +160,6 @@ class FlatPseudocodeBlock:
 
 
 class ThreeB1BMasterFlow(Scene):
-    def setup(self):
-        apply_theme(
-            manim_scene=self,
-            theme_name="TokyoNight",
-            themes_dir="/tmp/manim_themes_cache",
-            skip_default_constructor_adjustment=True,
-        )
-
     def construct(self):
         self.camera.background_color = BG_COLOR
 
@@ -177,6 +168,10 @@ class ThreeB1BMasterFlow(Scene):
             "<i>P</i>(<i>act</i> | <i>s</i>)  via  <i>ε</i>-Greedy",
             font=SERIF, font_size=26.5, color=C_WHITE,
         ).move_to([-2.70, 3.36, 0])
+        self.add(Text(
+            "Four-action teaching example · The trained policy uses six actions",
+            font="Segoe UI", font_size=10.5, color=C_MUTED,
+        ).move_to([-2.60, 2.74, 0]))
 
         # ── Top-Right Code Block ─────────────────────────────────────────
         code = FlatPseudocodeBlock("select_action.py", PSEUDO_LINES, width=5.05, height=3.25)
@@ -205,7 +200,7 @@ class ThreeB1BMasterFlow(Scene):
         ball_start = pong_c + np.array([-0.55, 0.10, 0.0])
         ball = Dot(ball_start, radius=0.068, color=C_WHITE)
         pong_caption = MarkupText(
-            "<i>act</i> → Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED,
+            "<i>act</i> -> Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED,
         ).next_to(pong_box, DOWN, buff=0.14)
         pong_group = VGroup(pong_box, net, opp_pad, ai_pad, ball, pong_caption)
 
@@ -404,7 +399,7 @@ class ThreeB1BMasterFlow(Scene):
         q_base_y = -2.98
         q_base = Line([q_origin_x - 0.30, q_base_y, 0], [q_origin_x + 3.05, q_base_y, 0], color="#565F89", stroke_width=1.2)
         q_title = MarkupText(
-            '<i>greedy</i> = argmax <i>Q</i>(<i>s</i>, <i>actions</i>)  →  <span foreground="#9ECE6A"><b>UP</b></span>',
+            '<i>greedy</i> = argmax <i>Q</i>(<i>s</i>, <i>actions</i>)  ->  <span foreground="#9ECE6A"><b>UP</b></span>',
             font=SERIF, font_size=13.0, color=C_WHITE,
         ).move_to([q_origin_x + 1.38, q_base_y + 1.24, 0])
 
@@ -610,7 +605,7 @@ class ThreeB1BMasterFlow(Scene):
             is_miss=True,
         )
 
-        reset_cap = MarkupText("<i>act</i> → Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED).move_to(pong_caption)
+        reset_cap = MarkupText("<i>act</i> -> Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED).move_to(pong_caption)
         self.play(
             FadeOut(br1), FadeOut(brl1),
             dart_alpha.animate.set_value(0.0),
@@ -629,7 +624,7 @@ class ThreeB1BMasterFlow(Scene):
             final_u=0.58,
             chosen_slot=4,
             action_name="UP",
-            brace_markup='<i>P</i>(<i>greedy</i> = “UP”) = 1 − <i>ε</i> = 0.95',
+            brace_markup='<i>P</i>(exploit branch) = 1 − <i>ε</i> = 0.95',
             is_miss=False,
         )
         self.wait(0.85)

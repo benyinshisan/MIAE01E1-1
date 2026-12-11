@@ -42,8 +42,8 @@ C_WHITE = "#F5F5F5"
 C_MUTED = "#8E99A8"
 C_GOLD = "#F4D03F"
 
-SERIF = "DejaVu Serif"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+MONO = "Consolas"
 
 PSEUDO_LINES = [
     "actions = [NOOP, FIRE, UP, DOWN]",
@@ -204,7 +204,7 @@ class Flat3b1bCleanFlow(Scene):
         ball_start = pong_c + np.array([-0.55, 0.14, 0])
         ball = Dot(ball_start, radius=0.065, color=C_WHITE)
         pong_caption = MarkupText(
-            "<i>act</i> → Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED,
+            "<i>act</i> -> Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED,
         ).next_to(pong_border, DOWN, buff=0.14)
         pong_group = VGroup(pong_border, pong_net, opp_pad, ai_pad, ball, pong_caption)
 
@@ -399,7 +399,7 @@ class Flat3b1bCleanFlow(Scene):
         q_base_y = -2.98
         q_base = Line([q_origin_x - 0.30, q_base_y, 0], [q_origin_x + 3.05, q_base_y, 0], color="#6B7B8C", stroke_width=1.2)
         q_title = MarkupText(
-            '<i>greedy</i> = argmax <i>Q</i>(<i>s</i>, <i>actions</i>)  →  <span foreground="#2ED6A8"><b>UP</b></span>',
+            '<i>greedy</i> = argmax <i>Q</i>(<i>s</i>, <i>actions</i>)  ->  <span foreground="#2ED6A8"><b>UP</b></span>',
             font=SERIF, font_size=13.0, color=C_WHITE,
         ).move_to([q_origin_x + 1.38, q_base_y + 1.24, 0])
 
@@ -581,7 +581,7 @@ class Flat3b1bCleanFlow(Scene):
         )
 
         # Clean reset before Cycle 2
-        reset_cap = MarkupText("<i>act</i> → Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED).move_to(pong_caption)
+        reset_cap = MarkupText("<i>act</i> -> Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED).move_to(pong_caption)
         self.play(
             FadeOut(br1), FadeOut(brl1),
             dart_alpha.animate.set_value(0.0),

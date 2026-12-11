@@ -23,9 +23,9 @@ C_GOLD = "#E5B567"
 C_GREEN = "#83C167"
 C_CORAL = "#E06C75"
 
-SERIF = "DejaVu Serif"
-SANS = "Liberation Sans"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+SANS = "Segoe UI"
+MONO = "Consolas"
 
 
 class Act2LivingPongEvolution(Slide):
@@ -115,7 +115,7 @@ class Act2LivingPongEvolution(Slide):
             r_pad.animate.move_to(cc + np.array([cw / 2 - 0.34, -1.15, 0.0])).set_fill(C_CORAL),
             run_time=1.05, rate_func=smooth,
         )
-        status_txt = Text("Random twitch  →  miss", font=MONO, font_size=12.5, color=C_CORAL).next_to(court_box, DOWN, buff=0.18)
+        status_txt = Text("Random twitch  ->  miss", font=MONO, font_size=12.5, color=C_CORAL).next_to(court_box, DOWN, buff=0.18)
         self.play(FadeIn(status_txt, shift=UP * 0.06, run_time=0.30))
         self.next_slide()
 
@@ -161,7 +161,7 @@ class Act2LivingPongEvolution(Slide):
         dot_50 = Dot(pt(5.0, 15.36), radius=0.105, color=C_GREEN)
         lbl_stage_3 = Text("Stage: 5.0M Steps (Matched)", font=MONO, font_size=12.5, weight=BOLD, color=C_GREEN).move_to(lbl_stage).align_to(court_box, LEFT)
         score_3 = Text("+15.36 ± 4.61", font=MONO, font_size=22.0, weight=BOLD, color=C_GREEN).move_to(pt(4.15, 18.8))
-        status_3 = Text("Crisp interception  →  beats Human (+9.3)", font=MONO, font_size=12.5, weight=BOLD, color=C_GREEN).move_to(status_txt)
+        status_3 = Text("Crisp interception  ->  beats Human (+9.3)", font=MONO, font_size=12.5, weight=BOLD, color=C_GREEN).move_to(status_txt)
 
         ball.move_to(cc + np.array([-2.2, 0.90, 0.0]))
         hit_pt = cc + np.array([cw / 2 - 0.44, -0.75, 0.0])
@@ -193,7 +193,7 @@ class Act2LivingPongEvolution(Slide):
             font=SANS, font_size=13.5, color=C_MUTED,
         ).move_to([3.65, -2.72, 0.0])
         hook_next = Text(
-            "Champion trained. Now freeze it — and bring in a legal opponent →",
+            "Champion trained. Now freeze it — and bring in a legal opponent ->",
             font=SERIF, font_size=15.0, slant=ITALIC, color=C_GOLD,
         ).move_to([0.0, -3.38, 0.0])
 

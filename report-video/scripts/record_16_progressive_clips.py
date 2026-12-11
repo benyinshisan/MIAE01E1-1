@@ -2,7 +2,9 @@
 
 Uses real repository DQN weights (0M-1.0M live snapshots + archived 2.5M & 5.0M
 checkpoints) to produce 16 authentic, progressively stronger Atari Pong clips
-for the P21 4x4 learning montage.
+for the P21 4x4 learning montage. Middle examples use calibrated epsilon.
+GRID_STEPS are presentation ordering slots, not the source checkpoint ages;
+the policy, seed and epsilon fields in clips_index.json preserve provenance.
 """
 from __future__ import annotations
 

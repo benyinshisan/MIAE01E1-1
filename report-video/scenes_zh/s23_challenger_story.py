@@ -79,7 +79,7 @@ class ChallengerStoryBridge(Slide):
         )
 
         # Right side: Story motivation + Metric 1 card
-        p1_head = Text("视角转换：从「继续刷分」到「攻防对抗」", font=SERIF, font_size=19.0, weight=BOLD, color=C_GOLD).move_to(
+        p1_head = Text("视角转换：从刷分到合规对抗", font=SERIF, font_size=19.0, weight=BOLD, color=C_GOLD).move_to(
             [3.25, 1.85, 0.0]
         )
         b1 = MarkupText(
@@ -186,7 +186,7 @@ class ChallengerStoryBridge(Slide):
         c4 = _pipe_card(
             "STEP 4 · 独立上场",
             "像素挑战者",
-            "脱离教师独立对局\n动作准确率 98.09%\n待发召回 100%\n零作弊 · 3 种子验证",
+            "脱离教师独立对局\n动作准确率 98.09%\n开发像素待发检测 100%\n零作弊 · 3 种子验证",
             C_GREEN,
         )
 
@@ -278,12 +278,12 @@ class ChallengerStoryBridge(Slide):
             width=mcw, height=mch, fill_color="#0D1119", fill_opacity=1.0,
             stroke_color=C_CORAL, stroke_width=2.2,
         ).move_to(mc)
-        m_hdr = Text("实机录像 · 21:2 最大分差后半段（seed 29102 vs 冻结 5M DQN）", font=SERIF, font_size=14.0, weight=BOLD, color=C_CORAL)
+        m_hdr = Text("实机录像 · 21:2 大胜中的 17 连得分", font=SERIF, font_size=14.0, weight=BOLD, color=C_CORAL)
         if m_hdr.width > mcw + 0.10:
             m_hdr.scale_to_fit_width(mcw + 0.10)
         m_hdr.next_to(m_box, UP, buff=0.14).align_to(m_box, LEFT)
         m_alert = MarkupText(
-            "深挖此局发现反常：相同球路下左拍微扰  →  右侧 DQN <span foreground='#E06C75'><b>动作骤变失效！</b></span>",
+            "录像引出疑问：左拍合法走位是否改变右侧决策？<span foreground='#E06C75'><b>下一幕做因果验证</b></span>",
             font=SANS, font_size=12.6, color=C_SOFT,
         )
         if m_alert.width > mcw + 0.20:
@@ -291,8 +291,7 @@ class ChallengerStoryBridge(Slide):
         m_alert.next_to(m_box, DOWN, buff=0.14)
 
         p3_bottom = MarkupText(
-            "关键转折：既然合法对手的微扰能让冻结 DQN 突然失效，我们就不止满足于「赢下它」——"
-            "而是要<span foreground='#E5B567'><b>系统性压低它的得分</b></span>！",
+            "关键转折：先检验合法走位是否影响冻结 DQN，再研究能否<span foreground='#E5B567'><b>系统性压低它的得分</b></span>。",
             font=SERIF, font_size=15.2, color=C_TEXT,
         ).move_to(DOWN * 3.05)
         if p3_bottom.width > 12.6:

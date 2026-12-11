@@ -55,7 +55,7 @@ def make_code_line_markup(lineno: int, code: str, font_size: int = 16) -> Markup
         parts.append(f'<span foreground="{hex_col}">{esc}</span>')
     return MarkupText(
         "".join(parts),
-        font="Liberation Mono",
+        font="Consolas",
         font_size=font_size,
         disable_ligatures=True,
     )
@@ -107,7 +107,7 @@ class VSCodeEditorPanel:
         ).arrange(RIGHT, buff=0.10).align_to(self.titlebar, LEFT).shift(RIGHT * 0.22)
         dots.set_y(ty)
 
-        tab_lbl = Text(filename, font="Liberation Mono", font_size=14, color=VSCODE_TEXT)
+        tab_lbl = Text(filename, font="Consolas", font_size=14, color=VSCODE_TEXT)
         tab_lbl.next_to(dots, RIGHT, buff=0.28).set_y(ty)
 
         debug_badge = VGroup(
@@ -116,7 +116,7 @@ class VSCodeEditorPanel:
                 fill_color="#3B2314", fill_opacity=1.0,
                 stroke_color="#F59E0B", stroke_width=1.2,
             ),
-            Text("DEBUG · F10", font="Liberation Mono", font_size=11, color="#FBBF24", weight=BOLD),
+            Text("DEBUG · F10", font="Consolas", font_size=11, color="#FBBF24", weight=BOLD),
         )
         debug_badge[1].move_to(debug_badge[0])
         debug_badge.align_to(self.titlebar, RIGHT).shift(LEFT * 0.18).set_y(ty)
@@ -184,9 +184,9 @@ class VSCodeEditorPanel:
 
 
 def make_header(title_str: str, sub_str: str, accent: str = C_BLUE) -> VGroup:
-    title = Text(title_str, font="Liberation Sans", font_size=28, color=C_WHITE, weight=BOLD)
+    title = Text(title_str, font="Segoe UI", font_size=28, color=C_WHITE, weight=BOLD)
     title.to_edge(UP, buff=0.22)
-    sub = Text(sub_str, font="Liberation Sans", font_size=15, color=C_MUTED)
+    sub = Text(sub_str, font="Segoe UI", font_size=15, color=C_MUTED)
     sub.next_to(title, DOWN, buff=0.08)
     bar = Line(LEFT * 6.5, RIGHT * 6.5, color=accent, stroke_width=2.0)
     bar.next_to(sub, DOWN, buff=0.10)
@@ -210,7 +210,7 @@ def make_inspector_box(title_str: str, width: float = 5.45, height: float = 5.65
         fill_opacity=1.0,
         stroke_width=0,
     ).align_to(box, UP).shift(DOWN * 0.01)
-    lbl = Text(title_str, font="Liberation Mono", font_size=14, color=C_GOLD, weight=BOLD)
+    lbl = Text(title_str, font="Consolas", font_size=14, color=C_GOLD, weight=BOLD)
     lbl.align_to(hdr, LEFT).shift(RIGHT * 0.20)
     lbl.set_y(hdr.get_center()[1])
     return VGroup(box, hdr, lbl), box
@@ -222,8 +222,8 @@ def make_watch_row(name: str, val: str, val_color: str = C_BLUE, width: float = 
         fill_color="#161A22", fill_opacity=1.0,
         stroke_color="#2E3646", stroke_width=1.1,
     )
-    k = Text(name, font="Liberation Mono", font_size=12.5, color="#9CDCFE", weight=BOLD)
-    v = Text(val, font="Liberation Mono", font_size=12.0, color=val_color)
+    k = Text(name, font="Consolas", font_size=12.5, color="#9CDCFE", weight=BOLD)
+    v = Text(val, font="Consolas", font_size=12.0, color=val_color)
     max_k = width * 0.40
     if k.width > max_k:
         k.scale(max_k / k.width)
@@ -241,7 +241,7 @@ def make_step_banner(text_str: str, accent: str = C_GOLD) -> VGroup:
         fill_color="#1B2028", fill_opacity=1.0,
         stroke_color=accent, stroke_width=1.6,
     ).to_edge(DOWN, buff=0.18)
-    txt = Text(text_str, font="Liberation Sans", font_size=16, color=C_WHITE, weight=BOLD)
+    txt = Text(text_str, font="Segoe UI", font_size=16, color=C_WHITE, weight=BOLD)
     txt.move_to(pill)
     if txt.width > 12.6:
         txt.scale(12.6 / txt.width)
@@ -304,7 +304,7 @@ class DebuggerAgentUpdate(Scene):
 
         # BP 3: Line 106 (Expected TD Target with ~dones mask)
         b3 = make_step_banner("BP 3 (L106): Terminal mask (~dones) zeroes future Q when done=True", C_GOLD)
-        w_exp = make_watch_row("expected (TD y)", "[1.41, +1.00, ...]  (done→r)", C_GOLD, width=4.85)
+        w_exp = make_watch_row("expected (TD y)", "[1.41, +1.00, ...]  (done->r)", C_GOLD, width=4.85)
         w_exp.next_to(w_nq, DOWN, buff=0.10)
         self.play(editor.move_cursor_anim(3), Transform(banner, b3), FadeIn(w_exp, shift=UP * 0.1))
         self.wait(1.8)
@@ -318,7 +318,7 @@ class DebuggerAgentUpdate(Scene):
 
         # BP 5: Line 112 (Huber clip)
         b5 = make_step_banner("BP 5 (L112): Huber clip bounds |delta| > 1.0 to prevent exploding gradients", C_GREEN)
-        w_loss = make_watch_row("delta → Huber loss", "[-0.46, -0.70] → [0.11, 0.25]", C_GREEN, width=4.85)
+        w_loss = make_watch_row("delta -> Huber loss", "[-0.46, -0.70] -> [0.11, 0.25]", C_GREEN, width=4.85)
         w_loss.next_to(w_pred, DOWN, buff=0.10)
         self.play(editor.move_cursor_anim(6), Transform(banner, b5), FadeIn(w_loss, shift=UP * 0.1))
         self.wait(1.8)
@@ -329,12 +329,12 @@ class DebuggerAgentUpdate(Scene):
             corner_radius=0.08, width=2.20, height=0.68,
             fill_color="#142C36", fill_opacity=1.0, stroke_color=C_BLUE, stroke_width=2.0,
         )
-        net_online_lbl = Text("Online θ\nUPDATED ✓", font="Liberation Mono", font_size=12, color=C_BLUE, weight=BOLD).move_to(net_online)
+        net_online_lbl = Text("Online θ\nUPDATED ✓", font="Consolas", font_size=12, color=C_BLUE, weight=BOLD).move_to(net_online)
         net_target = RoundedRectangle(
             corner_radius=0.08, width=2.20, height=0.68,
             fill_color="#251A30", fill_opacity=1.0, stroke_color=C_PURPLE, stroke_width=2.0,
         )
-        net_target_lbl = Text("Target θ⁻\nFROZEN ❄", font="Liberation Mono", font_size=12, color=C_PURPLE, weight=BOLD).move_to(net_target)
+        net_target_lbl = Text("Target θ⁻\nFROZEN ❄", font="Consolas", font_size=12, color=C_PURPLE, weight=BOLD).move_to(net_target)
         nets = VGroup(VGroup(net_online, net_online_lbl), VGroup(net_target, net_target_lbl)).arrange(RIGHT, buff=0.45)
         nets.next_to(w_loss, DOWN, buff=0.22)
 
@@ -343,9 +343,9 @@ class DebuggerAgentUpdate(Scene):
         self.wait(1.5)
 
         # BP 7: Line 125 (sync_target every 10k updates)
-        b7 = make_step_banner("BP 7 (L125): Every 10,000 gradient updates, copy Online θ → Target θ⁻", C_GOLD)
+        b7 = make_step_banner("BP 7 (L125): Every 10,000 gradient updates, copy Online θ -> Target θ⁻", C_GOLD)
         sync_arrow = Arrow(net_online.get_right(), net_target.get_left(), buff=0.06, color=C_GOLD, stroke_width=3.5)
-        synced_lbl = Text("Target θ⁻\nSYNCED ✓", font="Liberation Mono", font_size=12, color=C_GOLD, weight=BOLD).move_to(net_target)
+        synced_lbl = Text("Target θ⁻\nSYNCED ✓", font="Consolas", font_size=12, color=C_GOLD, weight=BOLD).move_to(net_target)
         self.play(editor.move_cursor_anim(11), Transform(banner, b7), GrowArrow(sync_arrow))
         self.play(Transform(net_target_lbl, synced_lbl), net_target.animate.set_stroke(C_GOLD, width=2.5))
         self.wait(2.2)
@@ -395,7 +395,7 @@ class DebuggerBufferUint8(Scene):
                 fill_color="#141820", fill_opacity=1.0,
                 stroke_color="#4A5568", stroke_width=1.6,
             )
-            idx_t = Text(f"[{i}]", font="Liberation Mono", font_size=11, color=C_MUTED).next_to(sq, DOWN, buff=0.06)
+            idx_t = Text(f"[{i}]", font="Consolas", font_size=11, color=C_MUTED).next_to(sq, DOWN, buff=0.06)
             slots.add(sq)
             slot_lbls.add(idx_t)
         ring_row = VGroup(*[VGroup(s, l) for s, l in zip(slots, slot_lbls)]).arrange(RIGHT, buff=0.10)
@@ -404,8 +404,8 @@ class DebuggerBufferUint8(Scene):
         ram_badge = make_watch_row("Host RAM (200k)", "5.6 GB uint8  (vs 22 GB fp32)", C_GREEN, width=4.85)
         ram_badge.next_to(ring_row, DOWN, buff=0.30)
 
-        ptr_pos = Text("pos=2", font="Liberation Mono", font_size=12, color=C_GOLD, weight=BOLD).next_to(slots[2], UP, buff=0.12)
-        ptr_nxt = Text("next=3", font="Liberation Mono", font_size=12, color=C_TEAL, weight=BOLD).next_to(slots[3], UP, buff=0.12)
+        ptr_pos = Text("pos=2", font="Consolas", font_size=12, color=C_GOLD, weight=BOLD).next_to(slots[2], UP, buff=0.12)
+        ptr_nxt = Text("next=3", font="Consolas", font_size=12, color=C_TEAL, weight=BOLD).next_to(slots[3], UP, buff=0.12)
 
         banner = make_step_banner("BP 1 (L108): Write pointer pos=2, successor slot next_pos=3 in one ring", C_GOLD)
         self.play(FadeIn(ring_row), FadeIn(ram_badge), FadeIn(ptr_pos), FadeIn(ptr_nxt), FadeIn(banner))
@@ -413,7 +413,7 @@ class DebuggerBufferUint8(Scene):
 
         # BP 2: Write obs[2]
         b2 = make_step_banner("BP 2 (L112): Store current 4×84×84 frame as uint8 [0..255] at slot [2]", C_BLUE)
-        s2_txt = Text("s_t", font="Liberation Mono", font_size=15, color=C_BLUE, weight=BOLD).move_to(slots[2])
+        s2_txt = Text("s_t", font="Consolas", font_size=15, color=C_BLUE, weight=BOLD).move_to(slots[2])
         self.play(
             editor.move_cursor_anim(2), Transform(banner, b2),
             slots[2].animate.set_fill("#162B33", opacity=1.0).set_stroke(C_BLUE, width=2.2),
@@ -423,7 +423,7 @@ class DebuggerBufferUint8(Scene):
 
         # BP 3: Write next_obs at [3] (adjacent slot trick!)
         b3 = make_step_banner("BP 3 (L113): Store next_obs at slot [3] — shared with next push (no duplicate array!)", C_TEAL)
-        s3_txt = Text("s_t+1", font="Liberation Mono", font_size=13, color=C_TEAL, weight=BOLD).move_to(slots[3])
+        s3_txt = Text("s_t+1", font="Consolas", font_size=13, color=C_TEAL, weight=BOLD).move_to(slots[3])
         self.play(
             editor.move_cursor_anim(3), Transform(banner, b3),
             slots[3].animate.set_fill("#142B27", opacity=1.0).set_stroke(C_TEAL, width=2.2),
@@ -432,13 +432,13 @@ class DebuggerBufferUint8(Scene):
         self.wait(1.6)
 
         # BP 4: Advance pointer
-        b4 = make_step_banner("BP 4 (L123): Advance _pos → 3; slot under _pos is masked so sampling stays aligned", C_GOLD)
-        new_pos = Text("pos=3", font="Liberation Mono", font_size=12, color=C_GOLD, weight=BOLD).next_to(slots[3], UP, buff=0.12)
+        b4 = make_step_banner("BP 4 (L123): Advance _pos -> 3; slot under _pos is masked so sampling stays aligned", C_GOLD)
+        new_pos = Text("pos=3", font="Consolas", font_size=12, color=C_GOLD, weight=BOLD).next_to(slots[3], UP, buff=0.12)
         self.play(editor.move_cursor_anim(6), Transform(banner, b4), FadeOut(ptr_nxt), Transform(ptr_pos, new_pos))
         self.wait(1.5)
 
         # BP 5: On-the-fly GPU cast in network.py
-        b5 = make_step_banner("BP 5 (network.py L46): Only tiny B=32 batch casts uint8 [0..255] → float32 [0..1] on GPU!", C_GREEN)
+        b5 = make_step_banner("BP 5 (network.py L46): Only tiny B=32 batch casts uint8 [0..255] -> float32 [0..1] on GPU!", C_GREEN)
         w_gpu1 = make_watch_row("Input x (B=32)", "uint8  [0, 144, 236]  (0.9 MB)", C_TEAL, width=4.85)
         w_gpu2 = make_watch_row("x.float() / 255.0", "float32 [0.00, 0.56, 0.93]", C_GREEN, width=4.85)
         gpu_grp = VGroup(w_gpu1, w_gpu2).arrange(DOWN, buff=0.12).next_to(ram_badge, DOWN, buff=0.22)
@@ -446,7 +446,7 @@ class DebuggerBufferUint8(Scene):
         self.wait(1.8)
 
         # BP 6: Forward to 6 Q-values
-        b6 = make_step_banner("BP 6 (network.py L47): Nature CNN → 6 Q-values · Measured Peak RSS = 6.35 GiB @ 200k", C_BLUE)
+        b6 = make_step_banner("BP 6 (network.py L47): Nature CNN -> 6 Q-values · Measured Peak RSS = 6.35 GiB @ 200k", C_BLUE)
         w_out = make_watch_row("q_head(features)", "(32, 6) float32 Q-values ✓", C_BLUE, width=4.85)
         w_out.next_to(gpu_grp, DOWN, buff=0.12)
         self.play(editor.move_cursor_anim(11), Transform(banner, b6), FadeIn(w_out, shift=UP * 0.1))
@@ -511,13 +511,13 @@ class DebuggerCausalFork(Scene):
 
         # BP 4: macro.action override
         b4 = make_step_banner("BP 4 (L141): For index < 8, legal macro overrides Left (e.g. Constant UP)", C_GOLD)
-        w4 = make_watch_row("left = macro(0)", "base=STAY → OVERRIDE: UP", C_GOLD, width=4.85)
+        w4 = make_watch_row("left = macro(0)", "base=STAY -> OVERRIDE: UP", C_GOLD, width=4.85)
         w4.next_to(w3, DOWN, buff=0.10)
         self.play(editor.move_cursor_anim(5), Transform(banner, b4), FadeIn(w4, shift=UP * 0.1))
         self.wait(1.6)
 
         # BP 5: arena.step()
-        b5 = make_step_banner("BP 5 (L147): Step emulator → 61–64/64 families shift Right DQN before ball differs!", C_TEAL)
+        b5 = make_step_banner("BP 5 (L147): Step emulator -> 61–64/64 families shift Right DQN before ball differs!", C_TEAL)
         w5 = make_watch_row("DQN shift check", "Right flips UP (61–64 / 64)!", C_RED, width=4.85)
         w5.next_to(w4, DOWN, buff=0.10)
         self.play(editor.move_cursor_anim(6), Transform(banner, b5), FadeIn(w5, shift=UP * 0.1))
@@ -531,7 +531,7 @@ class DebuggerCausalFork(Scene):
         self.wait(1.5)
 
         # BP 7: Normal point break
-        b7 = make_step_banner("BP 7 (L154): Score changes cleanly → status='normal_point', next_point='left' ✓", C_GREEN)
+        b7 = make_step_banner("BP 7 (L154): Score changes cleanly -> status='normal_point', next_point='left' ✓", C_GREEN)
         w7 = make_watch_row("return dict", "status='normal_point' · LEFT", C_GREEN, width=4.85)
         w7.next_to(w6, DOWN, buff=0.10)
         self.play(editor.move_cursor_anim(10), Transform(banner, b7), FadeIn(w7, shift=UP * 0.1))

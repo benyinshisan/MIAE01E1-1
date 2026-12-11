@@ -49,7 +49,7 @@ class ProbVizShowcase(Scene):
         # ── Header (generous gap between title and legend) ────────────────
         title = Text(
             "Action Selection Probability: 4 Visual Styles",
-            font="DejaVu Sans",
+            font="Segoe UI",
             font_size=22,
             weight=BOLD,
             color=C_WHITE,
@@ -60,7 +60,7 @@ class ProbVizShowcase(Scene):
             dot = Dot(radius=0.068, color=col)
             lbl = Text(
                 f"{name} {int(prob * 100)}%",
-                font="DejaVu Sans",
+                font="Segoe UI",
                 font_size=13,
                 color=C_WHITE,
             )
@@ -95,7 +95,7 @@ class ProbVizShowcase(Scene):
                 stroke_color=CARD_BORDER,
                 stroke_width=1.4,
             ).move_to(centers[key])
-            hdr = Text(label, font="DejaVu Sans", font_size=17, weight=BOLD, color=col)
+            hdr = Text(label, font="Segoe UI", font_size=17, weight=BOLD, color=col)
             hdr.move_to(
                 rect.get_corner(UL) + np.array([0.22 + hdr.width / 2, -0.26, 0.0])
             )
@@ -113,7 +113,7 @@ class ProbVizShowcase(Scene):
         ).to_edge(DOWN, buff=0.16)
         status_text = Text(
             "Same Policy Distribution  •  Compare 4 Non-Numeric Visual Metaphors",
-            font="DejaVu Sans",
+            font="Segoe UI",
             font_size=15,
             color=C_MUTED,
         ).move_to(status_pill)
@@ -145,7 +145,7 @@ class ProbVizShowcase(Scene):
                 fs = 14 if seg_w > 0.85 else 11
                 t = Text(
                     name,
-                    font="DejaVu Sans",
+                    font="Segoe UI",
                     font_size=fs,
                     weight=BOLD,
                     color=BG_CANVAS,
@@ -173,7 +173,7 @@ class ProbVizShowcase(Scene):
         )
         exploit_lbl = Text(
             "Greedy / Exploit",
-            font="DejaVu Sans",
+            font="Segoe UI",
             font_size=13,
             color=C_BLUE,
         ).next_to(exploit_line, DOWN, buff=0.10)
@@ -186,7 +186,7 @@ class ProbVizShowcase(Scene):
         )
         explore_lbl = Text(
             "ε-Explore Tail",
-            font="DejaVu Sans",
+            font="Segoe UI",
             font_size=13,
             color=C_GOLD,
         ).next_to(explore_line, DOWN, buff=0.10)
@@ -205,7 +205,7 @@ class ProbVizShowcase(Scene):
                 .move_to(np.array([dart_x.get_value(), bar_c[1] + 0.50, 0.0])),
                 Text(
                     "u ~ U(0,1)",
-                    font="DejaVu Sans Mono",
+                    font="Consolas",
                     font_size=12,
                     color=C_WHITE,
                 ).move_to(np.array([dart_x.get_value(), bar_c[1] + 0.78, 0.0])),
@@ -246,7 +246,7 @@ class ProbVizShowcase(Scene):
                     [math.cos(mid_a) * 0.65, math.sin(mid_a) * 0.65, 0.0]
                 )
                 lbl = Text(
-                    name, font="DejaVu Sans", font_size=12, weight=BOLD, color=BG_CANVAS
+                    name, font="Segoe UI", font_size=12, weight=BOLD, color=BG_CANVAS
                 ).move_to(lbl_pos)
                 s_grp.add(lbl)
             wheel_sector_groups[name] = s_grp
@@ -279,13 +279,13 @@ class ProbVizShowcase(Scene):
         ).move_to(centers["wheel"] + np.array([1.75, -0.18, 0.0]))
         wheel_badge_sub = Text(
             "Spinner Lands On",
-            font="DejaVu Sans",
+            font="Segoe UI",
             font_size=12,
             color=C_MUTED,
         ).move_to(wheel_badge_bg.get_top() + DOWN * 0.28)
         wheel_badge_val = Text(
             "READY",
-            font="DejaVu Sans",
+            font="Segoe UI",
             font_size=22,
             weight=BOLD,
             color=C_MUTED,
@@ -345,7 +345,7 @@ class ProbVizShowcase(Scene):
             stroke_width=6.2,
             max_tip_length_to_length_ratio=0.34,
         )
-        up_lbl = Text("UP", font="DejaVu Sans", font_size=12, weight=BOLD, color=C_BLUE).next_to(
+        up_lbl = Text("UP", font="Segoe UI", font_size=12, weight=BOLD, color=C_BLUE).next_to(
             up_arrow, LEFT, buff=0.10
         )
 
@@ -357,7 +357,7 @@ class ProbVizShowcase(Scene):
             stroke_width=3.6,
             max_tip_length_to_length_ratio=0.44,
         )
-        down_lbl = Text("DOWN", font="DejaVu Sans", font_size=11, color=C_GOLD).next_to(
+        down_lbl = Text("DOWN", font="Segoe UI", font_size=11, color=C_GOLD).next_to(
             down_arrow, LEFT, buff=0.10
         )
 
@@ -370,7 +370,7 @@ class ProbVizShowcase(Scene):
 
         paddle_caption = Text(
             "Arrow length = probability",
-            font="DejaVu Sans",
+            font="Segoe UI",
             font_size=11,
             color=C_MUTED,
         ).move_to(court_c + np.array([-1.42, -0.78, 0.0]))
@@ -385,7 +385,7 @@ class ProbVizShowcase(Scene):
         src_pos = flow_c + np.array([-2.25, 0.0, 0.0])
         src_node = VGroup(
             Circle(radius=0.40, fill_color="#232938", fill_opacity=1.0, stroke_color=C_PURPLE, stroke_width=2.6),
-            Text("π(a|s)", font="DejaVu Sans", font_size=15, weight=BOLD, color=C_WHITE),
+            Text("π(a|s)", font="Segoe UI", font_size=15, weight=BOLD, color=C_WHITE),
         ).move_to(src_pos)
 
         ys = [0.76, 0.25, -0.26, -0.76]
@@ -406,7 +406,7 @@ class ProbVizShowcase(Scene):
                 stroke_color=col,
                 stroke_width=1.8,
             ).move_to(dst_pos)
-            pill_txt = Text(name, font="DejaVu Sans", font_size=13, weight=BOLD, color=col).move_to(pill_bg)
+            pill_txt = Text(name, font="Segoe UI", font_size=13, weight=BOLD, color=col).move_to(pill_bg)
             pill = VGroup(pill_bg, pill_txt)
             flow_pills[name] = pill
 
@@ -470,8 +470,8 @@ class ProbVizShowcase(Scene):
         # ACT 1: Synchronized Sample #1 -> UP (High Prob / Exploit)
         # ==================================================================
         new_status_1 = Text(
-            "Sample #1  →  Selected: UP   (65% High Probability — Exploit)",
-            font="DejaVu Sans",
+            "Sample #1  ->  Selected: UP   (65% High Probability — Exploit)",
+            font="Segoe UI",
             font_size=15,
             weight=BOLD,
             color=C_BLUE,
@@ -501,7 +501,7 @@ class ProbVizShowcase(Scene):
         bar_hl_up = SurroundingRectangle(up_seg_rect, color=C_WHITE, buff=0.03, stroke_width=3.2)
         up_bisector = np.array([math.cos(sector_mid_angles["UP"]), math.sin(sector_mid_angles["UP"]), 0.0])
         new_wheel_val_1 = Text(
-            "UP", font="DejaVu Sans", font_size=26, weight=BOLD, color=C_BLUE
+            "UP", font="Segoe UI", font_size=26, weight=BOLD, color=C_BLUE
         ).move_to(wheel_badge_val)
 
         self.play(
@@ -547,8 +547,8 @@ class ProbVizShowcase(Scene):
         # ACT 2: Synchronized Sample #2 -> DOWN (Lower Prob / Explore)
         # ==================================================================
         new_status_2 = Text(
-            "Sample #2  →  Selected: DOWN   (18% Lower Probability — Explore)",
-            font="DejaVu Sans",
+            "Sample #2  ->  Selected: DOWN   (18% Lower Probability — Explore)",
+            font="Segoe UI",
             font_size=15,
             weight=BOLD,
             color=C_GOLD,
@@ -578,7 +578,7 @@ class ProbVizShowcase(Scene):
         bar_hl_dn = SurroundingRectangle(dn_seg_rect, color=C_WHITE, buff=0.03, stroke_width=3.2)
         dn_bisector = np.array([math.cos(sector_mid_angles["DOWN"]), math.sin(sector_mid_angles["DOWN"]), 0.0])
         new_wheel_val_2 = Text(
-            "DOWN", font="DejaVu Sans", font_size=24, weight=BOLD, color=C_GOLD
+            "DOWN", font="Segoe UI", font_size=24, weight=BOLD, color=C_GOLD
         ).move_to(wheel_badge_val)
 
         self.play(

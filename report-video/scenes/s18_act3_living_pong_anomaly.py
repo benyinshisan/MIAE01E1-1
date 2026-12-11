@@ -26,9 +26,9 @@ C_GOLD = "#E5B567"     # Ball & legal challenger perturbation
 C_GREEN = "#83C167"    # Baseline clean UP return
 C_CORAL = "#E06C75"    # Action flip / anomaly / miss
 
-SERIF = "DejaVu Serif"
-SANS = "Liberation Sans"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+SANS = "Segoe UI"
+MONO = "Consolas"
 
 
 def make_pong_court(
@@ -82,6 +82,9 @@ def make_q_bars(origin: np.ndarray, q_up_tracker: ValueTracker, q_dn_tracker: Va
 
         base = Line(origin + LEFT * 1.15, origin + RIGHT * 1.15, color=COURT_BD, stroke_width=1.3)
         hdr = Text(tag, font=SERIF, font_size=13.5, color=C_MUTED).move_to(origin + UP * (max_h + 0.42))
+        illustrative = Text(
+            "(illustrative Q-values)", font=SANS, font_size=8.5, color=C_DIM,
+        ).move_to(origin + UP * (max_h + 0.19))
 
         h_u = qu * max_h
         h_d = qd * max_h
@@ -107,11 +110,11 @@ def make_q_bars(origin: np.ndarray, q_up_tracker: ValueTracker, q_dn_tracker: Va
             origin + np.array([0.48, h_d + 0.16, 0.0])
         )
         verdict = Text(
-            "argmax → UP" if up_wins else "FLIP → DOWN !",
+            "argmax -> UP" if up_wins else "FLIP -> DOWN !",
             font=MONO, font_size=12.0, weight=BOLD,
             color=accent_hi if up_wins else C_CORAL,
         ).move_to(origin + DOWN * 0.50)
-        return VGroup(base, hdr, bu, bd, lu, ld, vu, vd, verdict)
+        return VGroup(base, hdr, illustrative, bu, bd, lu, ld, vu, vd, verdict)
 
     return always_redraw(_build)
 
@@ -127,11 +130,16 @@ class Act3LivingPongAnomaly(Slide):
         ).move_to([0.0, 3.45, 0.0])
         rule_bg = Line([-5.8, 3.06, 0], [5.8, 3.06, 0], color=COURT_BD, stroke_width=1.0)
         rule_hi = Line([-1.3, 3.06, 0], [1.3, 3.06, 0], color=C_CYAN, stroke_width=2.2)
+        schematic = Text(
+            "Illustrative ball paths and Q-values",
+            font=SANS, font_size=14, color=C_MUTED,
+        ).move_to([0, 2.80, 0])
 
         self.play(
             Write(title, run_time=0.85, rate_func=smooth),
             Create(rule_bg, run_time=0.55),
             Create(rule_hi, run_time=0.55),
+            FadeIn(schematic, run_time=0.55),
         )
 
         # ==================================================================
@@ -282,33 +290,33 @@ class Act3LivingPongAnomaly(Slide):
         # ==================================================================
         self.play(FadeOut(q_top_mob, q_bot_mob, run_time=0.40))
 
-        fork_cnt = ValueTracker(0.0)
-        cnt_mob = always_redraw(
-            lambda: Text(
-                f"{int(round(fork_cnt.get_value()))} / 64",
-                font=MONO, font_size=44.0, weight=BOLD, color=C_CORAL,
-            ).move_to([3.75, 0.75, 0.0])
-        )
-        self.add(cnt_mob)
-        self.play(fork_cnt.animate.set_value(63.0), run_time=0.85, rate_func=smooth)
-        self.remove(cnt_mob)
-
         final_num = Text("61–64 / 64", font=MONO, font_size=40.0, weight=BOLD, color=C_CORAL).move_to([3.75, 0.75, 0.0])
         rule_v = Line([2.1, 0.22, 0], [5.4, 0.22, 0], color=COURT_BD, stroke_width=1.4)
-        verdict_title = Text("Same-State Forks Flip", font=SERIF, font_size=21.0, weight=BOLD, color=C_TEXT).move_to([3.75, -0.18, 0.0])
+        verdict_title = Text("Families With Action Changes", font=SERIF, font_size=18.5, weight=BOLD, color=C_TEXT).move_to([3.75, -0.18, 0.0])
         verdict_sub = Text(
-            "Strictly legal 8-step moves\nalter frozen DQN actions\nbefore ball trajectories differ.",
+            "Legal 8-decision moves change DQN\nactions before ball paths diverge.",
             font=SANS, font_size=14.5, color=C_MUTED, line_spacing=1.28,
-        ).move_to([3.75, -1.18, 0.0])
+        ).move_to([3.75, -1.05, 0.0])
+        net_reversals = Text(
+            "Constant UP, next ordinary point\n14 L->W · 5 W->L · 45 unchanged",
+            font=MONO, font_size=11.2, color=C_CORAL,
+        ).move_to([3.75, -2.02, 0.0])
+        if net_reversals.width > 4.8:
+            net_reversals.scale_to_fit_width(4.8)
+        alternating = Text(
+            "Alternating vs. blocked moves: 95% CI crosses zero",
+            font=SANS, font_size=11.0, color=C_MUTED,
+        ).next_to(net_reversals, DOWN, buff=0.13)
         bridge_lbl = Text(
-            "→ Birth of the Legal Challenger",
-            font=SERIF, font_size=16.5, slant=ITALIC, color=C_GOLD,
-        ).move_to([3.75, -2.25, 0.0])
+            "-> Next: Hunting Weak Spots with Indago",
+            font=SERIF, font_size=16.0, slant=ITALIC, color=C_GOLD,
+        ).move_to([3.75, -2.78, 0.0])
 
         self.play(
             FadeIn(final_num, scale=1.06, run_time=0.35),
             Create(rule_v, run_time=0.35),
             FadeIn(verdict_title, verdict_sub, shift=UP * 0.08, run_time=0.50),
         )
+        self.play(FadeIn(net_reversals, alternating, shift=UP * 0.06, run_time=0.40))
         self.play(FadeIn(bridge_lbl, shift=RIGHT * 0.12, run_time=0.45))
         self.wait(1.10)

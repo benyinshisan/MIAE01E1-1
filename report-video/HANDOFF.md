@@ -1,8 +1,8 @@
 # MIAE01 汇报视频与演示文稿 — 当前进度与交接文档
 
-- **更新时间**：2026-12-10 00:08（UTC+8）
+- **更新时间**：2026-12-11（38 页中文审计版）
 - **当前分支**：`feat/report-video`
-- **目标交付**：一份 **38 页离线可播放的 3Blue1Brown 风格混合式 PPTX**（29 页 `manim-slides` 交互式动画 + 9 页同母版纯 PPTX 静态页，带全局页码 `1/38`–`38/38` 与静态 PDF 备份），以及 **3Blue1Brown 风格代码执行可视化模板**（`select_action.py` 已定稿，待推广至其余代码动画）。
+- **当前交付**：`renders/MIAE01-Final-Presentation-LivingPong-38step-ZH.pptx`，38 页（31 内嵌视频 + 7 静态页），页码1/38–38/38。以 [审计报告](planning/presentation-audit.md)、[逐页大纲](planning/outline.md)、[逐字稿](planning/easy-spoken-speech.md) 和 `cache_zh/qa_zh38/validation.json` 为当前依据；下文第二、三节保留历史制作记录。
 
 ---
 
@@ -10,10 +10,10 @@
 
 | 维度 | 已锁定规格 | 依据来源 |
 | :--- | :--- | :--- |
-| **课程与时长** | **19:20 主体汇报 + 0:40 缓冲**（总口播预算 `~1,700` 词）+ 独立 **2:00 Q&A** | 官方 PDF `2609_MIAE01_Presentation_Instruction (1).pdf` + 课堂录音 |
-| **语言与语速** | 全英文汇报；三位主讲人均非母语（B1–B2），锁定 **`100 wpm`** | 用户明确要求压缩语速 |
-| **听众定位** | **有 CS 基础的本科生**；需穿插 **4 段真实仓库精简代码** 与架构图 | 官方 PDF + 用户要求 |
-| **三人分工** | 第一棒 **黄俊皓**（Pages 1–17）；第二棒 **沈坤龙**（Pages 18–29）；第三棒 **陈博文**（Pages 30–38） | [outline.md](planning/outline.md) |
+| **课程与时长** | 主体18:00–22:00；当前1,641英语词+45秒指图/交棒；Q&A另2:00 | [审计报告](planning/presentation-audit.md) |
+| **语言与语速** | 全英文，B1–B2，88–95 wpm，预计主体18:01–19:24 | [逐字稿](planning/easy-spoken-speech.md) |
+| **听众定位** | CS基础本科生；3段教学简化代码 + 架构图 | 当前38页大纲 |
+| **三人分工** | 黄俊皓 P1–P19；沈坤龙 P20–P29；陈博文 P30–P38 | [outline.md](planning/outline.md) |
 | **视觉风格** | 主体 38 页：`#1C1C1C` 3b1b 底色；代码流专题动画：`TokyoNight`（`#1A1B26`）+ `adithya-s-k/manim_skill` 动效规范 | [style_3b1b.py](scenes/style_3b1b.py) · [s14_3b1b_master_flow.py](scenes/s14_3b1b_master_flow.py) |
 
 ---
@@ -70,18 +70,14 @@
 ## 四、学术与数据口径红线（不可违背）
 
 1. **Nature 2015 时钟区分**：Paper `50M frames`、Torch7 `50M iterations`、本项目 `2.5M / 5M decisions`（`10M / 20M nominal raw frames`）及 target 每 `10,000 gradient updates` 同步。
-2. **Clip 03 样本边界**：`issue-28` 混合 GPU 与 `issue-41` 同机 4070 配对不可混接。
+2. **样本与视频边界**：`issue-28`混合硬件2.5M −6.722±13.165，与`issue-41`同机4070 Ti SUPER配对 −14.500±0.635→+15.356±4.610 不可混接，配对增益+29.856±4.317。P21左侧为跨种子实存权重的技能示例，中段调整epsilon；D01–D16不是连续检查点。右侧独立真实三种子评估，随机−20.7仅论文参考线。
 3. **Clip 04（`issue-56` / `21:2`）**：禁用 `Fooling / hijacking / 骗晕` 等夸张词；`21:2` 实为 23 个普通分、0 个发球罚分；因果证据来自 64 家族状态分叉（`61–64 / 64` 动作改写、`14/5/45` 净反转）。
-4. **Clip 05（`issue-57` & `issue-25`）**：明确为 **Pong adaptation of Indago**；`issue-25` 代理已拟合且 0 负分（不要说“无法拟合代理”）；4,500 学习策略局 + 600 参考局；Indago 胜率 `90.7% / 88.7% / 97.7%`，等帧差跨 0，Sampling 与 HC 在 `574 / 576` 决策重合。
+4. **Clip 05（`issue-57` & `issue-25`）**：明确为 **Pong adaptation of Indago**；旧代理已拟合且0负分；31宏、7特征、在线Option Selector正式零回档；4,500学习策略局+600参考局共85,125,899实际帧，0超时/0左罚分。90.7/88.7/97.7%；等帧±3帧，+1.3/+1.0/+1.7pp的95%区间跨0，未检出可靠优势而非证明零效应；T2 Random +9.7pp为探索性结果；Sampling与HC 574/576同选。
+5. **推理与示意边界**：TF32 OFF仅在固定权重推理回放4/4恢复一致，不解释全部训练差异；P26–P28球路与Q数字为机制示意，真实因果证据来自独立64家族审计，Constant UP的14/5/45为下一普通分结果，交替vs分块区间跨0。
 
 ---
 
-## 五、下一步接手清单
+## 五、当前交付复核
 
-1. **推广 `s14_3b1b_master_flow.py` 模板至其余三段代码动画**：
-   - `Q-Update`（TD target / Bellman 误差更新）
-   - `Replay Buffer`（经验池环形写入与均匀采样）
-   - `Parallel Pong`（多环境并行步进）
-2. **集成与最终交付**：
-   - 将定稿后的代码动画 MP4 嵌入/更新至 `MIAE01-Final-Presentation.pptx`（如需要），重新导出 `MIAE01-Final-Presentation-Backup.pdf`。
-   - 进行三人全英文（`100 wpm`）计时盲练与现场离线播放验证。
+1. 构建与QA：`scripts/build_story_deck_zh.py` → `scripts/qa_story_deck_zh.py`，检查38页、31媒体、7静态、零越界警告。
+2. 三人按88–95 wpm盲练；45秒明确用于指图/交棒；实际离线自动播放仍需演讲设备现场确认。

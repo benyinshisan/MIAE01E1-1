@@ -23,9 +23,9 @@ GREEN = "#83C167"
 RED = "#E06C75"
 SLATE = "#64748B"
 
-FONT_SERIF = "Liberation Serif"
-FONT_SANS = "Liberation Sans"
-FONT_MONO = "Liberation Mono"
+FONT_SERIF = "Georgia"
+FONT_SANS = "Segoe UI"
+FONT_MONO = "Consolas"
 
 
 def mtex(markup: str, size: float = 28, color: str = TEXT_MAIN) -> MarkupText:

@@ -462,7 +462,7 @@ class ReplicationBudgetCurves(Slide, MovingCameraScene):
             ),
         )
 
-        t_5m = make_title("Matched Extension: 2.5M → 5.0M (Same 4070 GPU)", font_size=33, color=TEXT_MAIN)
+        t_5m = make_title("Matched Extension: 2.5M -> 5.0M (Same 4070 GPU)", font_size=33, color=TEXT_MAIN)
         t_5m.to_edge(UP, buff=0.28)
         u_5m = make_underline(t_5m, color=C_POS, buff=0.07)
 
@@ -679,7 +679,7 @@ class ReplicationBudgetCurves(Slide, MovingCameraScene):
 
         takeaway_line = VGroup(
             make_serif("Longer training helped under our fixed schedule.", font_size=23, color=TEXT_MAIN),
-            make_serif("→", font_size=24, color=GREY_B),
+            make_serif("->", font_size=24, color=GREY_B),
             make_serif("Engineering & Reproducibility", font_size=23, color=YELLOW),
         ).arrange(RIGHT, buff=0.20)
         takeaway_line.to_edge(DOWN, buff=0.62)

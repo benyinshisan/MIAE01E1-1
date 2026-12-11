@@ -653,7 +653,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
         )
         st3 = make_3b1b_node(
             "3. Real-Emulator Rollback Fork",
-            "Same state vs. Base -> Loss→Win or Win→Loss",
+            "Same state vs. Base -> Loss->Win or Win->Loss",
             stroke_color=C_POS,
             fill_color=GREEN_E,
             width=4.85,
@@ -766,7 +766,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
         # =====================================================================
         t5, u5, sub5 = make_header_group(
             "Online Option Selector: Zero Rollback at Match Time",
-            subtitle_text="Contextual action-value MLP (7→64→64→32) · 250k adaptation decisions",
+            subtitle_text="Contextual action-value MLP (7->64->64->32) · 250k adaptation decisions",
             title_size=30,
             underline_color=C_POS,
         )
@@ -784,7 +784,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
         )
         n_mlp = make_3b1b_node(
             "OptionValues MLP",
-            "7 → 64 → 64 → 32\nReLU · Adam lr=1e-3",
+            "7 -> 64 -> 64 -> 32\nReLU · Adam lr=1e-3",
             stroke_color=C_AGENT,
             fill_color=C_AGENT_FILL,
             width=2.85,
@@ -822,7 +822,7 @@ class IndagoOptionSearch(Slide, MovingCameraScene):
 
         # Middle warm-start & online adaptation strip
         warm_strip = make_pill_badge(
-            "Warm-started with confirmed pairs -> 250k online decisions (ε: 0.30 → 0.05, 20k replay, smooth L1)",
+            "Warm-started with confirmed pairs -> 250k online decisions (ε: 0.30 -> 0.05, 20k replay, smooth L1)",
             color=C_AGENT,
             font_size=13,
             fill_color=C_AGENT_FILL,

@@ -1093,7 +1093,7 @@ class Slide01RLFoundations(Slide, MovingCameraScene):
         b1 = serif("How do we turn 7,056 pixel values into", size=22, color=GREY_A)
         b_var = math_var("a", sub="t", size=25, color=C["agent"])
         b_q = serif("?", size=22, color=GREY_A)
-        b_arr = serif("→", size=24, color=GREY_B)
+        b_arr = serif("->", size=24, color=GREY_B)
         b_dqn = serif("Deep Q-Networks (DQN)", size=25, color=YELLOW)
 
         b_var.next_to(b1, RIGHT, buff=0.12).align_to(b1, UP)

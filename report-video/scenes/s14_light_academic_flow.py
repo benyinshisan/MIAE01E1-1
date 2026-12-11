@@ -60,8 +60,8 @@ DARK_TO_LIGHT = {
     "#D4D4D4": "#334155",  # punctuation/operators
 }
 
-SERIF = "DejaVu Serif"
-MONO = "Liberation Mono"
+SERIF = "Georgia"
+MONO = "Consolas"
 
 PSEUDO_LINES = [
     "actions = [NOOP, FIRE, UP, DOWN]",
@@ -225,7 +225,7 @@ class LightAcademicMasterFlow(Scene):
         ball_start = pong_c + np.array([-0.55, 0.10, 0.0])
         ball = Dot(ball_start, radius=0.072, color=C_YELLOW)
         pong_caption = MarkupText(
-            "<i>act</i> → Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED,
+            "<i>act</i> -> Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED,
         ).next_to(pong_box, DOWN, buff=0.14)
         pong_group = VGroup(pong_box, net, opp_pad, ai_pad, ball, pong_caption)
 
@@ -432,7 +432,7 @@ class LightAcademicMasterFlow(Scene):
         q_base_y = -2.98
         q_base = Line([q_origin_x - 0.30, q_base_y, 0], [q_origin_x + 3.05, q_base_y, 0], color="#94A3B8", stroke_width=1.2)
         q_title = MarkupText(
-            '<i>greedy</i> = argmax <i>Q</i>(<i>s</i>, <i>actions</i>)  →  <span foreground="#0F766E"><b>UP</b></span>',
+            '<i>greedy</i> = argmax <i>Q</i>(<i>s</i>, <i>actions</i>)  ->  <span foreground="#0F766E"><b>UP</b></span>',
             font=SERIF, font_size=13.0, color=C_WHITE,
         ).move_to([q_origin_x + 1.38, q_base_y + 1.24, 0])
 
@@ -638,7 +638,7 @@ class LightAcademicMasterFlow(Scene):
             is_miss=True,
         )
 
-        reset_cap = MarkupText("<i>act</i> → Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED).move_to(pong_caption)
+        reset_cap = MarkupText("<i>act</i> -> Pong paddle", font=SERIF, font_size=13.0, color=C_MUTED).move_to(pong_caption)
         self.play(
             FadeOut(br1), FadeOut(brl1),
             dart_alpha.animate.set_value(0.0),
