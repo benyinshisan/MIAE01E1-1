@@ -51,7 +51,7 @@ establishes backend sensitivity in the forward calculation. The cause of the
 archived score remains unresolved. The original laptop checkpoint is preserved
 and was used in the December 6 single-player replay study; its historical
 backend flags were not fully recorded. The newer four-game TF32 comparison
-is documented in [the course report](course-report.md#4-reproducibility-and-numerical-sensitivity).
+is documented in [the course report](deliverables/MIAE01-DQN-report.pdf).
 As a sensitivity check, substituting the 4070
 rerun for the archived seed 1 changes the mean from −6.722 to −14.500, leaving
 the above-human verdict unchanged. This alternative aggregation describes the

@@ -142,7 +142,7 @@ Evidence: `docs/course-report.md; THIRD_PARTY_NOTICES.md; docs/course-delivery.m
 
 Close with sources and the team division. Huang implemented replay and trainer and performed independent acceptance. Shen implemented environments, checkpoint continuation and budget/challenger experiments. Chen implemented network, agent/runner and evaluator integration, ran the original laptop and server investigations, and prepared the new causal and method study plus delivery artifacts. Speaker allocation is a proposal for rehearsal; all three must confirm the release candidate before v1.0.
 
-Evidence: `Git history; Issue #13; docs/course-report.md contributions table; Issue #30`.
+Evidence: `Git history; Issue #13; docs/deliverables/MIAE01-DQN-report.pdf contributions statement; Issue #30`.
 
 ## Discussion questions and concise answers
 

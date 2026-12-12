@@ -2,6 +2,8 @@
 
 Replication of **Mnih et al., "Human-level control through deep reinforcement learning", *Nature* 518:529–533 (2015)** for *MIAE01 — Machine Learning Programming and Tools* (MUST, AY 2026–2027).
 
+**Course report:** [English PDF, 9 pages](docs/deliverables/MIAE01-DQN-report.pdf) · [LaTeX source](docs/report-latex/main.tex) · [Overleaf source package](docs/deliverables/MIAE01-DQN-LaTeX-source.zip).
+
 ---
 
 ## 1. Project Purpose & Main Results
