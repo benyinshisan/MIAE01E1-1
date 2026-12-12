@@ -1,0 +1,320 @@
+\documentclass{article}
+\usepackage{arxiv}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\newfontfamily\cn{AuthorNames-Regular.ttf}[Path=fonts/,BoldFont=AuthorNames-Bold.ttf]
+\linespread{1.06}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype,caption,placeins,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\captionsetup{font=small,labelfont=bf,skip=7pt}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\headeright}{MIAE01}
+\renewcommand{\shorttitle}{DQN on Pong: Learning and Opponent Vulnerability}
+\renewcommand{\undertitle}{Research Paper Replication Report}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\sd}[2]{\ensuremath{#1\,\pm\,#2}}
+\newcommand{\M}{\ensuremath{\mathrm{M}}}
+\hypersetup{pdftitle={DQN on Pong: Reproduction, Training Budget, and Opponent Vulnerability},pdfauthor={Bowen Chen; Kunlong Shen; Junhao Huang},pdfsubject={MIAE01 Research Paper Replication}}
+\title{DQN on Pong: Reproduction, Training Budget,\\and Opponent Vulnerability}
+\author{Bowen Chen ({\cn 陈博文})\\2260031814
+\And Kunlong Shen ({\cn 沈坤龙})\\2260031685
+\And Junhao Huang ({\cn 黄俊皓})\\2260032112}
+\date{Macau University of Science and Technology\\MIAE01 -- Machine Learning Programming and Tools\\Academic Year 2026--2027}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We reproduce Nature DQN on Atari Pong and examine whether strong benchmark policies remain vulnerable to legal opponents. With 2.5 million decisions and a 200,000-entry replay buffer, three runs achieve a raw score of \sd{-6.722}{13.165}, below the published human reference of 9.3. Continuing three matched trajectories to 5 million decisions raises their mean from $-14.500$ to $15.356$, a paired gain of \sd{29.856}{4.317}. We then freeze the trained policies and introduce a two-player challenger. Interventions from identical states change the target's actions and reverse the next point in individual cases, while rapid switching shows no consistent advantage over blocked movements. In 4,500 evaluation games, Indago-assisted challengers win 90.7\%, 88.7\%, and 97.7\% against three frozen targets. Their gains over ordinary learning at equal simulator cost remain uncertain. The experiments identify a substantial training-budget effect and exploitable opponent sensitivity, and demonstrate why challenger success must be separated from the incremental value of failure-guided search.
+\end{abstract}
+\keywords{Deep Q-network \and replication \and Atari Pong \and causal intervention \and reinforcement learning testing}
+
+\section{Introduction}
+Deep reinforcement learning connects visual perception to sequential decisions. In Nature DQN, a convolutional network learns action values directly from Atari frames, using experience replay and a periodically updated target network to stabilize learning \citep{mnih2015}. The original study evaluates a common architecture and learning procedure across 49 games, with a separately trained policy for each game. Pong provides a compact setting in which to investigate how that procedure learns and where the resulting policy fails.
+
+We organize the study around two paper-linked questions. \textbf{RQ1} asks whether a reduced-budget Pong reproduction exceeds the published professional-human score, using Extended Data Table 2 as the reference. \textbf{RQ2} examines whether larger predicted action values align with better subsequent outcomes. Inspired by Extended Data Figure 2b, we operationalize this second question as a paired next-point ranking test. The first question evaluates complete-game performance; the second diagnoses a local aspect of the learned value function.
+
+The reproduction motivates a further question: \textbf{can an opponent exploit a policy that performs well in the standard benchmark?} We investigate legal paddle movements against frozen DQN targets. A striking 21:2 challenger victory motivates controlled interventions, followed by search-assisted learning across three targets. This progression connects benchmark reproduction to a testable account of opponent vulnerability.
+
+Our contributions are a matched training-duration experiment and a challenger study connecting paired interventions to complete-match evaluation. Equal-frame controls measure the incremental value of search-assisted experience.
+
+\section{DQN and reproduction setup}
+\subsection{From frames to action values}
+At decision $t$, the agent receives a state representation $s_t$ formed from four processed frames and selects an action $a_t$. The network approximates the expected discounted return $Q(s_t,a_t)$, with discount $\gamma=0.99$. During training, an $\epsilon$-greedy policy selects a random action with probability $\epsilon$ and otherwise chooses the action with the largest predicted value.
+
+Transitions $(s_t,a_t,r_t,s_{t+1},d_t)$ enter replay memory. For a sampled transition, the learning target is
+\begin{equation}
+ y_t=r_t+\gamma(1-d_t)\max_{a'}Q_{\theta^-}(s_{t+1},a'),\qquad
+ \delta_t=y_t-Q_{\theta}(s_t,a_t),
+ \label{eq:td}
+\end{equation}
+where $d_t$ indicates a terminal transition and $\theta^-$ denotes the target-network parameters. The update clips the TD derivative to $[-1,1]$. Random replay mixes experiences collected at different times; periodic target copying holds the bootstrap estimates fixed between copies.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=8mm,box/.style={draw=black!60,rounded corners=2pt,align=center,font=\small,minimum height=10mm,text width=29mm},arr/.style={-{Latex[length=2mm]},thick}]
+\node[box] (env) {Pong environment\\pixels and rewards};
+\node[box,right=of env] (obs) {Four-frame input\\$4\times84\times84$};
+\node[box,right=of obs] (q) {Online Q-network\\six action values};
+\node[box,right=of q] (act) {$\epsilon$-greedy action\\repeat up to 4 frames};
+\draw[arr] (env)--(obs);\draw[arr] (obs)--(q);\draw[arr] (q)--(act);
+\draw[arr] (act.south)--++(0,-5mm)-|(env.south);
+\node[box,below=17mm of obs] (rep) {Replay memory\\random batches of 32};
+\node[box,right=of rep] (target) {Target network\\bootstrap in Eq.~\ref{eq:td}};
+\draw[arr] (env.south) |- (rep.west);
+\draw[arr] (rep)--(target);\draw[arr] (target.north)--(q.south);
+\end{tikzpicture}
+\caption{The reproduced learning loop. The target network supplies training targets; it is distinct from the frozen opponent used in the later challenger experiments.}
+\label{fig:loop}
+\end{figure}
+
+The network applies three convolutional layers: 32 filters of size $8\times8$ and stride 4, 64 filters of size $4\times4$ and stride 2, and 64 filters of size $3\times3$ and stride 1. A 512-unit hidden layer precedes six linear action-value outputs. The network contains 1,687,206 parameters. Pixel values are stored as unsigned bytes and normalized inside the forward pass. At 200,000 entries, observation storage occupies approximately 5.6 GB of host memory, compared with 22.6 GB for the same full stacks in float32.
+
+\subsection{Implementation and evaluation}
+The course starting reference is CleanRL \citep{huang2022}, whose Atari wrappers and replay design draw on Stable-Baselines3 \citep{raffin2021}. We adapt these components and organize the project into eight modules: configuration, environment, replay, network, agent, trainer, evaluator, and runner. The agent implements centered RMSProp with learning rate $2.5\times10^{-4}$, moment decay 0.95, and numerical stabilizer 0.01 inside the square root. The update uses the released DQN implementation's summed gradient convention.
+
+Training uses clipped rewards; evaluation uses original game rewards in an independent environment. A final score averages 30 games with $\epsilon=0.05$ and a limit of 18,000 emulator frames per game. The primary evaluation reports the last scheduled checkpoint. Table~\ref{tab:config} specifies the learning schedule. With action repeat four, one million \emph{nominal} frames correspond to 250,000 decisions. Actual simulator-frame counts, used for challenger cost comparisons, also reflect episode boundaries and preparation.
+
+\begin{table}[htbp]
+\caption{Core reproduction settings. Training seeds are 1, 2, and 3.}
+\label{tab:config}\centering\small
+\begin{tabularx}{\linewidth}{lYl}
+\toprule Setting & Value & Unit \\\midrule
+Training budget & 2,500,000; extended to 5,000,000 & Decisions \\
+Replay capacity & 200,000 full four-frame stacks & Transitions \\
+Warm-up & 12,500, with exploration already decaying & Decisions \\
+Exploration & $1.0\rightarrow0.1$ over the first 250,000 & Decisions \\
+Optimization & Batch 32; one update every four decisions & Samples / schedule \\
+Target copying & Every 10,000 parameter updates & Updates \\
+Evaluation cadence & Every 1,000,000 nominal training frames & Frames \\
+Environment & Atari Pong; action repeat 4; sticky actions 0 & Configuration \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The primary archive uses an RTX 3080 Laptop for seed 1 and an RTX 4070 Ti SUPER for seeds 2 and 3. The matched duration experiment runs all three seeds on the RTX 4070 Ti SUPER. The common software stack includes PyTorch 2.4.1, Gymnasium 1.0.0, and ALE-Py 0.10.1. The original laptop uses Python 3.12.16 and NumPy 2.5.4; the duration extension records NumPy 2.5.5. The challenger experiments run on the RTX 5880 host using CPU workers, Python 3.12.2, PyTorch 2.4.1+cpu, NumPy 2.5.5, PettingZoo 1.28.0, and Multi-Agent ALE 0.1.12.
+
+Experience is generated by interaction with the emulator. Primary DQN models train from scratch. Challenger experiments use the team's three 5M-decision DQN models and an existing imitation-trained student. Development, search confirmation, and final evaluation use distinct opening families, which group trajectories derived from a common initial game state.
+
+\subsection{Deviations from the reference}
+Table~\ref{tab:deviations} collects the differences that determine the scope of the reproduction. Counter units require particular care: the paper describes a 50M-frame budget, while the released driver requests 50M agent-interaction iterations and repeats each action four times. We therefore compare explicit project decision counts rather than deriving a single budget ratio from those two descriptions. The architecture, discount, batch size, action repeat, reward clipping, and 30-game evaluation follow the Nature DQN design.
+
+\begin{table}[htbp]
+\caption{Reference settings, project choices, and their experimental rationale. ``Driver'' denotes the released original implementation.}
+\label{tab:deviations}\centering\footnotesize
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{22mm}YYY}
+\toprule Item & Original reference & This study & Reason / consequence \\\midrule
+Game coverage & 49 games, separately trained & Pong only & Focused evaluation within course resources. \\
+Training length & 50M frames in paper; 50M interactions in driver & 2.5M decisions; 5M extension & Reduced training budget; duration tested directly. \\
+Replay & 1M recent observations & 200k full stacks; 50k/100k comparison & Fit host memory; vary experience retention. \\
+Warm-up & Uniform random in paper; 50k states in driver & 12.5k decisions; $\epsilon$ falls to about 0.955 & Project interprets the warm-up frame count as raw frames. \\
+Exploration clock & Driver: 1M states after warm-up & First 250k decisions & Project frame conversion and starting offset. \\
+Target clock & Paper: 10k updates; driver: 10k states & 10k updates, about 40k decisions & Follow the paper's update-count wording. \\
+Implementation & Torch7 research code & PyTorch, eight modules & Separate responsibilities for team implementation. \\
+Compute & GPU training & 3080 / 4070 primary archive & Available hardware; variation includes host effects. \\
+Parallelism & One agent per game & One environment per DQN run & Preserve sequential replay and update semantics. \\
+Evaluation cadence & Main-table cadence unspecified & Every 1M nominal frames & Fixed monitoring schedule. \\
+Checkpoint & Main-table selection unspecified & Final scheduled checkpoint & Consistent endpoint across runs. \\
+Seed statistics & Training seeds unspecified; SD over evaluation episodes & Three seed means; sample SD & Measure variation across reproduced runs. \\
+Human reference & Professional tester & Published Pong score 9.3 & Common comparison threshold. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproduction results and discrepancy analysis}
+\subsection{Performance at 2.5 million decisions}
+Table~\ref{tab:main} compares our scores with the paper's Pong results. The primary mean is \sd{-6.722}{13.165}. All three seed means exceed the published random-policy score, but remain below the human reference. \textbf{RQ1 is not supported at this reduced budget.} The mean falls 25.622 points below the paper's DQN result, equivalent to 135.6\% of its positive reference score. Because raw scores are signed, the baseline-normalized comparison is more interpretable:
+\begin{equation}
+ S_{\mathrm{human}}=100\frac{S-S_{\mathrm{random}}}{S_{\mathrm{human\ reference}}-S_{\mathrm{random}}}.
+\end{equation}
+Our mean reaches 46.6\% on this scale, compared with 132.0\% for the published DQN, a gap of 85.4 percentage points.
+
+\begin{table}[htbp]
+\caption{Paper versus ours on Pong raw score. Each reproduced seed averages 30 evaluation games. Our SD is across three seed means; the paper's SD is across evaluation episodes.}
+\label{tab:main}\centering
+\begin{tabular}{lrrrr}
+\toprule Condition & Seed 1 & Seed 2 & Seed 3 & Mean $\pm$ SD \\\midrule
+Our 2.5M decisions & 8.467 & $-13.767$ & $-14.867$ & \sd{-6.722}{13.165} \\
+Paper DQN & --- & --- & --- & \sd{18.9}{1.3} \\
+Published human & --- & --- & --- & 9.3 \\
+Published random & --- & --- & --- & $-20.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=\linewidth]{figures/main-learning.png}
+\caption{Primary learning curves. Each point is a 30-game evaluation. Seed 1 improves sharply near the final evaluation, while seeds 2 and 3 remain negative at 2.5M decisions.}
+\label{fig:learning}
+\end{figure}
+
+Figure~\ref{fig:learning} shows that the available budget ends during markedly different learning trajectories. The primary SD combines random-seed and hardware variation, because seed 1 was trained on a different host. This motivates a within-trajectory duration comparison, which holds the host, capacity, and schedule fixed while extending experience collection.
+
+\subsection{Matched training-duration extension}
+We evaluate three RTX 4070 Ti SUPER trajectories at both 2.5M and 5M decisions (Table~\ref{tab:budget}). Their midpoint mean is $-14.500$, distinct from the mixed-host primary mean. Continuing these same runs raises the final mean to \sd{15.356}{4.610}, a paired gain of \sd{29.856}{4.317}. Every seed improves, and each final mean exceeds 9.3. The final aggregate remains 3.544 points, or 18.8\%, below the paper's DQN score.
+
+\begin{table}[htbp]
+\caption{Within-trajectory duration experiment. Capacity is fixed at 200k and all runs use the same GPU model.}
+\label{tab:budget}\centering
+\begin{tabular}{lrrr}
+\toprule Seed & 2.5M midpoint & 5M endpoint & Paired gain \\\midrule
+1 & $-14.867$ & 17.933 & 32.800 \\
+2 & $-13.767$ & 18.100 & 31.867 \\
+3 & $-14.867$ & 10.033 & 24.900 \\
+\midrule Mean $\pm$ SD & \sd{-14.500}{0.635} & \sd{15.356}{4.610} & \sd{29.856}{4.317} \\\bottomrule
+\end{tabular}
+\end{table}
+
+The consistent gains identify training duration as a consequential factor under the project's schedule. This experiment varies the amount of training by design. The fixed-budget capacity comparison below and equal-frame challenger comparison in Section~\ref{sec:search} address complementary extension questions with matched interaction budgets.
+
+\subsection{Replay capacity at a fixed decision budget}
+Six additional runs train seeds 1--3 with capacities of 50k or 100k for 2.5M decisions. All complete 621,875 updates. Table~\ref{tab:capacity} shows no monotonic increase in score with capacity. Mean recorded peak host memory rises from 2.32 GiB at 50k to 6.35 GiB at 200k.
+
+\begin{table}[htbp]
+\caption{Replay-capacity comparison at 2.5M decisions. Scores summarize three seed means.}
+\label{tab:capacity}\centering
+\begin{tabular}{lrrr}
+\toprule Replay entries & Mean score $\pm$ SD & Difference from 200k $\pm$ SD & Peak RAM (GiB) \\\midrule
+50,000 & \sd{-2.978}{4.454} & \sd{3.744}{8.899} & 2.32 \\
+100,000 & \sd{-8.311}{2.904} & \sd{-1.589}{10.930} & 3.64 \\
+200,000 & \sd{-6.722}{13.165} & Reference & 6.35 \\\bottomrule
+\end{tabular}
+\end{table}
+
+The 50k and 100k runs use the RTX 4070 Ti SUPER, whereas the 200k seed-1 reference uses the laptop. Some NumPy versions and checkpoint schedules also differ. These comparisons quantify the observed score--memory trade-off. Across these archived runs, larger capacity gives no consistent score increase, whereas extending matched trajectories produces large gains.
+
+\subsection{Local Q-value ranking}
+The Q-value diagnostic uses the 2.5M RTX 4070 seed-1 policy. We generate 256 unique states from 64 opening families and branch each state into UP and DOWN, followed by the same greedy continuation. Thirty pairs from 28 families produce opposite next-point outcomes. The winning action receives a higher Q-value in 9 of these 30 pairs, a proportion of 0.30. A bootstrap over opening families gives a 95\% interval of $[0.143,0.467]$.
+
+\textbf{The operational next-point ranking criterion in RQ2 is not supported on this policy.} The eligible cases condition on a difference in next-point outcome, while Equation~\ref{eq:td} targets a discounted long-horizon return. The result therefore locates concrete local decision errors and motivates intervention testing, rather than measuring complete value calibration.
+
+\section{Numerical sensitivity of policy trajectories}
+A cross-platform rerun of the original 2.5M seed-1 experiment on the RTX 5880 host obtains $-6.167$, compared with $+8.467$ on the laptop. The run also changes the operating system, Python environment, and numerical backend. A fixed-input probe reproduces the first 1,000 actions and 1,001 observations while exposing small differences in Q-values. Identical early behavior can therefore coexist with numerical differences that may affect later learning.
+
+To isolate an inference setting, we replay four complete games with fixed weights on the 5880 host. CPU execution matches the archived scores, frame counts, and events in all four games; default CUDA matches one. Disabling TF32 for matrix multiplication and cuDNN restores agreement in all four. This controlled check shows that numerical execution settings can change policy trajectories. The full training discrepancy spans additional changes, so the subsequent challenger experiments use the verified CPU path with one Torch thread per worker.
+
+\section{From a winning challenger to causal evidence}
+\subsection{Opponent and outcome definitions}
+We place a frozen 5M DQN target on the right and a challenger on the left in two-player Pong. The target retains the four-frame input and uses $\epsilon=0.05$. The challenger is an existing imitation-trained classifier with 24 geometric inputs, two 64-unit hidden layers, and six action outputs. Its inputs are extracted from the grayscale frame stack, and its demonstrations come from a rule-based ball tracker. This representation gives the challenger an explicit geometric bias.
+
+A match win requires natural completion with a higher left score. Ordinary points are identified from scoreboard changes, with serve penalties and timeouts counted separately. Games are limited to 18,000 emulator frames. These definitions make it possible to distinguish genuine returns and misses from scoring effects caused by the serving rules.
+
+On 100 new opening families against target 1, the fixed student wins 88 games and the rule teacher wins 86. The mean paired difference in the right player's ordinary-point share is $-0.0223$, with a family-bootstrap interval of $[-0.0560,0.0120]$. Both challengers are effective in this setting. To determine whether a particular action sequence changes the outcome, we next intervene within matched game states.
+
+\subsection{Paired action interventions}
+For 64 opening families, we save the full game state after the first ordinary point, at a specified outgoing-ball position. Each fork includes the frame stack and both policies' random states. We replace eight challenger decisions with a selected action sequence, then resume the same student until the next ordinary point or a 600-decision horizon. Figure~\ref{fig:fork} illustrates the design. The treatment changes legal left-player actions while preserving the initial state, frozen opponent, and random stream.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[box/.style={draw=black!60,rounded corners=2pt,align=center,font=\small,minimum height=11mm},arr/.style={-{Latex[length=2mm]},thick}]
+\node[box,text width=30mm] (s) at (0,0) {Identical saved state\\and random stream};
+\node[box,text width=35mm] (a) at (4.2,0.9) {Ordinary student\\eight decisions};
+\node[box,text width=35mm] (b) at (4.2,-0.9) {Alternative sequence\\eight decisions};
+\node[box,text width=40mm] (c) at (9,0) {Same continuation policy\\compare next ordinary point};
+\draw[arr](s.east)--(a.west);\draw[arr](s.east)--(b.west);\draw[arr](a.east)--(c.west);\draw[arr](b.east)--(c.west);
+\end{tikzpicture}
+\caption{A paired intervention distinguishes an action's effect from the difficulty of its starting state. A beneficial intervention changes a baseline loss into a win; a harmful intervention changes a win into a loss.}
+\label{fig:fork}
+\end{figure}
+
+Table~\ref{tab:causal} reports the outcomes. Constant UP changes 14 baseline losses into wins and five wins into losses. Across intervention types, the right player's action changes before the observed ball path differs in 61--64 of the 64 families. The opponent's paddle pixels can thus influence the frozen policy's response, and some legal sequences change the next point.
+
+\begin{table}[htbp]
+\caption{Next-point changes relative to the ordinary student, across 64 matched states. All branches resolve within the evaluation horizon.}
+\label{tab:causal}\centering
+\begin{tabular}{lrrr}
+\toprule Intervention & Loss $\rightarrow$ win & Win $\rightarrow$ loss & Unchanged \\\midrule
+Hold still & 4 & 4 & 56 \\
+Constant UP & 14 & 5 & 45 \\
+Constant DOWN & 5 & 7 & 52 \\
+Alternate, UP first & 3 & 8 & 53 \\
+Alternate, DOWN first & 8 & 5 & 51 \\
+Blocked, UP first & 7 & 5 & 52 \\
+Blocked, DOWN first & 7 & 8 & 49 \\\bottomrule
+\end{tabular}
+\end{table}
+
+Rapid alternation and blocked movement use equal requested direction counts and window length. Comparing the two gives five beneficial and 12 harmful changes for UP-first sequences, and seven beneficial and three harmful changes for DOWN-first sequences. Both interval estimates include zero. Paddle-boundary saturation can also change the achieved endpoint. The observed local reversals support action-specific vulnerability, while the average benefit of rapid switching remains unresolved.
+
+The motivating 21:2 video offers a useful counterexample to an intuitive explanation. At its tested post-first-point state, all eight action windows lead to another challenger point. Rapid alternation is therefore unnecessary for that particular miss. The independent-state interventions in Table~\ref{tab:causal} provide the direct evidence of outcome-changing behavior.
+
+\section{Search-assisted learning across frozen targets}\label{sec:search}
+\subsection{Method and comparison design}
+Indago uses a learned surrogate to guide the search for failure-inducing conditions \citep{biagiola2024}. We transfer this principle to legal opponent action sequences. The search space contains 31 bounded action macros. A surrogate takes seven pixel-derived geometric features together with a macro encoding and estimates paired improvement over the fixed student. Fitting and validation split by opening family. Features are computed from the current observation, without future trajectories or target Q-values.
+
+A contextual action-value selector learns when to execute a macro or keep the base student. A chosen option runs once in a rally and receives the next ordinary-point outcome. We compare ordinary learning, random-search assistance, and surrogate-search assistance. Assisted methods preload observed paired outcomes; all methods share the learner architecture, initialization, optimizer, and update schedule.
+
+The experiment crosses three frozen target seeds with method seeds 1301, 1302, and 1303 and three learning arms, using 250,000 adaptation decisions per arm. Ordinary learning also continues to checkpoints matching each assisted arm's total training-plus-search frame cost. These runs produce 45 evaluated policies from 27 training processes. Each policy plays 100 common held-out opening families, giving 4,500 games. Fixed student and teacher controls add 600 games. Final evaluation uses live observations and selected actions, without branching or state restoration.
+
+The equal-cost comparison charges each assisted method for its full standalone search, including initial data collection, and then matches actual emulator frames. The boundary mismatch is at most three frames. Confidence intervals use a crossed bootstrap over method seeds and opening families. This design changes the source of learning experience while holding the learner and total interaction budget fixed.
+
+\subsection{Winning policies and incremental search value}
+All 4,500 learned-policy games finish naturally, with zero timeouts and zero left-side serve penalties. Figure~\ref{fig:wins} compares complete-match win rates. Indago-assisted challengers win 90.7\%, 88.7\%, and 97.7\% against targets 1--3. The unchanged student wins 88 of 100 games against each target, showing that substantial cross-target success already exists before adaptation.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/cross-target-wins.png}
+\caption{Complete-match win rates. Each learned-method point aggregates three method seeds and 100 common opening families per seed. Error bars are 95\% crossed-bootstrap intervals. The dashed line is the unchanged student's 88\% win rate against each target.}
+\label{fig:wins}
+\end{figure}
+
+The equal-frame comparison in Table~\ref{tab:cost} asks whether search produces more useful experience than spending the same simulator budget on ordinary learning. Indago's estimated gains are $+1.3$, $+1.0$, and $+1.7$ percentage points; all three intervals include zero. The data support winning challengers across these targets, but do not establish a general efficiency gain from Indago assistance. Random assistance improves target-2 win rate by 9.7 points in an exploratory comparison. Its interval is unadjusted for multiple comparisons.
+
+\begin{table}[htbp]
+\caption{Assisted minus ordinary win rate at equal total simulator cost, in percentage points. Brackets are 95\% crossed-bootstrap intervals.}
+\label{tab:cost}\centering\small
+\begin{tabular}{lrrr}
+\toprule Assistance & Target 1 & Target 2 & Target 3 \\\midrule
+Random & $+0.3\;[-10.0,11.0]$ & $+9.7\;[3.0,16.7]$ & $+2.3\;[-2.3,7.0]$ \\
+Indago & $+1.3\;[-6.7,9.3]$ & $+1.0\;[-7.7,9.7]$ & $+1.7\;[-3.0,7.7]$ \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why search concentrates}
+The search records expose two mechanisms that constrain assistance. First, surrogate sampling and hill climbing select the same macro in 574 of 576 paired choices. Sampling evaluates all 31 candidates, so local hill climbing has little additional opportunity to improve the surrogate's selected optimum. Second, guided search selects only one to five distinct macros per run, compared with 25--28 for random selection.
+
+Concentration is useful only if the repeated choice improves actual outcomes. Table~\ref{tab:discoveries} shows that this condition varies by target: guided search finds more beneficial changes on target 1, but also produces harmful interventions, especially on target 2. These paired outcomes explain why repeatedly selecting a predicted weak point need not improve full-match learning.
+
+\begin{table}[htbp]
+\caption{Beneficial / harmful next-point changes in 192 confirmations per target (three method seeds, 64 opening families). Sampling and hill climbing have identical aggregate counts.}
+\label{tab:discoveries}\centering
+\begin{tabular}{lrrr}
+\toprule Search method & Target 1 & Target 2 & Target 3 \\\midrule
+Random & 37 / 22 & 28 / 30 & 33 / 22 \\
+Surrogate sampling & 48 / 30 & 27 / 43 & 30 / 28 \\
+Hill climbing & 48 / 30 & 27 / 43 & 30 / 28 \\\bottomrule
+\end{tabular}
+\end{table}
+
+The formal search, training, evaluation, and preparation consume 85.13 million actual emulator frames. The search accounts for 2.32 million, training for 29.01 million, and learned-policy evaluation for 47.39 million; the remaining frames cover reference games and opening preparation. This accounting makes the search overhead visible alongside the resulting win rates.
+
+\section{Discussion}
+\paragraph{Benchmark success and opponent robustness are distinct.}
+The 5M targets perform well against the standard environment yet lose frequently against legal challengers. Paired interventions identify states in which an opponent's movement changes the target's action and next-point outcome. The target weights remain fixed: the effect arises through the policy's response to a changed observation. The 21:2 case also demonstrates the value of counterfactual testing, because its apparent rapid-switching explanation does not survive comparison with alternative action windows.
+
+\paragraph{Useful failure search must improve a paired baseline.}
+A state that ends in a target loss may already be easy for the base challenger. Search value depends on the difference caused by the intervention, including the risk of changing a win into a loss. Complete-match evaluation then tests whether local improvements remain useful during live play. High win rates and uncertain equal-cost gains occur alongside a strong base student and concentrated surrogate choices. These observations motivate testing the benefit of search across weaker initial challengers and broader action spaces.
+
+\paragraph{Scope and next experiments.}
+Three training seeds and three method seeds provide a small sample of training variability. The study covers one game and a base challenger developed against target 1, so generality here means applying the same adaptation procedure to three fixed targets. The next experiment should expand the action-sequence space, vary the challenger initialization, and compare diversity-aware selection with the current surrogate under equal frame budgets. Paired labels should retain both beneficial and harmful outcomes so that predicted weakness is tied to net improvement.
+
+\begin{samepage}
+\section{Conclusion}
+\textbf{Nature DQN is partially reproduced: the reduced-budget Pong runs learn above random play, and the matched 5M extension exceeds the published human reference in all three seeds.} Legal opponent interventions reveal exploitable decision sensitivity in the resulting frozen policies. Search-assisted challengers win across all three targets, while equal-frame comparisons leave their incremental efficiency advantage unresolved. The combined experiments show that reproduction requires attention to training duration and numerical execution, and that claims about automated weakness discovery require paired outcomes and complete cost accounting.
+
+\end{samepage}
+
+\section*{Contributions and AI usage}
+\textbf{Bowen Chen ({\cn 陈博文}), 2260031814:} Q-network implementation, agent and runner integration, independent evaluation, laptop and 5880 experiments, numerical diagnosis, causal interventions, search-assisted challenger experiments, and report preparation.
+
+\textbf{Kunlong Shen ({\cn 沈坤龙}), 2260031685:} Environment wrappers, trainer integration, checkpoint continuation, training-budget extension, replay-capacity experiments, and challenger experiment archives.
+
+\textbf{Junhao Huang ({\cn 黄俊皓}), 2260032112:} Replay-buffer and trainer implementation, cross-module verification, and independent Windows acceptance.
+
+AI tools assisted implementation, test construction, analysis scripts, manuscript editing, and presentation preparation. Adapted code retains the attribution and licenses of its upstream projects.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
