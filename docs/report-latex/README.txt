@@ -8,9 +8,9 @@ The source uses TeX Gyre and bundled Noto Serif SC subsets for the author names.
 The font subsets retain the SIL Open Font License in fonts/OFL.txt.
 Font source: https://github.com/google/fonts/tree/main/ofl/notoserifsc
 Local build: latexmk -xelatex main.tex
-Alternative: tectonic -X compile main.tex
+Alternative (fetches the TeX bundle on first run): tectonic -X compile main.tex
 
-Contents: main.tex, references.bib, arxiv.sty, License.txt, figures/, and fonts/.
+Contents: main.tex, main.bbl, references.bib, arxiv.sty, License.txt, figures/, and fonts/.
 The style is the unmodified arxiv.sty from kourgeorge/arxiv-style:
 https://github.com/kourgeorge/arxiv-style
 Its MIT license is retained in License.txt. Document-specific typography,

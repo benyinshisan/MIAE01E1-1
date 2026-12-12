@@ -14,3 +14,9 @@ The report now uses the arxiv-style LaTeX template and follows the presentation'
 ## Validation
 
 Compiled the manuscript and independently compiled the extracted source archive. Inspected all nine rendered pages. Verified resolved citations and cross-references, correct extraction of all three Chinese author names, and absence of external URL annotations or hash strings in the PDF. The revision uses the existing experimental records.
+
+## Review fixes
+
+- Scoped the abstract's 4,500-game evaluation to all learning arms; the Indago subset covers 900 games.
+- Identified the Q-value diagnostic checkpoint as the 2.5M RTX 4070 retrain of seed 1 (final 30-game mean −14.867), distinct from the archived seed-1 score of 8.467.
+- Repaired two repository references that the report rewrite had invalidated, and completed the source-package contents list.
